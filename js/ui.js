@@ -61,9 +61,9 @@ UFV.renderHeader = function () {
 
   alvo.className = "header";
   alvo.innerHTML = `
-    <div class="container header__inner">
+    <div class="header__inner">
       <a href="index.html" class="header__marca">
-        <img src="assets/LogoGreen.png" alt="Logo do UFVision" />
+        <img src="assets/LogoLight.png" alt="Logo do UFVision" />
         UFVision
       </a>
       <button type="button" class="header__toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
@@ -86,7 +86,7 @@ UFV.renderFooter = function () {
   if (!alvo) return;
   alvo.className = "footer";
   alvo.innerHTML = `
-    <div class="container footer__inner">
+    <div class="footer__inner">
       <span>© ${new Date().getFullYear()} UFVision · Universidade Federal de Viçosa</span>
       <span><a href="sobre.html">Sobre</a> · <a href="apoie.html">Apoie a equipe</a> · <a href="index.html#contato">Contato</a></span>
     </div>`;
