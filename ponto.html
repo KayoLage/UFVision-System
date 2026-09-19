@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bater ponto — UFVision</title>
+  <link rel="icon" href="assets/LogoGreen.png" type="image/png" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <header id="header"></header>
+
+  <main id="pagina-ponto">
+    <section class="secao">
+      <div class="container">
+        <div class="area-topo">
+          <div>
+            <h1>Bater ponto</h1>
+            <p class="texto-secundario" style="margin: 0;">Registre sua entrada e saída da sede.</p>
+          </div>
+        </div>
+
+        <div class="card status-ponto">
+          <div>
+            <div class="status-ponto__estado">
+              <span class="status-ponto__luz" id="luz"></span>
+              <span id="estado-texto"></span>
+            </div>
+            <p class="texto-secundario" id="estado-detalhe" style="margin: 6px 0 0;"></p>
+          </div>
+          <button type="button" class="btn btn--destaque" id="btn-ponto"></button>
+        </div>
+
+        <div class="resumo">
+          <div class="resumo__item">
+            <div class="resumo__valor" id="resumo-hoje">0h</div>
+            <div class="resumo__rotulo">Hoje</div>
+          </div>
+          <div class="resumo__item">
+            <div class="resumo__valor" id="resumo-semana">0h</div>
+            <div class="resumo__rotulo">Nesta semana</div>
+          </div>
+          <div class="resumo__item">
+            <div class="resumo__valor" id="resumo-mes">0h</div>
+            <div class="resumo__rotulo">Neste mês</div>
+          </div>
+        </div>
+
+        <h2>Meus registros</h2>
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Entrada</th>
+                <th>Saída</th>
+                <th>Duração</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-registros"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ponto.js"></script>
+</body>
+</html>

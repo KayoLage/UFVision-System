@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horas de sede — UFVision</title>
+  <link rel="icon" href="assets/LogoGreen.png" type="image/png" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <header id="header"></header>
+
+  <main id="pagina-horas">
+    <section class="secao">
+      <div class="container">
+        <div class="area-topo">
+          <div>
+            <h1>Horas de sede</h1>
+            <p class="texto-secundario" style="margin: 0;">Contribuição de cada membro em horas na sede.</p>
+          </div>
+          <div class="filtros">
+            <button type="button" class="ativo" data-periodo="semana">Esta semana</button>
+            <button type="button" data-periodo="mes">Este mês</button>
+            <button type="button" data-periodo="tudo">Tudo</button>
+          </div>
+        </div>
+
+        <div class="aviso aviso--info oculto" id="aviso-restrito">
+          Seu cargo permite visualizar apenas as suas próprias horas. Chefes de setor e o capitão veem toda a equipe.
+        </div>
+
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Membro</th>
+                <th>Setor</th>
+                <th>Cargo</th>
+                <th>Visitas</th>
+                <th>Horas</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-horas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ponto.js"></script>
+  <script src="js/horas.js"></script>
+</body>
+</html>

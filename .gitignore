@@ -1,0 +1,24 @@
+# Assistentes de IA
+CLAUDE.md
+.claude/
+.cursor/
+.cursorrules
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+*~
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Segredos e configuração local
+.env
+.env.*
+
+# Logs e temporários
+*.log
+tmp/

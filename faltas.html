@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Justificativa de faltas — UFVision</title>
+  <link rel="icon" href="assets/LogoGreen.png" type="image/png" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <header id="header"></header>
+
+  <main id="pagina-faltas">
+    <section class="secao">
+      <div class="container">
+        <div class="area-topo">
+          <div>
+            <h1>Justificativa de faltas</h1>
+            <p class="texto-secundario" style="margin: 0;">Faltou a uma reunião? Registre o motivo aqui.</p>
+          </div>
+        </div>
+
+        <div class="faltas-layout">
+          <div class="card">
+            <h3>Nova justificativa</h3>
+            <form id="form-falta" novalidate>
+              <div class="campo">
+                <label for="data-reuniao">Data da reunião</label>
+                <input type="date" id="data-reuniao" required />
+              </div>
+              <div class="campo">
+                <label for="motivo">Motivo</label>
+                <textarea id="motivo" placeholder="Explique brevemente o motivo da ausência." required></textarea>
+              </div>
+              <div id="feedback-falta"></div>
+              <button type="submit" class="btn">Enviar justificativa</button>
+            </form>
+          </div>
+
+          <div>
+            <h3 id="titulo-lista">Minhas justificativas</h3>
+            <div class="tabela-wrap">
+              <table class="tabela">
+                <thead>
+                  <tr>
+                    <th id="coluna-membro" class="oculto">Membro</th>
+                    <th>Reunião</th>
+                    <th>Motivo</th>
+                    <th>Enviada em</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-faltas"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/faltas.js"></script>
+</body>
+</html>

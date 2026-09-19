@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UFVision — Drones autônomos da UFV</title>
+  <meta name="description" content="UFVision é a equipe de competição de drones autônomos da Universidade Federal de Viçosa." />
+  <link rel="icon" href="assets/LogoGreen.png" type="image/png" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <header id="header"></header>
+
+  <main>
+    <section class="hero">
+      <!-- TODO: quando houver foto/vídeo do drone, adicionar aqui:
+           <video class="hero__midia" src="assets/hero.mp4" autoplay muted loop playsinline></video>
+           ou <img class="hero__midia" src="assets/hero.jpg" alt="" /> -->
+      <div class="container hero__inner">
+        <div>
+          <h1>UFVision</h1>
+          <p class="hero__frase">Inovação e autonomia nos céus: a equipe de drones autônomos da Universidade Federal de Viçosa.</p>
+          <div class="hero__acoes">
+            <a href="apoie.html" class="btn btn--destaque">Quero apoiar a UFVision</a>
+            <a href="sobre.html" class="btn btn--claro">Conheça a equipe</a>
+          </div>
+        </div>
+        <img src="assets/LogoGreen.png" alt="Jacaré, mascote do UFVision" class="hero__logo" />
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="container quem-somos">
+        <div>
+          <h2>Quem somos</h2>
+          <p>
+            Somos um projeto de extensão da UFV formado por mais de 20 estudantes de diversos cursos,
+            organizados em setores que projetam, constroem e programam drones autônomos para competições
+            como a SAE Brasil AeroDesign.
+          </p>
+          <p>
+            Criada em 2024, a equipe disputou sua primeira competição em 2025 e em 2026 alcançou o
+            8º lugar entre 26 equipes.
+          </p>
+          <a href="sobre.html" class="btn btn--contorno">Saiba mais sobre a UFVision</a>
+        </div>
+        <div class="quem-somos__destaques">
+          <div class="destaque">
+            <div class="destaque__icone">22</div>
+            <div><strong>Integrantes</strong><br /><span class="texto-secundario">de diferentes cursos da UFV</span></div>
+          </div>
+          <div class="destaque">
+            <div class="destaque__icone">8º</div>
+            <div><strong>Lugar na SAE Brasil 2026</strong><br /><span class="texto-secundario">entre 26 equipes</span></div>
+          </div>
+          <div class="destaque">
+            <div class="destaque__icone">2</div>
+            <div><strong>Competições SAE</strong><br /><span class="texto-secundario">em 2 anos de desenvolvimento</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao secao--suave">
+      <div class="container" style="text-align: center;">
+        <h2>Ajude a UFVision a voar mais alto</h2>
+        <p style="max-width: 640px; margin: 0 auto 24px;">
+          Cada peça, cada bateria e cada viagem para competição é possível graças a apoiadores e patrocinadores.
+          Veja como contribuir com a equipe.
+        </p>
+        <a href="apoie.html" class="btn btn--destaque">Quero apoiar a UFVision</a>
+      </div>
+    </section>
+
+    <section class="secao" id="contato">
+      <div class="container">
+        <h2 class="secao__titulo">Contato</h2>
+        <div class="contato">
+          <div>
+            <!-- TODO: substituir os "#" pelos links reais da equipe -->
+            <ul class="contato__lista">
+              <li><span class="tag">Instagram</span> <a href="#" target="_blank" rel="noopener">@ufvision</a></li>
+              <li><span class="tag">LinkedIn</span> <a href="#" target="_blank" rel="noopener">UFVision</a></li>
+              <li><span class="tag">YouTube</span> <a href="#" target="_blank" rel="noopener">UFVision</a></li>
+              <li><span class="tag">E-mail</span> <a href="mailto:ufvision@ufv.br">ufvision@ufv.br</a></li>
+              <li><span class="tag">Local</span> <span>Departamento de Informática, UFV — Viçosa, MG</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Envie uma mensagem</h3>
+            <form id="form-contato" novalidate>
+              <div class="campo">
+                <label for="contato-nome">Nome</label>
+                <input type="text" id="contato-nome" required />
+              </div>
+              <div class="campo">
+                <label for="contato-email">E-mail</label>
+                <input type="email" id="contato-email" required />
+              </div>
+              <div class="campo">
+                <label for="contato-msg">Mensagem</label>
+                <textarea id="contato-msg" required></textarea>
+              </div>
+              <div id="contato-feedback"></div>
+              <button type="submit" class="btn">Enviar</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    // O envio real do formulário depende do backend; por enquanto só confirma na tela.
+    document.getElementById("form-contato").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const feedback = document.getElementById("contato-feedback");
+      if (!form.checkValidity()) {
+        feedback.className = "aviso aviso--erro";
+        feedback.textContent = "Preencha nome, e-mail válido e mensagem.";
+        return;
+      }
+      form.reset();
+      feedback.className = "aviso aviso--sucesso";
+      feedback.textContent = "Mensagem recebida! Em breve entraremos em contato.";
+    });
+  </script>
+</body>
+</html>

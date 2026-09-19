@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apoie a equipe — UFVision</title>
+  <link rel="icon" href="assets/LogoGreen.png" type="image/png" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <header id="header"></header>
+
+  <main>
+    <section class="secao">
+      <div class="container">
+        <h1>Apoie a UFVision</h1>
+        <p class="texto-secundario">Sua contribuição vira peças, baterias, ferramentas e viagens para competições.</p>
+
+        <div class="grade" style="margin-top: 32px;">
+          <div class="card">
+            <h3>Por que apoiar?</h3>
+            <p>
+              Construir um drone autônomo de competição exige componentes eletrônicos, materiais para
+              a estrutura, baterias, sensores e o deslocamento de toda a equipe até o local da prova.
+              Como projeto universitário, dependemos de apoiadores e patrocinadores para continuar evoluindo.
+            </p>
+          </div>
+          <div class="card">
+            <h3>O que sua contribuição faz</h3>
+            <p>
+              Cada doação ajuda diretamente na compra de materiais, na manutenção dos drones e na
+              participação em competições, além de dar visibilidade ao seu apoio junto à comunidade
+              acadêmica da UFV.
+            </p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 24px;">
+          <h2>Como contribuir</h2>
+
+          <h3>Pix</h3>
+          <p>Faça uma transferência de qualquer valor usando nossa chave Pix:</p>
+          <!-- TODO: substituir pela chave Pix oficial da equipe -->
+          <div class="pix">
+            <code id="chave-pix">ufvision@ufv.br</code>
+            <button type="button" class="btn btn--contorno" id="btn-copiar-pix">Copiar chave</button>
+            <span id="pix-feedback" class="texto-secundario"></span>
+          </div>
+
+          <h3 style="margin-top: 28px;">Vaquinha online</h3>
+          <p>Prefere contribuir por uma plataforma? Acesse nossa campanha:</p>
+          <!-- TODO: substituir pelo link real da campanha (ex.: Vakinha) -->
+          <a href="#" target="_blank" rel="noopener" class="btn btn--destaque">Contribuir pela vaquinha</a>
+
+          <h3 style="margin-top: 28px;">Patrocínio</h3>
+          <p>
+            Empresas interessadas em patrocinar a equipe podem entrar em contato pelo e-mail
+            <a href="mailto:ufvision@ufv.br">ufvision@ufv.br</a> ou pelo
+            <a href="index.html#contato">formulário de contato</a>. Temos cotas com exposição da marca
+            nos drones, uniformes e redes sociais.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.getElementById("btn-copiar-pix").addEventListener("click", async () => {
+      const chave = document.getElementById("chave-pix").textContent;
+      const feedback = document.getElementById("pix-feedback");
+      try {
+        await navigator.clipboard.writeText(chave);
+        feedback.textContent = "Chave copiada!";
+      } catch {
+        feedback.textContent = "Não foi possível copiar. Selecione e copie manualmente.";
+      }
+    });
+  </script>
+</body>
+</html>
