@@ -276,17 +276,6 @@ p {
   color: var(--verde-jacare);
 }
 
-.btn--claro {
-  background: var(--papel);
-  border-color: var(--papel);
-  color: var(--verde-jacare);
-}
-
-.btn--claro:hover {
-  background: var(--verde-claro);
-  border-color: var(--verde-claro);
-}
-
 .btn--saida {
   background: var(--verde-azulado);
   border-color: var(--verde-azulado);

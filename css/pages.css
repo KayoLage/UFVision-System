@@ -2,8 +2,9 @@
 
 .hero {
   position: relative;
-  color: #fff;
-  background: linear-gradient(135deg, var(--jacare-escuro) 0%, var(--verde-jacare) 55%, var(--verde-azulado) 100%);
+  color: var(--tinta);
+  background: linear-gradient(135deg, var(--verde-claro) 0%, var(--papel) 70%);
+  border-bottom: 1px solid var(--verde-claro);
   overflow: hidden;
 }
 
@@ -26,14 +27,14 @@
 }
 
 .hero h1 {
-  color: #fff;
+  color: var(--verde-jacare);
   font-size: clamp(2.4rem, 6vw, 4rem);
   margin-bottom: 8px;
 }
 
 .hero__frase {
   font-size: clamp(1.1rem, 2.5vw, 1.5rem);
-  color: var(--verde-claro);
+  color: var(--oliva);
   max-width: 560px;
   margin-bottom: 28px;
 }
@@ -46,7 +47,7 @@
 
 .hero__logo {
   width: clamp(180px, 30vw, 360px);
-  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 10px 24px rgba(14, 34, 7, 0.25));
 }
 
 @media (max-width: 760px) {
