@@ -113,6 +113,7 @@ p {
   gap: 16px;
   min-height: 68px;
   padding: 0 24px;
+  position: relative;
 }
 
 .header__marca {
@@ -150,11 +151,18 @@ p {
 }
 
 .nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
   color: #fff;
   text-decoration: none;
   padding: 8px 12px;
   border-radius: 6px;
   font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .nav a:hover,
@@ -163,28 +171,59 @@ p {
 }
 
 .nav__usuario {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   color: var(--verde-claro);
   font-size: 0.9rem;
   padding: 0 8px;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .nav__usuario strong {
   color: #fff;
 }
 
+
 .nav__sair {
-  background: none;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  background: #8b1e1e;
+  border: 1px solid #8b1e1e;
   color: #fff;
   padding: 7px 12px;
   border-radius: 6px;
   cursor: pointer;
   font: inherit;
+  line-height: 1.2;
+  text-align: center;
+  transition: background 0.2s, border-color 0.2s;
 }
 
 .nav__sair:hover {
-  background: var(--jacare-escuro);
+  background: #dc2626;
+  border-color: #dc2626;
 }
+
+/* Link Entrar */
+.nav a.nav__entrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fff;
+  color: var(--verde-jacare);
+  border: 1px solid #fff;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.25s ease;
+}
+
 
 @media (max-width: 760px) {
   .header__toggle {
@@ -205,6 +244,13 @@ p {
 
   .header__inner {
     flex-wrap: wrap;
+  }
+
+  .nav__usuario {
+    position: static;
+    transform: none;
+    white-space: normal;
+    text-align: center;
   }
 }
 
@@ -234,6 +280,8 @@ p {
 .btn {
   display: inline-block;
   padding: 12px 24px;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--raio);
   border: 2px solid var(--verde-jacare);
   background: var(--verde-jacare);
@@ -289,6 +337,12 @@ p {
 .btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Link Entrar: altera somente o fundo no hover/ativo */
+.nav a.nav__entrar:hover,
+.nav a.nav__entrar.ativo {
+  background-color: #eaf4e5;
 }
 
 /* Cards ------------------------------------------------------------- */
@@ -407,7 +461,7 @@ p {
   border-bottom: none;
 }
 
-.tabela tr.destaque td {
+.tabela tr.registro-aberto td {
   background: #eef5ea;
   font-weight: 600;
 }

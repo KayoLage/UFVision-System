@@ -37,13 +37,18 @@ UFV.renderHeader = function () {
 
   const usuario = UFV.usuarioLogado();
   const pagina = location.pathname.split("/").pop() || "index.html";
-  const link = (href, texto) =>
-    `<a href="${href}" class="${href === pagina ? "ativo" : ""}">${texto}</a>`;
+  const link = (href, texto) => {
+    const classes = [
+      href === pagina ? "ativo" : "",
+      href === "login.html" && !usuario ? "nav__entrar" : ""
+    ].filter(Boolean).join(" ");
+  
+    return `<a href="${href}" class="${classes}">${texto}</a>`;
+  };
 
   let links;
   if (usuario) {
     links = `
-      ${link("index.html", "Início")}
       ${link("ponto.html", "Bater ponto")}
       ${link("horas.html", "Horas de sede")}
       ${link("faltas.html", "Faltas")}
@@ -96,3 +101,36 @@ document.addEventListener("DOMContentLoaded", () => {
   UFV.renderHeader();
   UFV.renderFooter();
 });
+
+const mvv = document.querySelector('.mvv');
+const cards = mvv.querySelectorAll('.card');
+const INTERVAL = 4000; // tempo de cada card em ms
+
+let current = 0;
+let timer = null;
+
+function show(i) {
+  current = i;
+  cards.forEach((c, idx) => c.classList.toggle('active', idx === i));
+}
+
+function start() {
+  stop();
+  timer = setInterval(() => show((current + 1) % cards.length), INTERVAL);
+}
+
+function stop() {
+  clearInterval(timer);
+}
+
+// Só roda enquanto a seção estiver visível na tela
+new IntersectionObserver(([entry]) => {
+  entry.isIntersecting ? start() : stop();
+}, { threshold: 0.4 }).observe(mvv);
+
+// Pausa ao passar o mouse; clicar escolhe o card
+mvv.addEventListener('mouseenter', stop);
+mvv.addEventListener('mouseleave', start);
+cards.forEach((card, i) => card.addEventListener('click', () => show(i)));
+
+show(0);

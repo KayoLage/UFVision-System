@@ -3,7 +3,11 @@
 .hero {
   position: relative;
   color: var(--tinta);
-  background: linear-gradient(135deg, var(--verde-claro) 0%, var(--papel) 70%);
+  background: linear-gradient(
+    to bottom,
+    var(--verde-claro),
+    var(--papel)
+  );
   border-bottom: 1px solid var(--verde-claro);
   overflow: hidden;
 }
@@ -47,7 +51,7 @@
 
 .hero__logo {
   width: clamp(180px, 30vw, 360px);
-  filter: drop-shadow(0 10px 24px rgba(14, 34, 7, 0.25));
+  filter: drop-shadow(0 10px 24px rgba(87, 255, 26, 0.25));
 }
 
 @media (max-width: 760px) {
@@ -93,14 +97,19 @@
 
 .destaque__icone {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 64px;
+  height: 64px;
   border-radius: 10px;
   background: var(--verde-claro);
   color: var(--verde-jacare);
+  font-size: 20px;
   display: grid;
   place-items: center;
   font-weight: 700;
+}
+
+.destaque strong {
+  font-size: 24px;
 }
 
 @media (max-width: 760px) {
@@ -111,34 +120,143 @@
 
 /* Home: contato ---------------------------------------------------- */
 
+/* Grade 40% (redes) / 60% (formulário).
+   A altura da linha é definida pela coluna da esquerda: o card do
+   formulário estica até ela, e o campo de mensagem absorve a sobra. */
 .contato {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 40px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 32px;
+  align-items: stretch;
+}
+
+/* Coluna da esquerda -------------------------------------------- */
+
+.contato > div:first-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .contato__lista {
   list-style: none;
   padding: 0;
-  margin: 0 0 24px;
+  margin: 0;
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 
 .contato__lista li {
   display: flex;
   gap: 12px;
   align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #e6ebe2;
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
 }
 
 .contato__lista .tag {
-  min-width: 96px;
+  flex: 0 0 100px;
   text-align: center;
 }
 
+/* Evita que endereços longos estourem o cartão */
+.contato__lista li a,
+.contato__lista li > span:not(.tag) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.contato__icone {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  object-fit: contain;
+}
+
+/* Coluna da direita: card do formulário ------------------------- */
+
+.contato .card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 24px 28px;
+}
+
+.contato .card h3 {
+  margin-bottom: 14px;
+}
+
+/* O formulário vira uma grade:
+   Nome | E-mail
+   Mensagem (ocupa o espaço restante)
+   Aviso
+   Botão */
+.contato form {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 14px 16px;
+  min-height: 0;
+}
+
+.contato form .campo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 3º campo (Mensagem) ocupa a linha toda e cresce */
+.contato form .campo:nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.contato form .campo textarea {
+  flex: 1;
+  min-height: 80px;
+  resize: none;
+}
+
+/* Aviso de feedback: some quando vazio e ocupa a linha toda */
+#contato-feedback {
+  grid-column: 1 / -1;
+}
+
+#contato-feedback:empty {
+  display: none;
+}
+
+#contato-feedback.aviso {
+  margin: 0;
+}
+
+.contato form .btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* Tablets e celulares */
 @media (max-width: 760px) {
   .contato {
     grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .contato form {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+
+  .contato form .campo textarea {
+    min-height: 120px;
+    resize: vertical;
   }
 }
 
@@ -154,8 +272,31 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
+.mvv .card {
+  opacity: 0.55;
+  transform: scale(0.98);
+  transition:
+    opacity 1s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 1s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.mvv .card.active {
+  opacity: 1;
+  transform: scale(1.03);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
 .mvv .card h3 {
   margin-bottom: 8px;
+  font-size: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mvv .card {
+    transition: none;
+  }
 }
 
 .linha-tempo {
@@ -168,6 +309,8 @@
 .linha-tempo li {
   position: relative;
   padding: 0 0 24px 28px;
+  font-size: 18px; /* antes estava "18 px" (com espaço), o que invalidava a regra */
+  color: #444;
 }
 
 .linha-tempo li::before {
@@ -182,9 +325,10 @@
   border: 3px solid var(--papel);
 }
 
-.linha-tempo strong {
-  color: var(--verde-jacare);
+.linha-tempo li strong {
   display: block;
+  font-size: 24px;
+  color: var(--verde-jacare);
 }
 
 /* Apoie ------------------------------------------------------------ */

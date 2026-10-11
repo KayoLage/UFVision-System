@@ -89,7 +89,7 @@ UFV.totalHoras = function (registros, desde) {
     }
     corpo.innerHTML = registros
       .map(
-        (r) => `<tr class="${r.saida ? "" : "destaque"}">
+        (r) => `<tr class="${r.saida ? "" : "registro-aberto"}">
           <td>${UFV.formatarDataHora(r.entrada)}</td>
           <td>${r.saida ? UFV.formatarDataHora(r.saida) : "<span class='tag'>em andamento</span>"}</td>
           <td>${UFV.formatarHoras(UFV.duracaoHoras(r))}</td>
