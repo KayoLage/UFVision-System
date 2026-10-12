@@ -66,7 +66,7 @@ UFV.totalHoras = function (registros, desde) {
     luz.classList.toggle("dentro", Boolean(aberto));
     if (aberto) {
       estado.textContent = "Você está na sede";
-      detalhe.textContent = `Entrada registrada às ${UFV.formatarDataHora(aberto.entrada)}.`;
+      detalhe.textContent = `Entrada registrada em ${UFV.formatarDataHora(aberto.entrada)}.`;
       botao.textContent = "Registrar saída";
       botao.classList.add("btn--saida");
     } else {

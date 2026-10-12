@@ -41,7 +41,7 @@ var UFV = window.UFV || (window.UFV = {});
 
     corpo.innerHTML = linhas
       .map(
-        (l) => `<tr class="${l.membro.id === usuario.id ? "destaque" : ""}">
+        (l) => `<tr class="${l.membro.id === usuario.id ? "registro-aberto" : ""}">
           <td>${UFV.escapar(l.membro.nome)}${l.naSede ? " <span class='tag'>na sede</span>" : ""}</td>
           <td>${UFV.escapar(l.membro.setor)}</td>
           <td>${UFV.CARGOS[l.membro.cargo].rotulo}</td>

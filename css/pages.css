@@ -219,9 +219,8 @@
 }
 
 .contato form .campo textarea {
-  flex: 1;
   min-height: 80px;
-  resize: none;
+  resize: vertical;
 }
 
 /* Aviso de feedback: some quando vazio e ocupa a linha toda */
@@ -329,6 +328,13 @@
   display: block;
   font-size: 24px;
   color: var(--verde-jacare);
+}
+
+.parte-historia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
 }
 
 /* Apoie ------------------------------------------------------------ */
