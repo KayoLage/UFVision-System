@@ -10,37 +10,41 @@
         </div>
       </div>
 
-      <div class="aviso aviso--info">
-        Esqueleto da página (dados fixos). Login confirmado:
-        <strong>{@current_user.name}</strong>
-        · {Ufvision.Accounts.role_label(@current_user.role)}
-        · setor {@current_user.sector}. O ponto de verdade entra na Fase 4.
-      </div>
-
       <div class="card status-ponto">
         <div>
           <div class="status-ponto__estado">
-            <span class="status-ponto__luz"></span>
-            <span>Você está fora da sede</span>
+            <span class={["status-ponto__luz", @open_entry && "dentro"]}></span>
+            <span :if={@open_entry}>Você está na sede</span>
+            <span :if={!@open_entry}>Você está fora da sede</span>
           </div>
-          <p class="texto-secundario" style="margin: 6px 0 0;">
+          <p :if={@open_entry} class="texto-secundario" style="margin: 6px 0 0;">
+            Entrada registrada em {format_datetime(@open_entry.clock_in_at)}.
+          </p>
+          <p :if={!@open_entry} class="texto-secundario" style="margin: 6px 0 0;">
             Registre sua entrada ao chegar na sede.
           </p>
         </div>
-        <button type="button" class="btn btn--destaque" disabled>Registrar entrada</button>
+
+        <%!-- POST + redirect: o <.form> inclui o token CSRF automaticamente. --%>
+        <.form :if={@open_entry} for={%{}} action={~p"/ponto/saida"}>
+          <button type="submit" class="btn btn--destaque btn--saida">Registrar saída</button>
+        </.form>
+        <.form :if={!@open_entry} for={%{}} action={~p"/ponto/entrada"}>
+          <button type="submit" class="btn btn--destaque">Registrar entrada</button>
+        </.form>
       </div>
 
       <div class="resumo">
         <div class="resumo__item">
-          <div class="resumo__valor">0h</div>
+          <div class="resumo__valor">{format_hours(@summary.today)}</div>
           <div class="resumo__rotulo">Hoje</div>
         </div>
         <div class="resumo__item">
-          <div class="resumo__valor">0h</div>
+          <div class="resumo__valor">{format_hours(@summary.week)}</div>
           <div class="resumo__rotulo">Nesta semana</div>
         </div>
         <div class="resumo__item">
-          <div class="resumo__valor">0h</div>
+          <div class="resumo__valor">{format_hours(@summary.month)}</div>
           <div class="resumo__rotulo">Neste mês</div>
         </div>
       </div>
@@ -56,8 +60,16 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr :if={@entries == []}>
               <td colspan="3" class="vazio">Nenhum registro ainda.</td>
+            </tr>
+            <tr :for={entry <- @entries} class={is_nil(entry.clock_out_at) && "registro-aberto"}>
+              <td>{format_datetime(entry.clock_in_at)}</td>
+              <td>
+                <span :if={is_nil(entry.clock_out_at)} class="tag">em andamento</span>
+                <span :if={entry.clock_out_at}>{format_datetime(entry.clock_out_at)}</span>
+              </td>
+              <td>{format_hours(Attendance.duration_hours(entry, @now))}</td>
             </tr>
           </tbody>
         </table>

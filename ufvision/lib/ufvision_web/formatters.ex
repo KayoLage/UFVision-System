@@ -4,15 +4,13 @@ defmodule UfvisionWeb.Formatters do
   `UFV.formatarData` e `UFV.formatarHoras` do front-end original).
 
   O banco guarda horários em UTC; aqui convertemos para o fuso de Brasília só
-  na hora de mostrar. Requer a biblioteca `tz` configurada em `config/config.exs`.
+  na hora de mostrar (a regra de fuso vive em `Ufvision.Clock`).
   """
 
-  @timezone "America/Sao_Paulo"
-
-  def timezone, do: @timezone
+  def timezone, do: Ufvision.Clock.timezone()
 
   @doc "Converte um `DateTime` UTC para o horário de Brasília."
-  def to_local(%DateTime{} = datetime), do: DateTime.shift_zone!(datetime, @timezone)
+  def to_local(%DateTime{} = datetime), do: Ufvision.Clock.to_local(datetime)
 
   @doc ~S|"03/12/2026 12:30"|
   def format_datetime(nil), do: ""

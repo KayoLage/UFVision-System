@@ -22,6 +22,7 @@ defmodule UfvisionWeb.Router do
     get "/", PageController, :home
     get "/sobre", PageController, :about
     get "/apoie", PageController, :support
+
     resources "/sessions", SessionController, only: [:new, :create, :delete]
   end
 
@@ -29,7 +30,10 @@ defmodule UfvisionWeb.Router do
   scope "/", UfvisionWeb do
     pipe_through [:browser, :authenticate_user]
 
+
     get "/ponto", PontoController, :index
+    post "/ponto/entrada", PontoController, :clock_in
+    post "/ponto/saida", PontoController, :clock_out
   end
 
   # Other scopes may use custom stacks.
