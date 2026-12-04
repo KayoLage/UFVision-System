@@ -1,8 +1,20 @@
 defmodule UfvisionWeb.PageControllerTest do
   use UfvisionWeb.ConnCase
 
-  test "GET /", %{conn: conn} do
+  test "GET / (início)", %{conn: conn} do
     conn = get(conn, ~p"/")
-    assert html_response(conn, 200) =~ "Peace of mind from prototype to production"
+    html = html_response(conn, 200)
+    assert html =~ "Quem somos"
+    assert html =~ "Envie uma mensagem"
+  end
+
+  test "GET /sobre", %{conn: conn} do
+    conn = get(conn, ~p"/sobre")
+    assert html_response(conn, 200) =~ "Sobre a UFVision"
+  end
+
+  test "GET /apoie", %{conn: conn} do
+    conn = get(conn, ~p"/apoie")
+    assert html_response(conn, 200) =~ "Apoie a UFVision"
   end
 end

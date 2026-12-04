@@ -1,11 +1,28 @@
-# Script for populating the database. You can run it as:
+# Dados iniciais para DESENVOLVIMENTO (as 4 contas de demonstração do front-end).
 #
-#     mix run priv/repo/seeds.exs
+#     mix run priv/repo/seeds.exs      (ou:  mix ecto.setup / mix ecto.reset)
 #
-# Inside the script, you can read and write to any of your
-# repositories directly:
-#
-#     Ufvision.Repo.insert!(%Ufvision.SomeSchema{})
-#
-# We recommend using the bang functions (`insert!`, `update!`
-# and so on) as they will fail if something goes wrong.
+# ATENÇÃO: a senha "123456" é só para ambiente local. NUNCA use em produção.
+
+alias Ufvision.Repo
+alias Ufvision.Accounts.User
+
+demo_users = [
+  %{name: "Kayo Lage", email: "capitao@ufvision.com", role: :captain, sector: "Diretoria"},
+  %{name: "Thúlio Fernandes", email: "software@ufvision.com", role: :sector_head, sector: "Software"},
+  %{name: "Leonardo Scala", email: "mecanica@ufvision.com", role: :sector_head, sector: "Mecânica"},
+  %{name: "Matheus Souza", email: "membro@ufvision.com", role: :member, sector: "Eletrônica"}
+]
+
+for attrs <- demo_users do
+  # Idempotente: rodar o seed duas vezes não duplica usuários.
+  if is_nil(Repo.get_by(User, email: attrs.email)) do
+    %User{}
+    |> User.registration_changeset(Map.put(attrs, :password, "123456"))
+    |> Repo.insert!()
+
+    IO.puts("Usuário criado: #{attrs.email}")
+  else
+    IO.puts("Já existe:      #{attrs.email}")
+  end
+end

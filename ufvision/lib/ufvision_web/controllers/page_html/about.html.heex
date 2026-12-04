@@ -1,0 +1,89 @@
+<Layouts.app flash={@flash} active={:about}>
+  <section class="secao">
+    <div class="container">
+      <h1>Sobre a UFVision</h1>
+      <p class="texto-secundario">
+        Conheça a história, a missão e os valores da equipe de drones autônomos da UFV.
+      </p>
+
+      <div class="sobre-bloco">
+        <h2>O que é a UFVision?</h2>
+        <p>
+          A UFVision é uma
+          <strong>
+            equipe de competição da Universidade Federal de Viçosa dedicada ao desenvolvimento de drones autônomos
+          </strong>
+          . Reunimos estudantes de Engenharia, Ciência da Computação e outros cursos em setores como mecânica, eletrônica, software e gestão, cada um responsável por uma parte do projeto.
+        </p>
+        <p>
+          Participamos de competições organizadas pela SAE Brasil, onde o drone precisa cumprir missões de forma autônoma — decolar, navegar, identificar alvos e pousar sem intervenção humana.
+        </p>
+      </div>
+
+      <div class="sobre-bloco">
+        <h2>Como surgiu?</h2>
+        <p>
+          A equipe nasceu em 2024 da vontade de um grupo de estudantes de aplicar na prática o que aprendiam em sala de aula:
+          <em>visão computacional</em>, <em>controle</em>, <em>eletrônica embarcada</em>
+          e <em>projeto mecânico</em>, tudo em um único sistema que precisa voar. Em pouco tempo o grupo cresceu para mais de 20 integrantes e conquistou o apoio de professores orientadores do Departamento de Informática.
+        </p>
+      </div>
+
+      <div class="sobre-bloco">
+        <h2>Missão, visão e valores</h2>
+        <div class="mvv">
+          <div class="card">
+            <h3>Missão</h3>
+            <p>
+              <strong>Formar engenheiros e cientistas</strong>
+              capazes de projetar sistemas autônomos completos, competindo em alto nível e representando a UFV.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Visão</h3>
+            <p>
+              <strong>Ser referência nacional em drones autônomos universitários</strong>
+              , reconhecida pela inovação técnica e pela formação dos seus membros.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Valores</h3>
+            <p>
+              Inovação, autonomia, trabalho em equipe, responsabilidade e
+              <strong>compromisso com o aprendizado contínuo</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sobre-bloco">
+        <h2>Histórico da equipe</h2>
+        <ul class="linha-tempo">
+          <li>
+            <strong>2024</strong>
+            Criação da UFVision e formação dos primeiros setores.
+          </li>
+          <li>
+            <strong>2025</strong>
+            Primeira participação em uma competição SAE Brasil.
+          </li>
+          <li>
+            <strong>2026</strong>
+            8º lugar entre 26 equipes na competição SAE Brasil.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao secao--suave">
+    <div class="container" style="text-align: center;">
+      <h2>Quer fazer parte dessa história?</h2>
+      <p>Apoie a equipe ou entre em contato conosco.</p>
+      <div class="parte-historia">
+        <.link href={~p"/apoie"} class="btn btn--destaque">Quero apoiar a UFVision</.link>
+        <.link href={~p"/" <> "#contato"} class="btn btn--contorno">Falar com a equipe</.link>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

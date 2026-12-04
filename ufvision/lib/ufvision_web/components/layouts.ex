@@ -1,119 +1,110 @@
 defmodule UfvisionWeb.Layouts do
   @moduledoc """
-  This module holds layouts and related functionality
-  used by your application.
+  Layouts da aplicação UFVision.
+
+    * `layouts/root.html.heex` (embutido por `embed_templates`) é o "envelope"
+      HTML: `<html>`, `<head>` e `<body>`. Vale para todas as páginas.
+
+    * `app/1` é o layout interno: cabeçalho + conteúdo da página + rodapé.
+      Cada template o chama explicitamente:
+
+          <Layouts.app flash={@flash} active={:home}>
+            ...conteúdo da página...
+          </Layouts.app>
   """
   use UfvisionWeb, :html
 
-  # Embed all files in layouts/* within this module.
-  # The default root.html.heex file contains the HTML
-  # skeleton of your application, namely HTML headers
-  # and other static content.
   embed_templates "layouts/*"
 
-  @doc """
-  Renders your app layout.
-
-  This function is typically invoked from every template,
-  and it often contains your application menu, sidebar,
-  or similar.
-
-  ## Examples
-
-      <Layouts.app flash={@flash}>
-        <h1>Content</h1>
-      </Layouts.app>
-
-  """
-  attr :flash, :map, required: true, doc: "the map of flash messages"
-
-  attr :current_scope, :map,
-    default: nil,
-    doc: "the current [scope](https://phoenix.hexdocs.pm/scopes.html)"
-
+  attr :flash, :map, required: true, doc: "mensagens flash (@flash)"
+  attr :active, :atom, default: nil, doc: "página atual, para destacar o link do menu"
   slot :inner_block, required: true
 
   def app(assigns) do
     ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8">
-      <div class="flex-1">
-        <a href="/" class="flex-1 flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="36" />
-          <span class="text-sm font-semibold">v{Application.spec(:phoenix, :vsn)}</span>
-        </a>
-      </div>
-      <div class="flex-none">
-        <ul class="flex px-1 space-x-4 items-center">
-          <li>
-            <a href="https://phoenixframework.org/" class="btn btn-ghost">Website</a>
-          </li>
-          <li>
-            <a href="https://github.com/phoenixframework/phoenix" class="btn btn-ghost">GitHub</a>
-          </li>
-          <li>
-            <a href="https://phoenix.hexdocs.pm/overview.html" class="btn btn-primary">
-              Get Started <span aria-hidden="true">&rarr;</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-    </header>
+    <.site_header active={@active} />
 
-    <main class="px-4 py-20 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl space-y-4">
-        {render_slot(@inner_block)}
-      </div>
+    <main>
+      <.flash_messages flash={@flash} />
+      {render_slot(@inner_block)}
     </main>
 
-    <.flash_group flash={@flash} />
+    <.site_footer />
     """
   end
 
-  @doc """
-  Shows the flash group with standard titles and content.
+  # ------------------------------------------------------------------ Header
 
-  ## Examples
+  attr :active, :atom, default: nil
 
-      <.flash_group flash={@flash} />
-  """
-  attr :flash, :map, required: true, doc: "the map of flash messages"
-  attr :id, :string, default: "flash-group", doc: "the optional id of flash container"
-
-  def flash_group(assigns) do
+  def site_header(assigns) do
     ~H"""
-    <div id={@id} aria-live="polite">
-      <.flash kind={:info} flash={@flash} />
-      <.flash kind={:error} flash={@flash} />
+    <header class="header">
+      <div class="header__inner">
+        <.link href={~p"/"} class="header__marca">
+          <img src={~p"/images/LogoLight.png"} alt="Logo do UFVision" /> UFVision
+        </.link>
 
-      <.flash
-        id="client-error"
-        kind={:error}
-        title={gettext("We can't find the internet")}
-        phx-disconnected={
-          show(".phx-client-error #client-error")
-          |> JS.remove_attribute("hidden", to: ".phx-client-error #client-error")
-        }
-        phx-connected={hide("#client-error") |> JS.set_attribute({"hidden", ""})}
-        hidden
-      >
-        {gettext("Attempting to reconnect")}
-        <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
-      </.flash>
+        <button
+          type="button"
+          class="header__toggle"
+          id="nav-toggle"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+        >
+          ☰
+        </button>
 
-      <.flash
-        id="server-error"
-        kind={:error}
-        title={gettext("Something went wrong!")}
-        phx-disconnected={
-          show(".phx-server-error #server-error")
-          |> JS.remove_attribute("hidden", to: ".phx-server-error #server-error")
-        }
-        phx-connected={hide("#server-error") |> JS.set_attribute({"hidden", ""})}
-        hidden
-      >
-        {gettext("Attempting to reconnect")}
-        <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
-      </.flash>
+        <nav class="nav" id="nav">
+          <.link href={~p"/"} class={nav_class(@active == :home)}>Início</.link>
+          <.link href={~p"/sobre"} class={nav_class(@active == :about)}>Sobre</.link>
+          <.link href={~p"/apoie"} class={nav_class(@active == :support)}>Apoie</.link>
+          <%!-- FASE 3: esta rota ainda não existe (por isso não usamos ~p aqui) --%>
+          <a href="/sessions/new" class="nav__entrar">Entrar</a>
+        </nav>
+      </div>
+    </header>
+    """
+  end
+
+  defp nav_class(true), do: "ativo"
+  defp nav_class(false), do: nil
+
+  # ------------------------------------------------------------------ Footer
+
+  def site_footer(assigns) do
+    ~H"""
+    <footer class="footer">
+      <div class="footer__inner">
+        <span>© {Date.utc_today().year} UFVision · Universidade Federal de Viçosa</span>
+        <span>
+          <.link href={~p"/sobre"}>Sobre</.link>
+          · <.link href={~p"/apoie"}>Apoie a equipe</.link>
+          · <.link href={~p"/" <> "#contato"}>Contato</.link>
+        </span>
+      </div>
+    </footer>
+    """
+  end
+
+  # ------------------------------------------------------------------- Flash
+  # Usa as classes .aviso do CSS da UFVision (em vez dos toasts do Phoenix).
+
+  attr :flash, :map, required: true
+
+  def flash_messages(assigns) do
+    ~H"""
+    <div
+      :if={Phoenix.Flash.get(@flash, :info) || Phoenix.Flash.get(@flash, :error)}
+      class="container"
+      style="padding-top: 24px;"
+    >
+      <div :if={Phoenix.Flash.get(@flash, :info)} class="aviso aviso--sucesso" role="status">
+        {Phoenix.Flash.get(@flash, :info)}
+      </div>
+      <div :if={Phoenix.Flash.get(@flash, :error)} class="aviso aviso--erro" role="alert">
+        {Phoenix.Flash.get(@flash, :error)}
+      </div>
     </div>
     """
   end
