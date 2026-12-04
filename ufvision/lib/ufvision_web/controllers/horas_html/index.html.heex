@@ -1,0 +1,57 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:horas}>
+  <section class="secao">
+    <div class="container">
+      <div class="area-topo">
+        <div>
+          <h1>Horas de sede</h1>
+          <p class="texto-secundario" style="margin: 0;">
+            Contribuição de cada membro em horas na sede.
+          </p>
+        </div>
+
+        <%!-- Filtro por GET (?periodo=...): funciona sem JavaScript e dá para compartilhar o link. --%>
+        <form method="get" action={~p"/horas"} class="filtros">
+          <button type="submit" name="periodo" value="semana" class={@period == :week && "ativo"}>
+            Esta semana
+          </button>
+          <button type="submit" name="periodo" value="mes" class={@period == :month && "ativo"}>
+            Este mês
+          </button>
+          <button type="submit" name="periodo" value="tudo" class={@period == :all && "ativo"}>
+            Tudo
+          </button>
+        </form>
+      </div>
+
+      <div :if={@restricted} class="aviso aviso--info">
+        Seu cargo permite visualizar apenas as suas próprias horas. Chefes de setor e o capitão veem toda a equipe.
+      </div>
+
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Membro</th>
+              <th>Setor</th>
+              <th>Cargo</th>
+              <th>Visitas</th>
+              <th>Horas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :for={row <- @rows} class={row.user.id == @current_user.id && "registro-aberto"}>
+              <td>
+                {row.user.name}
+                <span :if={row.on_site} class="tag">na sede</span>
+              </td>
+              <td>{row.user.sector}</td>
+              <td>{Accounts.role_label(row.user.role)}</td>
+              <td>{row.visits}</td>
+              <td>{format_hours(row.hours)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

@@ -12,10 +12,12 @@ defmodule Ufvision.Attendance do
       em andamento contam o tempo até agora.
     * Todas as funções recebem o usuário como argumento: nunca há como mexer
       no ponto de outra pessoa.
+    * O relatório de horas (`hours_report/3`) aplica a regra de visibilidade:
+      só capitão e chefes de setor veem a equipe toda; os demais veem só a si.
   """
   import Ecto.Query, warn: false
 
-  alias Ufvision.{Clock, Repo}
+  alias Ufvision.{Accounts, Clock, Repo}
   alias Ufvision.Accounts.User
   alias Ufvision.Attendance.TimeEntry
 
@@ -122,6 +124,73 @@ defmodule Ufvision.Attendance do
     |> Enum.map(&duration_seconds(&1, now))
     |> Enum.sum()
     |> Kernel./(3600)
+  end
+
+  # ------------------------------------------------------------ Relatório (Fase 5)
+
+  @doc """
+  Relatório de horas por membro, do que mais contribuiu para o que menos.
+
+  `period` é `:week` (desde o domingo), `:month` ou `:all`. Retorna uma lista de
+  `%{user: user, visits: n, hours: horas_decimais, on_site: boolean}`.
+
+  REGRA DE PERMISSÃO (fica aqui, não no controller): se `viewer` não puder ver
+  todos (`Accounts.can_view_all?/1`), a lista traz apenas ele mesmo, não importa
+  o que venha na URL.
+
+  `on_site` indica se o membro está na sede AGORA (registro aberto), mesmo que
+  a entrada tenha sido antes do período filtrado.
+  """
+  def hours_report(%User{} = viewer, period, now \\ DateTime.utc_now())
+      when period in [:week, :month, :all] do
+    users = visible_users(viewer)
+    user_ids = Enum.map(users, & &1.id)
+
+    entries_by_user =
+      user_ids
+      |> entries_for_users(period_start(period, now))
+      |> Enum.group_by(& &1.user_id)
+
+    on_site = open_user_ids(user_ids)
+
+    users
+    |> Enum.map(fn user ->
+      entries = Map.get(entries_by_user, user.id, [])
+
+      %{
+        user: user,
+        visits: length(entries),
+        hours: entries |> Enum.map(&duration_seconds(&1, now)) |> Enum.sum() |> Kernel./(3600),
+        on_site: MapSet.member?(on_site, user.id)
+      }
+    end)
+    |> Enum.sort_by(&{-&1.hours, &1.user.name})
+  end
+
+  defp visible_users(%User{} = viewer) do
+    if Accounts.can_view_all?(viewer), do: Accounts.list_users(), else: [viewer]
+  end
+
+  defp period_start(:week, now), do: Clock.beginning_of_week(now)
+  defp period_start(:month, now), do: Clock.beginning_of_month(now)
+  defp period_start(:all, _now), do: nil
+
+  defp entries_for_users(user_ids, since) do
+    query = from e in TimeEntry, where: e.user_id in ^user_ids
+
+    query =
+      if since, do: from(e in query, where: e.clock_in_at >= ^since), else: query
+
+    Repo.all(query)
+  end
+
+  defp open_user_ids(user_ids) do
+    Repo.all(
+      from e in TimeEntry,
+        where: e.user_id in ^user_ids and is_nil(e.clock_out_at),
+        select: e.user_id
+    )
+    |> MapSet.new()
   end
 
   # O índice único parcial do banco devolve erro no campo :user_id.

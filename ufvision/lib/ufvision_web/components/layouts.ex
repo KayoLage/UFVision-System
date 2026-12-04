@@ -64,7 +64,7 @@ defmodule UfvisionWeb.Layouts do
         <nav class="nav" id="nav">
           <%= if @current_user do %>
             <.link href={~p"/ponto"} class={nav_class(@active == :ponto)}>Bater ponto</.link>
-            <%!-- FASE 5: link "Horas de sede" (/horas) --%>
+            <.link href={~p"/horas"} class={nav_class(@active == :horas)}>Horas de sede</.link>
             <%!-- FASE 6: link "Faltas" (/faltas) --%>
             <span class="nav__usuario">
               <strong>{@current_user.name}</strong> · {Accounts.role_label(@current_user.role)}

@@ -30,10 +30,10 @@ defmodule UfvisionWeb.Router do
   scope "/", UfvisionWeb do
     pipe_through [:browser, :authenticate_user]
 
-
     get "/ponto", PontoController, :index
     post "/ponto/entrada", PontoController, :clock_in
     post "/ponto/saida", PontoController, :clock_out
+    get "/horas", HorasController, :index
   end
 
   # Other scopes may use custom stacks.
