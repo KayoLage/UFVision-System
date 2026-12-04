@@ -8,21 +8,26 @@ defmodule UfvisionWeb.Layouts do
     * `app/1` é o layout interno: cabeçalho + conteúdo da página + rodapé.
       Cada template o chama explicitamente:
 
-          <Layouts.app flash={@flash} active={:home}>
+          <Layouts.app flash={@flash} current_user={@current_user} active={:home}>
             ...conteúdo da página...
           </Layouts.app>
+
+  O cabeçalho muda conforme `current_user` (nil = visitante).
   """
   use UfvisionWeb, :html
+
+  alias Ufvision.Accounts
 
   embed_templates "layouts/*"
 
   attr :flash, :map, required: true, doc: "mensagens flash (@flash)"
+  attr :current_user, :map, default: nil, doc: "usuário logado (@current_user) ou nil"
   attr :active, :atom, default: nil, doc: "página atual, para destacar o link do menu"
   slot :inner_block, required: true
 
   def app(assigns) do
     ~H"""
-    <.site_header active={@active} />
+    <.site_header active={@active} current_user={@current_user} />
 
     <main>
       <.flash_messages flash={@flash} />
@@ -36,6 +41,7 @@ defmodule UfvisionWeb.Layouts do
   # ------------------------------------------------------------------ Header
 
   attr :active, :atom, default: nil
+  attr :current_user, :map, default: nil
 
   def site_header(assigns) do
     ~H"""
@@ -56,11 +62,24 @@ defmodule UfvisionWeb.Layouts do
         </button>
 
         <nav class="nav" id="nav">
-          <.link href={~p"/"} class={nav_class(@active == :home)}>Início</.link>
-          <.link href={~p"/sobre"} class={nav_class(@active == :about)}>Sobre</.link>
-          <.link href={~p"/apoie"} class={nav_class(@active == :support)}>Apoie</.link>
-          <%!-- FASE 3: esta rota ainda não existe (por isso não usamos ~p aqui) --%>
-          <a href="/sessions/new" class="nav__entrar">Entrar</a>
+          <%= if @current_user do %>
+            <.link href={~p"/ponto"} class={nav_class(@active == :ponto)}>Bater ponto</.link>
+            <%!-- FASE 5: link "Horas de sede" (/horas) --%>
+            <%!-- FASE 6: link "Faltas" (/faltas) --%>
+            <span class="nav__usuario">
+              <strong>{@current_user.name}</strong> · {Accounts.role_label(@current_user.role)}
+            </span>
+            <%!-- Logout é DELETE /sessions/:id. O <.form method="delete"> gera o POST
+                 com _method=delete e o token CSRF automaticamente. --%>
+            <.form for={%{}} action={~p"/sessions/#{@current_user.id}"} method="delete">
+              <button type="submit" class="nav__sair">Sair</button>
+            </.form>
+          <% else %>
+            <.link href={~p"/"} class={nav_class(@active == :home)}>Início</.link>
+            <.link href={~p"/sobre"} class={nav_class(@active == :about)}>Sobre</.link>
+            <.link href={~p"/apoie"} class={nav_class(@active == :support)}>Apoie</.link>
+            <.link href={~p"/sessions/new"} class={entrar_class(@active == :login)}>Entrar</.link>
+          <% end %>
         </nav>
       </div>
     </header>
@@ -69,6 +88,9 @@ defmodule UfvisionWeb.Layouts do
 
   defp nav_class(true), do: "ativo"
   defp nav_class(false), do: nil
+
+  defp entrar_class(true), do: "nav__entrar ativo"
+  defp entrar_class(false), do: "nav__entrar"
 
   # ------------------------------------------------------------------ Footer
 

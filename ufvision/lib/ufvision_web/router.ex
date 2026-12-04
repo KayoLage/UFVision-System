@@ -1,5 +1,6 @@
 defmodule UfvisionWeb.Router do
   use UfvisionWeb, :router
+  import UfvisionWeb.Auth, only: [authenticate_user: 2]
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -8,6 +9,7 @@ defmodule UfvisionWeb.Router do
     plug :put_root_layout, html: {UfvisionWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+    plug UfvisionWeb.Auth
   end
 
   pipeline :api do
@@ -20,6 +22,14 @@ defmodule UfvisionWeb.Router do
     get "/", PageController, :home
     get "/sobre", PageController, :about
     get "/apoie", PageController, :support
+    resources "/sessions", SessionController, only: [:new, :create, :delete]
+  end
+
+  # Área da equipe: só entra quem estiver logado
+  scope "/", UfvisionWeb do
+    pipe_through [:browser, :authenticate_user]
+
+    get "/ponto", PontoController, :index
   end
 
   # Other scopes may use custom stacks.

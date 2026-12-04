@@ -74,3 +74,6 @@ config :phoenix_live_view,
 
 # Disable swoosh api client as it is only required for production adapters.
 config :swoosh, :api_client, false
+
+# Mostra a tabela de contas de demonstração na tela de login (só em dev)
+config :ufvision, demo_credentials: true
