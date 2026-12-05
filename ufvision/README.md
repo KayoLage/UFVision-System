@@ -18,7 +18,7 @@ mix precommit        # compila sem avisos, formata e roda os testes (usar antes 
 
 Depois de um `git pull`, rode `mix ecto.migrate` se houver migrations novas.
 
-Contas de demonstração (somente dev; senha `123456`):
+Contas de demonstração (somente dev; senha `12345678`):
 
 | E-mail | Cargo |
 |---|---|

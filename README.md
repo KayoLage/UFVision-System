@@ -43,7 +43,7 @@ Depois de atualizar o código (`git pull`), rode `mix ecto.migrate` para aplicar
 
 ### Contas de demonstração
 
-Somente em desenvolvimento. Senha `123456` para todas:
+Somente em desenvolvimento. Senha `12345678` para todas:
 
 | Cargo | E-mail |
 |---|---|

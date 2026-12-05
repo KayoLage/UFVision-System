@@ -34,7 +34,7 @@ defmodule UfvisionWeb.Layouts do
       {render_slot(@inner_block)}
     </main>
 
-    <.site_footer />
+    <.site_footer current_user={@current_user} />
     """
   end
 
@@ -47,7 +47,8 @@ defmodule UfvisionWeb.Layouts do
     ~H"""
     <header class="header">
       <div class="header__inner">
-        <.link href={~p"/"} class="header__marca">
+        <%!-- Logado, o logo leva ao início da área da equipe (não às páginas públicas). --%>
+        <.link href={if @current_user, do: ~p"/ponto", else: ~p"/"} class="header__marca">
           <img src={~p"/images/LogoLight.png"} alt="" />
           <.marca id="cabecalho" />
         </.link>
@@ -170,12 +171,16 @@ defmodule UfvisionWeb.Layouts do
 
   # ------------------------------------------------------------------ Footer
 
+  attr :current_user, :map, default: nil
+
   def site_footer(assigns) do
     ~H"""
     <footer class="footer">
       <div class="footer__inner">
         <span>© {Date.utc_today().year} UFVision · Universidade Federal de Viçosa</span>
-        <span>
+        <%!-- Na área da equipe não há links para as páginas públicas (o membro
+             só sai dela clicando em "Sair"). --%>
+        <span :if={!@current_user}>
           <.link href={~p"/sobre"}>Sobre</.link>
           · <.link href={~p"/apoie"}>Apoie a equipe</.link>
           · <.link href={~p"/" <> "#contato"}>Contato</.link>

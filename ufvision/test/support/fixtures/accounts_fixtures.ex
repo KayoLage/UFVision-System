@@ -4,7 +4,7 @@ defmodule Ufvision.AccountsFixtures do
   alias Ufvision.Accounts
 
   def unique_user_email, do: "user#{System.unique_integer([:positive])}@ufvision.test"
-  def valid_user_password, do: "123456"
+  def valid_user_password, do: "12345678"
 
   def valid_user_attributes(attrs \\ %{}) do
     Enum.into(attrs, %{

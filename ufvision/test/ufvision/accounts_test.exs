@@ -10,8 +10,8 @@ defmodule Ufvision.AccountsTest do
     test "grava o hash da senha, nunca a senha em texto puro" do
       assert {:ok, %User{} = user} = Accounts.register_user(valid_user_attributes())
 
-      assert user.password_hash != "123456"
-      assert Pbkdf2.verify_pass("123456", user.password_hash)
+      assert user.password_hash != valid_user_password()
+      assert Pbkdf2.verify_pass(valid_user_password(), user.password_hash)
     end
 
     test "normaliza o e-mail (sem espaços e em minúsculas)" do
@@ -19,9 +19,11 @@ defmodule Ufvision.AccountsTest do
       assert user.email == "foo@bar.com"
     end
 
-    test "rejeita senha curta" do
-      {:error, changeset} = Accounts.register_user(valid_user_attributes(%{password: "123"}))
-      assert "should be at least 6 character(s)" in errors_on(changeset).password
+    test "rejeita senha com menos de 8 caracteres (mesma regra da troca de senha)" do
+      {:error, changeset} = Accounts.register_user(valid_user_attributes(%{password: "1234567"}))
+      assert "use de 8 a 100 caracteres" in errors_on(changeset).password
+
+      assert {:ok, _} = Accounts.register_user(valid_user_attributes(%{password: "12345678"}))
     end
 
     test "rejeita e-mail inválido" do

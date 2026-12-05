@@ -52,14 +52,14 @@ defmodule Ufvision.Accounts.User do
     |> changeset(attrs)
     |> cast(attrs, [:password])
     |> validate_required([:password])
-    |> validate_length(:password, min: 6, max: 100)
+    |> validate_length(:password, min: 8, max: 100, message: "use de 8 a 100 caracteres")
     |> put_pass_hash()
   end
 
   @doc """
   Troca de senha. Com `confirmation: true`, exige `password_confirmation`
   igual (formulário de troca); sem ela, é a senha provisória gerada pelo servidor.
-  Mínimo de 8 caracteres (o cadastro antigo aceitava 6, por causa das contas de demonstração).
+  Mínimo de 8 caracteres, igual ao cadastro.
   """
   def password_changeset(user, attrs, opts \\ []) do
     changeset =

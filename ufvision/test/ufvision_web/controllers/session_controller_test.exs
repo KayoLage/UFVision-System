@@ -44,7 +44,7 @@ defmodule UfvisionWeb.SessionControllerTest do
     end
 
     test "e-mail inexistente dá a MESMA mensagem (não revela quem existe)", %{conn: conn} do
-      conn = post(conn, ~p"/sessions", session: %{email: "x@ufvision.test", password: "123456"})
+      conn = post(conn, ~p"/sessions", session: %{email: "x@ufvision.test", password: "12345678"})
       assert html_response(conn, 200) =~ "E-mail ou senha incorretos."
     end
 

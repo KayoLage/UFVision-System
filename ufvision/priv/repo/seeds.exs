@@ -2,7 +2,7 @@
 #
 #     mix run priv/repo/seeds.exs      (ou:  mix ecto.setup / mix ecto.reset)
 #
-# ATENÇÃO: a senha "123456" é só para ambiente local. NUNCA use em produção.
+# ATENÇÃO: a senha "12345678" é só para ambiente local. NUNCA use em produção.
 
 alias Ufvision.Repo
 alias Ufvision.Accounts.User
@@ -28,7 +28,7 @@ for attrs <- demo_users do
   # Idempotente: rodar o seed duas vezes não duplica usuários.
   if is_nil(Repo.get_by(User, email: attrs.email)) do
     %User{}
-    |> User.registration_changeset(Map.put(attrs, :password, "123456"))
+    |> User.registration_changeset(Map.put(attrs, :password, "12345678"))
     |> Repo.insert!()
 
     IO.puts("Usuário criado: #{attrs.email}")
