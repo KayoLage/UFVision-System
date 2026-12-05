@@ -4,6 +4,111 @@ defmodule UfvisionWeb.PageHTML do
 
   embed_templates "page_html/*"
 
+  @doc """
+  Fotos do carrossel da Home, na ordem em que aparecem. `posicao` é o
+  `object-position` do recorte (as fotos verticais precisam mirar no assunto).
+  Para trocar/adicionar uma foto: coloque o arquivo em priv/static/images/fotos/.
+  """
+  def fotos_inicio do
+    [
+      %{
+        arquivo: "equipe-orientadores-drone.jpg",
+        posicao: "center 35%",
+        legenda: "A equipe e os professores orientadores com o nosso drone",
+        alt:
+          "Integrantes e professores orientadores da UFVision, em frente ao prédio da UFV, segurando o drone e a bandeira da equipe"
+      },
+      %{
+        arquivo: "competicao.jpg",
+        posicao: "center 68%",
+        legenda: "Em competição",
+        alt: "Integrantes da UFVision em uma competição, segurando a bandeira da equipe e o drone"
+      },
+      %{
+        arquivo: "equipe.jpg",
+        posicao: "center 70%",
+        legenda: "A equipe UFVision",
+        alt:
+          "Integrantes da UFVision de braços cruzados, uniformizados, na escadaria de um prédio da UFV"
+      },
+      %{
+        arquivo: "drone.jpg",
+        posicao: "center 55%",
+        legenda: "O drone na área de provas",
+        alt: "Drone da UFVision com proteções verdes nas hélices, pousado na área de provas"
+      },
+      %{
+        arquivo: "orientadores.jpg",
+        posicao: "center 30%",
+        legenda: "Nossos orientadores: Prof. Geice Paula Villibor e Prof. Alexandre Brandão",
+        alt:
+          "Os dois professores orientadores da UFVision, sorrindo, em frente à bandeira da equipe"
+      }
+    ]
+  end
+
+  @doc "Setores da equipe, na ordem exibida na Home."
+  def setores do
+    [
+      %{
+        nome: "Software",
+        icone: :software,
+        descricao: "Programa o voo autônomo: visão computacional, navegação e controle."
+      },
+      %{
+        nome: "Capitania",
+        icone: :capitania,
+        descricao: "Coordena a equipe, define prioridades e lidera nas competições."
+      },
+      %{
+        nome: "Gestão",
+        icone: :gestao,
+        descricao: "Cuida de finanças, patrocínios, marketing e redes sociais."
+      },
+      %{
+        nome: "Mecânica",
+        icone: :mecanica,
+        descricao: "Projeta e fabrica a estrutura do drone, das peças à montagem."
+      },
+      %{
+        nome: "Hardware",
+        icone: :hardware,
+        descricao: "Eletrônica embarcada: sensores, placas, baterias e comunicação."
+      }
+    ]
+  end
+
+  # Ícones simples em SVG (traço = currentColor, então seguem o tema).
+  attr :nome, :atom, required: true
+
+  def setor_icone(assigns) do
+    ~H"""
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <%= case @nome do %>
+        <% :software -> %>
+          <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
+        <% :capitania -> %>
+          <path d="M4 22V4" /><path d="M4 4h13l-2 4 2 4H4" />
+        <% :gestao -> %>
+          <path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" />
+        <% :mecanica -> %>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        <% :hardware -> %>
+          <rect x="6" y="6" width="12" height="12" rx="2" /><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+      <% end %>
+    </svg>
+    """
+  end
+
   @contact_labels %{name: "Nome", email: "E-mail", message: "Mensagem"}
 
   def contact_errors(%Ecto.Changeset{} = changeset) do

@@ -1,3 +1,14 @@
+/* Fonte da marca "UFVISION" (a mais próxima da bandeira da equipe).
+   Montserrat (SIL Open Font License, ver fonts/OFL-Montserrat.txt), só o peso
+   800 e o subconjunto latino, servida pelo próprio site: sem Google Fonts. */
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/montserrat-800-latin.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --verde-jacare: #19410b;
   --jacare-escuro: #0e2207;
@@ -10,10 +21,94 @@
   --erro: #a33a2a;
   --erro-fundo: #f7e3df;
 
+  /* Tokens semânticos: é ISTO que os componentes usam. O tema escuro só
+     redefine estes valores (ver :root[data-tema="escuro"] abaixo). */
+  color-scheme: light;
+  --fundo: var(--papel);
+  --superficie: #fff;
+  --superficie-suave: var(--verde-claro);
+  --destaque-linha: #eef5ea;
+  --texto: var(--tinta);
+  --texto-suave: #5c6656;
+  --titulo: var(--verde-jacare);
+  --acento-texto: var(--oliva);
+  --link: var(--verde-azulado);
+  --borda: #e6ebe2;
+  --borda-forte: #c9d1c3;
+  --primaria: var(--verde-jacare);
+  --primaria-hover: var(--jacare-escuro);
+  --cta: var(--oliva);
+  --cta-hover: #4f6024;
+  --tag-fundo: var(--verde-claro);
+  --tag-texto: var(--verde-jacare);
+  --header-fundo: var(--verde-jacare);
+  --header-ativo: var(--jacare-escuro);
+  --footer-fundo: var(--jacare-escuro);
+  --hero-topo: var(--verde-claro);
+  /* Realce do "UFVISION" grande da Home: contorno claro + sombra deslocada
+     (efeito 3D) + sombra suave. drop-shadow vale para as letras e para o olho. */
+  --marca-realce: drop-shadow(2px 2px 0 var(--verde-claro)) drop-shadow(4px 4px 0 var(--oliva)) drop-shadow(0 10px 14px rgba(25, 65, 11, 0.25));
+
   --raio: 10px;
-  --sombra: 0 2px 12px rgba(14, 34, 7, 0.12);
+  /* Sombras em camadas: uma curta e nítida (contato com a página) + uma longa
+     e difusa (altura). --sombra: cards; --sombra-forte: hover;
+     --sombra-foto: fotos e carrossel. */
+  --sombra:
+    0 1px 2px rgba(14, 34, 7, 0.06),
+    0 4px 10px rgba(14, 34, 7, 0.07),
+    0 14px 30px -10px rgba(14, 34, 7, 0.18);
+  --sombra-forte:
+    0 2px 4px rgba(14, 34, 7, 0.07),
+    0 10px 20px rgba(14, 34, 7, 0.09),
+    0 26px 50px -14px rgba(14, 34, 7, 0.3);
+  --sombra-foto:
+    0 2px 6px rgba(14, 34, 7, 0.1),
+    0 22px 46px -14px rgba(14, 34, 7, 0.42);
   --largura-max: 1120px;
   --fonte: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-marca: "Montserrat", var(--fonte);
+}
+
+/* Tema escuro: mesma identidade (verdes do jacaré), fundos escuros.
+   O atributo data-tema é definido no <head> (layouts/root.html.heex) antes
+   da página aparecer, a partir da escolha salva ou do tema do sistema. */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --fundo: #0c120a;
+  --superficie: #141d11;
+  --superficie-suave: #1a2716;
+  --destaque-linha: #1d3017;
+  --texto: #e3eadf;
+  --texto-suave: #a3b19b;
+  --titulo: #b9e0a5;
+  --acento-texto: #c3d68a;
+  --link: #93d68c;
+  --borda: #26331f;
+  --borda-forte: #3a4a33;
+  --primaria: #2e6a1b;
+  --primaria-hover: #3a8222;
+  --cta: #5d7428;
+  --cta-hover: #6b852f;
+  --tag-fundo: #22351c;
+  --tag-texto: #c4e6b3;
+  --header-fundo: #102209;
+  --header-ativo: #1f3d13;
+  --footer-fundo: #070d05;
+  --hero-topo: #15240f;
+  --marca-realce: drop-shadow(2px 2px 0 var(--jacare-escuro)) drop-shadow(4px 4px 0 var(--verde-azulado)) drop-shadow(0 10px 16px rgba(0, 0, 0, 0.6));
+  --erro: #f1a597;
+  --erro-fundo: #3b1913;
+  --sombra:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 4px 10px rgba(0, 0, 0, 0.3),
+    0 14px 30px -10px rgba(0, 0, 0, 0.6);
+  --sombra-forte:
+    0 2px 4px rgba(0, 0, 0, 0.45),
+    0 10px 20px rgba(0, 0, 0, 0.35),
+    0 26px 50px -14px rgba(0, 0, 0, 0.75);
+  --sombra-foto:
+    0 2px 6px rgba(0, 0, 0, 0.5),
+    0 22px 46px -14px rgba(0, 0, 0, 0.85);
 }
 
 *,
@@ -31,8 +126,8 @@ body {
   font-family: var(--fonte);
   font-size: 16px;
   line-height: 1.6;
-  color: var(--tinta);
-  background: var(--papel);
+  color: var(--texto);
+  background: var(--fundo);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -48,13 +143,13 @@ img {
 }
 
 a {
-  color: var(--verde-azulado);
+  color: var(--link);
 }
 
 h1,
 h2,
 h3 {
-  color: var(--verde-jacare);
+  color: var(--titulo);
   line-height: 1.2;
   margin: 0 0 0.5em;
 }
@@ -87,7 +182,7 @@ p {
 }
 
 .secao--suave {
-  background: var(--verde-claro);
+  background: var(--superficie-suave);
 }
 
 .secao__titulo {
@@ -95,10 +190,28 @@ p {
   margin-bottom: 40px;
 }
 
+/* Barrinha de destaque sob os títulos de seção */
+.secao__titulo::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin: 14px auto 0;
+  border-radius: 2px;
+  background: var(--cta);
+}
+
+.secao__subtitulo {
+  max-width: 640px;
+  margin: -24px auto 40px;
+  text-align: center;
+  color: var(--texto-suave);
+}
+
 /* Header ------------------------------------------------------------ */
 
 .header {
-  background: var(--verde-jacare);
+  background: var(--header-fundo);
   color: #fff;
   position: sticky;
   top: 0;
@@ -132,6 +245,41 @@ p {
   width: auto;
 }
 
+/* Marca UFVISION (componente Layouts.marca) -------------------------- */
+
+.marca {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--fonte-marca);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* O olho ocupa o lugar do "O": um pouco maior que as maiúsculas, como na
+   bandeira, e levemente abaixo da linha de base. */
+.marca__olho {
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  margin: 0 0.05em 0 0.04em;
+  transform: translateY(0.05em);
+}
+
+/* Texto só para leitores de tela */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .header__toggle {
   display: none;
   background: none;
@@ -146,7 +294,7 @@ p {
 .nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px; /* espaço igual entre todos os itens (links, tema, Entrar/Sair) */
   flex-wrap: wrap;
 }
 
@@ -167,18 +315,70 @@ p {
 
 .nav a:hover,
 .nav a.ativo {
-  background: var(--jacare-escuro);
+  background: var(--header-ativo);
 }
 
+/* Botão de tema (claro/escuro). Só aparece com JS, que é quem sabe alternar. */
+.tema-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.tema-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tema-toggle:hover {
+  background: var(--header-ativo);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.tema-toggle:focus-visible {
+  outline: 3px solid var(--verde-claro);
+  outline-offset: 2px;
+}
+
+:root:not([data-tema]) .tema-toggle {
+  display: none;
+}
+
+/* Mostra o ícone do tema PARA O QUAL vai trocar */
+.tema-toggle__claro,
+:root[data-tema="escuro"] .tema-toggle__escuro {
+  display: none;
+}
+
+:root[data-tema="escuro"] .tema-toggle__claro {
+  display: block;
+}
+
+/* Nome e cargo de quem está logado: no fluxo do menu (antes era centralizado
+   com position: absolute e passou a encobrir os links quando o menu cresceu). */
 .nav__usuario {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
   color: var(--verde-claro);
-  font-size: 0.9rem;
-  padding: 0 8px;
-  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  padding: 0 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  text-align: left;
   white-space: nowrap;
+}
+
+/* Telas médias: o menu completo não cabe com o nome; ele volta no menu mobile. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .nav__usuario {
+    display: none;
+  }
 }
 
 .nav__usuario strong {
@@ -247,17 +447,26 @@ p {
   }
 
   .nav__usuario {
-    position: static;
-    transform: none;
+    border-left: none;
+    margin: 4px 0;
     white-space: normal;
     text-align: center;
+  }
+
+  .tema-toggle {
+    margin: 4px auto;
+  }
+
+  .nav form,
+  .nav__sair {
+    width: 100%;
   }
 }
 
 /* Footer ------------------------------------------------------------ */
 
 .footer {
-  background: var(--jacare-escuro);
+  background: var(--footer-fundo);
   color: var(--verde-claro);
   padding: 28px 0;
   font-size: 0.9rem;
@@ -278,13 +487,16 @@ p {
 /* Botões ------------------------------------------------------------ */
 
 .btn {
-  display: inline-block;
+  /* inline-flex: o texto fica centralizado mesmo quando o botão é esticado
+     (ex.: lado a lado com um botão maior, no hero da Home). */
+  display: inline-flex;
   padding: 12px 24px;
   align-items: center;
   justify-content: center;
+  text-align: center;
   border-radius: var(--raio);
-  border: 2px solid var(--verde-jacare);
-  background: var(--verde-jacare);
+  border: 2px solid var(--primaria);
+  background: var(--primaria);
   color: #fff;
   font: inherit;
   font-weight: 600;
@@ -294,8 +506,8 @@ p {
 }
 
 .btn:hover {
-  background: var(--jacare-escuro);
-  border-color: var(--jacare-escuro);
+  background: var(--primaria-hover);
+  border-color: var(--primaria-hover);
 }
 
 .btn:active {
@@ -303,25 +515,27 @@ p {
 }
 
 .btn--destaque {
-  background: var(--oliva);
-  border-color: var(--oliva);
+  background: var(--cta);
+  border-color: var(--cta);
   font-size: 1.1rem;
   padding: 14px 32px;
 }
 
 .btn--destaque:hover {
-  background: #4f6024;
-  border-color: #4f6024;
+  background: var(--cta-hover);
+  border-color: var(--cta-hover);
 }
 
 .btn--contorno {
   background: transparent;
-  color: var(--verde-jacare);
+  border-color: var(--titulo);
+  color: var(--titulo);
 }
 
 .btn--contorno:hover {
-  background: var(--verde-claro);
-  color: var(--verde-jacare);
+  background: var(--superficie-suave);
+  border-color: var(--titulo);
+  color: var(--titulo);
 }
 
 .btn--saida {
@@ -348,7 +562,8 @@ p {
 /* Cards ------------------------------------------------------------- */
 
 .card {
-  background: #fff;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
   border-radius: var(--raio);
   box-shadow: var(--sombra);
   padding: 28px;
@@ -362,8 +577,8 @@ p {
 
 .tag {
   display: inline-block;
-  background: var(--verde-claro);
-  color: var(--verde-jacare);
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
   border-radius: 999px;
   padding: 2px 12px;
   font-size: 0.85rem;
@@ -387,19 +602,19 @@ p {
 .campo select {
   width: 100%;
   padding: 11px 14px;
-  border: 1px solid #c9d1c3;
+  border: 1px solid var(--borda-forte);
   border-radius: 8px;
   font: inherit;
-  background: #fff;
-  color: var(--tinta);
+  background: var(--superficie);
+  color: var(--texto);
 }
 
 .campo input:focus,
 .campo textarea:focus,
 .campo select:focus {
-  outline: 2px solid var(--verde-azulado);
+  outline: 2px solid var(--link);
   outline-offset: 1px;
-  border-color: var(--verde-azulado);
+  border-color: var(--link);
 }
 
 .campo textarea {
@@ -419,14 +634,14 @@ p {
 }
 
 .aviso--sucesso {
-  background: var(--verde-claro);
-  color: var(--verde-jacare);
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
 }
 
 .aviso--info {
-  background: #fff;
-  border: 1px solid var(--verde-claro);
-  color: var(--tinta);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  color: var(--texto);
 }
 
 /* Tabelas ----------------------------------------------------------- */
@@ -438,7 +653,7 @@ p {
 .tabela {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--superficie);
   border-radius: var(--raio);
   overflow: hidden;
   box-shadow: var(--sombra);
@@ -448,12 +663,12 @@ p {
 .tabela td {
   padding: 12px 16px;
   text-align: left;
-  border-bottom: 1px solid #e6ebe2;
+  border-bottom: 1px solid var(--borda);
 }
 
 .tabela th {
-  background: var(--verde-claro);
-  color: var(--verde-jacare);
+  background: var(--superficie-suave);
+  color: var(--titulo);
   font-weight: 700;
 }
 
@@ -462,18 +677,18 @@ p {
 }
 
 .tabela tr.registro-aberto td {
-  background: #eef5ea;
+  background: var(--destaque-linha);
   font-weight: 600;
 }
 
 .tabela .vazio {
   text-align: center;
-  color: #66705f;
+  color: var(--texto-suave);
   padding: 24px;
 }
 
 .texto-secundario {
-  color: #66705f;
+  color: var(--texto-suave);
   font-size: 0.9rem;
 }
 

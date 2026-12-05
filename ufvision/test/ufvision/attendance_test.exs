@@ -21,7 +21,7 @@ defmodule Ufvision.AttendanceTest do
                Attendance.clock_in(user, ~U[2026-12-03 11:00:00Z])
 
       assert DateTime.compare(entry.clock_in_at, ~U[2026-12-03 11:00:00Z]) == :eq
-      assert Attendance.get_open_entry(user).id == entry.id
+      assert Attendance.get_open_entry(user, ~U[2026-12-03 12:00:00Z]).id == entry.id
     end
 
     test "descarta microssegundos (a coluna é utc_datetime)", %{user: user} do

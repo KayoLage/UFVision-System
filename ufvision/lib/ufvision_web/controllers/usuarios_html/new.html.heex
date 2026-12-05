@@ -1,0 +1,85 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:usuarios}>
+  <section class="secao">
+    <div class="container">
+      <div class="area-topo">
+        <div>
+          <h1>Novo membro</h1>
+          <p class="texto-secundario" style="margin: 0;">
+            O sistema gera uma senha provisória; a pessoa troca no primeiro acesso.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <.form
+          :let={f}
+          for={to_form(@changeset, as: :usuario)}
+          action={~p"/usuarios"}
+          id="form-usuario"
+        >
+          <div class="campo">
+            <label for={f[:name].id}>Nome</label>
+            <input
+              type="text"
+              id={f[:name].id}
+              name={f[:name].name}
+              value={f[:name].value}
+              required
+            />
+          </div>
+          <div class="campo">
+            <label for={f[:email].id}>E-mail</label>
+            <input
+              type="email"
+              id={f[:email].id}
+              name={f[:email].name}
+              value={f[:email].value}
+              required
+            />
+          </div>
+
+          <%= if @current_user.role == :captain do %>
+            <div class="campo">
+              <label for={f[:role].id}>Cargo</label>
+              <select id={f[:role].id} name={f[:role].name}>
+                <option
+                  :for={role <- @roles}
+                  value={role}
+                  selected={to_string(f[:role].value || "member") == to_string(role)}
+                >
+                  {Accounts.role_label(role)}
+                </option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for={f[:sector].id}>Setor</label>
+              <input
+                type="text"
+                id={f[:sector].id}
+                name={f[:sector].name}
+                value={f[:sector].value}
+                list="setores"
+                required
+              />
+              <datalist id="setores">
+                <option :for={sector <- @sectors} value={sector}></option>
+              </datalist>
+            </div>
+          <% else %>
+            <p class="texto-secundario">
+              Será criado como <strong>Membro</strong>
+              do setor <strong>{@current_user.sector}</strong>.
+            </p>
+          <% end %>
+
+          <div :if={@changeset.action} class="aviso aviso--erro" role="alert">
+            <p :for={message <- error_messages(@changeset)} style="margin: 0;">{message}</p>
+          </div>
+
+          <button type="submit" class="btn">Criar conta</button>
+          <a href={~p"/usuarios"} class="btn btn--contorno">Cancelar</a>
+        </.form>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

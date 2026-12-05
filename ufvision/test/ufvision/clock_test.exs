@@ -14,7 +14,10 @@ defmodule Ufvision.ClockTest do
 
   test "beginning_of_day/1 usa o dia de Brasília, não o dia UTC" do
     # 01:15 UTC de 04/12 ainda é 22:15 de 03/12 em Brasília
-    assert same_instant?(Clock.beginning_of_day(~U[2026-12-04 01:15:00Z]), ~U[2026-12-03 03:00:00Z])
+    assert same_instant?(
+             Clock.beginning_of_day(~U[2026-12-04 01:15:00Z]),
+             ~U[2026-12-03 03:00:00Z]
+           )
   end
 
   test "beginning_of_week/1: a semana começa no domingo" do
@@ -23,7 +26,10 @@ defmodule Ufvision.ClockTest do
 
   test "beginning_of_week/1 num domingo devolve o próprio dia" do
     # domingo 29/11, 09:00 em Brasília
-    assert same_instant?(Clock.beginning_of_week(~U[2026-11-29 12:00:00Z]), ~U[2026-11-29 03:00:00Z])
+    assert same_instant?(
+             Clock.beginning_of_week(~U[2026-11-29 12:00:00Z]),
+             ~U[2026-11-29 03:00:00Z]
+           )
   end
 
   test "beginning_of_month/1" do
@@ -32,6 +38,9 @@ defmodule Ufvision.ClockTest do
 
   test "beginning_of_month/1 respeita o fuso na virada do mês" do
     # 02:00 UTC de 01/12 = 23:00 de 30/11 em Brasília -> ainda é novembro
-    assert same_instant?(Clock.beginning_of_month(~U[2026-12-01 02:00:00Z]), ~U[2026-11-01 03:00:00Z])
+    assert same_instant?(
+             Clock.beginning_of_month(~U[2026-12-01 02:00:00Z]),
+             ~U[2026-11-01 03:00:00Z]
+           )
   end
 end

@@ -2,13 +2,9 @@
 
 .hero {
   position: relative;
-  color: var(--tinta);
-  background: linear-gradient(
-    to bottom,
-    var(--verde-claro),
-    var(--papel)
-  );
-  border-bottom: 1px solid var(--verde-claro);
+  color: var(--texto);
+  background: linear-gradient(to bottom, var(--hero-topo), var(--fundo));
+  border-bottom: 1px solid var(--borda);
   overflow: hidden;
 }
 
@@ -27,18 +23,18 @@
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 40px;
-  padding: 80px 20px;
+  padding: 64px 20px;
 }
 
 .hero h1 {
-  color: var(--verde-jacare);
+  color: var(--titulo);
   font-size: clamp(2.4rem, 6vw, 4rem);
   margin-bottom: 8px;
 }
 
 .hero__frase {
   font-size: clamp(1.1rem, 2.5vw, 1.5rem);
-  color: var(--oliva);
+  color: var(--acento-texto);
   max-width: 560px;
   margin-bottom: 28px;
 }
@@ -75,6 +71,16 @@
   }
 }
 
+.hero h1 .marca {
+  filter: var(--marca-realce);
+}
+
+@media (max-width: 760px) {
+  .hero h1 {
+    margin-inline: auto;
+  }
+}
+
 /* Home: quem somos ------------------------------------------------- */
 
 .quem-somos {
@@ -100,8 +106,9 @@
   width: 64px;
   height: 64px;
   border-radius: 10px;
-  background: var(--verde-claro);
-  color: var(--verde-jacare);
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
+  box-shadow: var(--sombra);
   font-size: 20px;
   display: grid;
   place-items: center;
@@ -153,8 +160,8 @@
   width: 100%;
   min-width: 0;
   padding: 14px 16px;
-  background: #fff;
-  border: 1px solid #e6ebe2;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
   border-radius: var(--raio);
   box-shadow: var(--sombra);
 }
@@ -302,14 +309,14 @@
   list-style: none;
   padding: 0;
   margin: 0;
-  border-left: 3px solid var(--verde-claro);
+  border-left: 3px solid var(--borda-forte);
 }
 
 .linha-tempo li {
   position: relative;
   padding: 0 0 24px 28px;
   font-size: 18px; /* antes estava "18 px" (com espaço), o que invalidava a regra */
-  color: #444;
+  color: var(--texto);
 }
 
 .linha-tempo li::before {
@@ -320,14 +327,14 @@
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: var(--verde-jacare);
-  border: 3px solid var(--papel);
+  background: var(--primaria);
+  border: 3px solid var(--fundo);
 }
 
 .linha-tempo li strong {
   display: block;
   font-size: 24px;
-  color: var(--verde-jacare);
+  color: var(--titulo);
 }
 
 .parte-historia {
@@ -344,14 +351,15 @@
   gap: 12px;
   align-items: center;
   flex-wrap: wrap;
-  background: var(--verde-claro);
+  background: var(--superficie-suave);
   padding: 16px;
   border-radius: 8px;
 }
 
 .pix code {
   font-size: 1.05rem;
-  background: #fff;
+  color: var(--texto);
+  background: var(--superficie);
   padding: 6px 12px;
   border-radius: 6px;
   word-break: break-all;
@@ -391,11 +399,12 @@
 
 .credenciais td {
   padding: 4px 6px;
-  border-bottom: 1px solid #e6ebe2;
+  border-bottom: 1px solid var(--borda);
 }
 
 .credenciais code {
-  background: var(--verde-claro);
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
   padding: 1px 6px;
   border-radius: 4px;
 }
@@ -434,7 +443,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #b7bfb1;
+  background: var(--borda-forte);
 }
 
 .status-ponto__luz.dentro {
@@ -450,7 +459,8 @@
 }
 
 .resumo__item {
-  background: #fff;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
   border-radius: var(--raio);
   box-shadow: var(--sombra);
   padding: 18px 20px;
@@ -459,12 +469,12 @@
 .resumo__valor {
   font-size: 1.8rem;
   font-weight: 700;
-  color: var(--verde-jacare);
+  color: var(--titulo);
   line-height: 1.1;
 }
 
 .resumo__rotulo {
-  color: #66705f;
+  color: var(--texto-suave);
   font-size: 0.9rem;
 }
 
@@ -476,18 +486,18 @@
 }
 
 .filtros button {
-  background: #fff;
-  border: 1px solid #c9d1c3;
+  background: var(--superficie);
+  border: 1px solid var(--borda-forte);
   border-radius: 999px;
   padding: 6px 16px;
   font: inherit;
   cursor: pointer;
-  color: var(--tinta);
+  color: var(--texto);
 }
 
 .filtros button.ativo {
-  background: var(--verde-jacare);
-  border-color: var(--verde-jacare);
+  background: var(--primaria);
+  border-color: var(--primaria);
   color: #fff;
 }
 
@@ -503,4 +513,365 @@
   .status-ponto {
     grid-template-columns: 1fr;
   }
+}
+/* Paginação do histórico de registros */
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin: 16px 0 28px;
+}
+
+/* Senha provisória exibida uma única vez */
+.senha-temporaria {
+  display: inline-block;
+  padding: 10px 16px;
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
+  border-radius: 6px;
+  user-select: all;
+}
+
+/* Fotos da equipe ---------------------------------------------------- */
+
+.foto {
+  margin: 24px 0 0;
+}
+
+.foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: var(--sombra-foto);
+}
+
+.foto figcaption {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: var(--acento-texto);
+  text-align: center;
+}
+
+.foto--estreita {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+/* Faixa logo abaixo do hero, na Home */
+.faixa-foto {
+  padding: 0 0 8px;
+  background: var(--fundo);
+}
+
+.faixa-foto .foto {
+  margin-top: 32px;
+}
+
+.foto--larga img {
+  max-height: 560px;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+/* Duas fotos verticais lado a lado (empilham no celular) */
+.fotos-par {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 760px;
+  margin: 24px auto 0;
+}
+
+/* dentro do par o espaçamento vem do grid, não da figura */
+.fotos-par .foto {
+  margin-top: 0;
+}
+
+.fotos-par .foto img {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+@media (max-width: 560px) {
+  .fotos-par {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Home: carrossel de fotos ------------------------------------------- */
+
+.carrossel {
+  position: relative;
+  margin-top: 32px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--sombra-foto);
+  background: var(--jacare-escuro);
+}
+
+.carrossel__trilho {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 560px;
+  width: 100%;
+}
+
+.carrossel__slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1s ease,
+    visibility 0s linear 1s;
+}
+
+.carrossel__slide.ativo {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease;
+}
+
+.carrossel__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.carrossel__slide figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 48px 20px 44px;
+  color: var(--papel);
+  font-weight: 600;
+  background: linear-gradient(to top, rgba(14, 34, 7, 0.75), transparent);
+}
+
+/* Controles: só aparecem com JS ativo */
+.carrossel__seta,
+.carrossel__pontos {
+  display: none;
+}
+
+.carrossel--js .carrossel__seta {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  color: var(--papel);
+  background: rgba(14, 34, 7, 0.55);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.carrossel__seta svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.carrossel__seta:hover,
+.carrossel__seta:focus-visible {
+  background: var(--verde-jacare);
+}
+
+.carrossel__seta:focus-visible,
+.carrossel__ponto:focus-visible {
+  outline: 3px solid var(--verde-claro);
+  outline-offset: 2px;
+}
+
+.carrossel__seta--anterior {
+  left: 14px;
+}
+
+.carrossel__seta--proxima {
+  right: 14px;
+}
+
+.carrossel--js .carrossel__pontos {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+}
+
+.carrossel__ponto {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 2px solid var(--papel);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.carrossel__ponto.ativo {
+  background: var(--papel);
+}
+
+@media (max-width: 560px) {
+  .carrossel__trilho {
+    aspect-ratio: 4 / 3;
+  }
+
+  .carrossel--js .carrossel__seta {
+    width: 36px;
+    height: 36px;
+  }
+
+  .carrossel__seta svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carrossel__slide,
+  .carrossel__slide.ativo {
+    transition: none;
+  }
+}
+
+
+/* Home: setores ------------------------------------------------------ */
+
+.setores {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.setor {
+  position: relative;
+  padding: 24px 22px;
+  border-top: 4px solid var(--cta);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.setor:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sombra-forte);
+}
+
+.setor__icone {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
+}
+
+.setor__icone svg {
+  width: 26px;
+  height: 26px;
+}
+
+.setor h3 {
+  margin-bottom: 6px;
+}
+
+.setor p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setor {
+    transition: none;
+  }
+
+  .setor:hover {
+    transform: none;
+  }
+}
+
+/* Tema escuro: ajustes de imagens ----------------------------------- */
+
+/* Logo verde-escuro some no fundo escuro: clareamos a MESMA imagem por filtro.
+   (Trocar o arquivo por LogoLight.png mudava o tamanho, porque ele tem outro
+   recorte, e desalinhava a página inteira entre os temas.) */
+:root[data-tema="escuro"] .logo-tema {
+  filter: brightness(0) invert(0.96);
+}
+
+:root[data-tema="escuro"] .hero__logo {
+  filter: brightness(0) invert(0.96) drop-shadow(0 10px 24px rgba(87, 255, 26, 0.25));
+}
+
+/* Ícones pretos (e-mail, local) ficam claros no tema escuro. */
+:root[data-tema="escuro"] .contato__icone--mono {
+  filter: invert(1);
+}
+
+/* Apoie: patrocinadores ---------------------------------------------- */
+
+.patrocinadores {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--borda);
+}
+
+.patrocinadores__titulo {
+  margin-bottom: 14px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--titulo);
+}
+
+.patrocinadores__lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Placa branca: logos de empresa costumam ter fundo branco próprio. */
+/* Todas as placas com o mesmo tamanho; cada logo cabe inteiro dentro dela
+   (logos quadrados e horizontais ficam lado a lado sem desalinhar). */
+.patrocinadores__lista li {
+  display: grid;
+  place-items: center;
+  width: 260px;
+  max-width: 100%;
+  height: 200px;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: #fff;
+  box-shadow: var(--sombra);
+}
+
+.patrocinadores__lista img {
+  max-width: 100%;
+  max-height: 166px; /* altura da placa (200px) menos o padding */
+  width: auto;
+  height: auto;
 }

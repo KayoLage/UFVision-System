@@ -1,0 +1,23 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:horas}>
+  <section class="secao">
+    <div class="container">
+      <div class="area-topo">
+        <div>
+          <h1>Novo registro manual</h1>
+          <p class="texto-secundario" style="margin: 0;">
+            Para {@target.name}, quando a pessoa esqueceu de bater a entrada.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <.entry_form
+          changeset={@changeset}
+          action={~p"/horas/membros/#{@target.id}/registros"}
+          submit="Criar registro"
+          cancel={~p"/horas/membros/#{@target.id}"}
+        />
+      </div>
+    </div>
+  </section>
+</Layouts.app>

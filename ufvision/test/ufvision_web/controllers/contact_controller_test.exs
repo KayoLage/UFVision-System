@@ -58,7 +58,10 @@ defmodule UfvisionWeb.ContactControllerTest do
     test "honeypot preenchido finge sucesso e não grava", %{conn: conn} do
       spam = "robo#{System.unique_integer([:positive])}@spam.example"
 
-      conn = post(conn, ~p"/contato", contact: Map.merge(@valid, %{email: spam, website: "http://spam.example"}))
+      conn =
+        post(conn, ~p"/contato",
+          contact: Map.merge(@valid, %{email: spam, website: "http://spam.example"})
+        )
 
       assert redirected_to(conn) == "/#contato"
       assert Phoenix.Flash.get(conn.assigns.flash, :contact) =~ "Mensagem recebida"

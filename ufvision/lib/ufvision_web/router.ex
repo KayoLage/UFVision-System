@@ -1,6 +1,6 @@
 defmodule UfvisionWeb.Router do
   use UfvisionWeb, :router
-  import UfvisionWeb.Auth, only: [authenticate_user: 2]
+  import UfvisionWeb.Auth, only: [authenticate_user: 2, require_password_change: 2]
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -26,16 +26,37 @@ defmodule UfvisionWeb.Router do
     resources "/sessions", SessionController, only: [:new, :create, :delete]
   end
 
-  # Área da equipe: só entra quem estiver logado
+  # Trocar a própria senha: precisa estar logado, mas fica FORA do bloqueio de
+  # "senha provisória" (é justamente para onde essa pessoa é mandada).
   scope "/", UfvisionWeb do
     pipe_through [:browser, :authenticate_user]
+
+    get "/conta/senha", ContaController, :edit
+    put "/conta/senha", ContaController, :update
+  end
+
+  # Área da equipe: só entra quem estiver logado e já com senha definitiva
+  scope "/", UfvisionWeb do
+    pipe_through [:browser, :authenticate_user, :require_password_change]
 
     get "/ponto", PontoController, :index
     post "/ponto/entrada", PontoController, :clock_in
     post "/ponto/saida", PontoController, :clock_out
     get "/horas", HorasController, :index
+    # Correção de registros (capitão / chefe de setor; permissão no contexto)
+    get "/horas/membros/:user_id", RegistrosController, :show
+    get "/horas/membros/:user_id/registros/novo", RegistrosController, :new
+    post "/horas/membros/:user_id/registros", RegistrosController, :create
+    get "/horas/registros/:id/editar", RegistrosController, :edit
+    put "/horas/registros/:id", RegistrosController, :update
     get "/faltas", FaltasController, :index
     post "/faltas", FaltasController, :create
+
+    # Contas da equipe: só capitão/chefe de setor (checado no controller e no contexto)
+    get "/usuarios", UsuariosController, :index
+    get "/usuarios/novo", UsuariosController, :new
+    post "/usuarios", UsuariosController, :create
+    post "/usuarios/:id/senha", UsuariosController, :reset_password
   end
 
   # Other scopes may use custom stacks.

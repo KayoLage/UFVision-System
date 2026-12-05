@@ -4,7 +4,7 @@
          <video class="hero__midia" src={~p"/images/hero.mp4"} autoplay muted loop playsinline></video> --%>
     <div class="container hero__inner">
       <div>
-        <h1>UFVision</h1>
+        <h1><Layouts.marca id="hero" /></h1>
         <p class="hero__frase">
           Inovação e autonomia nos céus: a equipe de drones autônomos da Universidade Federal de Viçosa.
         </p>
@@ -16,8 +16,83 @@
       <img
         src={~p"/images/LogoGreen.png"}
         alt="Jacaré, mascote do UFVision"
-        class="hero__logo"
+        class="hero__logo logo-tema"
       />
+    </div>
+  </section>
+
+  <section class="faixa-foto">
+    <div class="container">
+      <%!-- Carrossel em JS puro (assets/js/ufvision.js, iniciarCarrosselFotos).
+           Sem JavaScript, a primeira foto (já com .ativo) aparece sozinha e os
+           controles ficam escondidos. --%>
+      <div
+        class="carrossel"
+        id="carrossel-fotos"
+        aria-roledescription="carrossel"
+        aria-label="Fotos da equipe"
+      >
+        <div class="carrossel__trilho" aria-live="polite">
+          <figure
+            :for={{foto, i} <- Enum.with_index(fotos_inicio())}
+            class={["carrossel__slide", i == 0 && "ativo"]}
+            aria-roledescription="slide"
+            aria-label={"#{i + 1} de #{length(fotos_inicio())}"}
+            aria-hidden={if i == 0, do: "false", else: "true"}
+          >
+            <img
+              src={~p"/images/fotos/#{foto.arquivo}"}
+              alt={foto.alt}
+              style={"object-position: #{foto.posicao};"}
+              loading={if i == 0, do: "eager", else: "lazy"}
+              fetchpriority={if i == 0, do: "high", else: "auto"}
+              decoding="async"
+            />
+            <figcaption>{foto.legenda}</figcaption>
+          </figure>
+        </div>
+
+        <button
+          type="button"
+          class="carrossel__seta carrossel__seta--anterior"
+          aria-label="Foto anterior"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          ><polyline points="15 18 9 12 15 6" /></svg>
+        </button>
+        <button
+          type="button"
+          class="carrossel__seta carrossel__seta--proxima"
+          aria-label="Próxima foto"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          ><polyline points="9 18 15 12 9 6" /></svg>
+        </button>
+
+        <div class="carrossel__pontos">
+          <button
+            :for={{_foto, i} <- Enum.with_index(fotos_inicio())}
+            type="button"
+            class={["carrossel__ponto", i == 0 && "ativo"]}
+            aria-label={"Mostrar foto #{i + 1}"}
+            aria-current={if i == 0, do: "true", else: "false"}
+          ></button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -27,17 +102,20 @@
         <h2>Quem somos</h2>
         <p>
           Somos um <strong>projeto de extensão da UFV</strong>
-          formado por mais de 20 estudantes de diversos cursos, organizados em setores que projetam, constroem e programam <em>drones autônomos para competições</em>
-          como a SAE Brasil AeroDesign.
+          formado por 14 estudantes de diversos cursos, organizados em cinco setores (<strong>Software</strong>, <strong>Capitania</strong>, <strong>Gestão</strong>,
+          <strong>Mecânica</strong>
+          e <strong>Hardware</strong>) que projetam, constroem e programam
+          <em>drones autônomos para competições</em>
+          como a SAE EletroQuad.
         </p>
         <p>
-          Criada em 2024, a equipe disputou sua primeira competição em 2025 e em 2026 alcançou o 8º lugar entre 26 equipes.
+          Criada em 2024, a equipe estreou na SAE EletroQuad em 2025, com o 13º lugar, e em 2026 alcançou o 8º lugar entre 26 equipes.
         </p>
         <.link href={~p"/sobre"} class="btn btn--contorno">Saiba mais sobre a UFVision</.link>
       </div>
       <div class="quem-somos__destaques">
         <div class="destaque">
-          <div class="destaque__icone">22</div>
+          <div class="destaque__icone">14</div>
           <div>
             <strong>Integrantes</strong><br />
             <span class="texto-secundario">de diferentes cursos da UFV</span>
@@ -46,7 +124,7 @@
         <div class="destaque">
           <div class="destaque__icone">8º</div>
           <div>
-            <strong>Lugar na SAE Brasil 2026</strong><br />
+            <strong>Lugar na SAE EletroQuad 2026</strong><br />
             <span class="texto-secundario">entre 26 equipes</span>
           </div>
         </div>
@@ -61,7 +139,23 @@
     </div>
   </section>
 
-  <section class="secao secao--suave">
+  <section class="secao secao--suave" id="setores">
+    <div class="container">
+      <h2 class="secao__titulo">Nossos setores</h2>
+      <p class="secao__subtitulo">
+        Cada setor cuida de uma parte do projeto, e o drone só voa quando todos trabalham juntos.
+      </p>
+      <div class="setores">
+        <article :for={setor <- setores()} class="card setor">
+          <div class="setor__icone"><.setor_icone nome={setor.icone} /></div>
+          <h3>{setor.nome}</h3>
+          <p>{setor.descricao}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao">
     <div class="container" style="text-align: center;">
       <h2>Ajude a UFVision a voar mais alto</h2>
       <p style="max-width: 640px; margin: 0 auto 24px;">
@@ -119,19 +213,19 @@
               <img
                 src={~p"/images/icons/email.svg"}
                 alt="Ícone de e-mail"
-                class="contato__icone"
+                class="contato__icone contato__icone--mono"
               />
               <span class="tag">E-mail</span>
-              <a href="mailto:ufvision@ufv.br">ufvision@ufv.br</a>
+              <a href="mailto:fly.vision@ufv.br">fly.vision@ufv.br</a>
             </li>
             <li class="contato__item">
               <img
                 src={~p"/images/icons/local.svg"}
                 alt="Ícone de localização"
-                class="contato__icone"
+                class="contato__icone contato__icone--mono"
               />
               <span class="tag">Local</span>
-              <span>Departamento de Informática, UFV — Viçosa, MG</span>
+              <span>Laboratórios de Engenharia (LABENGE), UFV — Viçosa, MG</span>
             </li>
           </ul>
         </div>
@@ -147,11 +241,25 @@
           >
             <div class="campo">
               <label for={f[:name].id}>Nome</label>
-              <input type="text" id={f[:name].id} name={f[:name].name} value={f[:name].value} maxlength="100" required />
+              <input
+                type="text"
+                id={f[:name].id}
+                name={f[:name].name}
+                value={f[:name].value}
+                maxlength="100"
+                required
+              />
             </div>
             <div class="campo">
               <label for={f[:email].id}>E-mail</label>
-              <input type="email" id={f[:email].id} name={f[:email].name} value={f[:email].value} maxlength="160" required />
+              <input
+                type="email"
+                id={f[:email].id}
+                name={f[:email].name}
+                value={f[:email].value}
+                maxlength="160"
+                required
+              />
             </div>
             <div class="campo">
               <label for={f[:message].id}>Mensagem</label>
@@ -161,10 +269,21 @@
             <%!-- Honeypot anti-robô: escondido de humanos, ignorado pelo layout (position: absolute). --%>
             <div aria-hidden="true" style="position: absolute; left: -9999px;">
               <label for="contact_website">Deixe este campo vazio</label>
-              <input type="text" id="contact_website" name="contact[website]" tabindex="-1" autocomplete="off" />
+              <input
+                type="text"
+                id="contact_website"
+                name="contact[website]"
+                tabindex="-1"
+                autocomplete="off"
+              />
             </div>
 
-            <div :if={@changeset.action} id="contato-feedback" class="aviso aviso--erro" role="alert">
+            <div
+              :if={@changeset.action}
+              id="contato-feedback"
+              class="aviso aviso--erro"
+              role="alert"
+            >
               <p :for={message <- contact_errors(@changeset)} style="margin: 0;">{message}</p>
             </div>
             <div

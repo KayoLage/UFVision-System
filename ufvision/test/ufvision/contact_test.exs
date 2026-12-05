@@ -3,7 +3,7 @@ defmodule Ufvision.ContactTest do
 
   alias Ufvision.Contact
 
-  defp attrs(overrides \\ %{}) do
+  defp attrs(overrides) do
     Enum.into(overrides, %{
       name: "Ana",
       email: "ana@exemplo.com",

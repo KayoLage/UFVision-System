@@ -8,10 +8,20 @@ alias Ufvision.Repo
 alias Ufvision.Accounts.User
 
 demo_users = [
-  %{name: "Kayo Lage", email: "capitao@ufvision.com", role: :captain, sector: "Diretoria"},
-  %{name: "Thúlio Fernandes", email: "software@ufvision.com", role: :sector_head, sector: "Software"},
-  %{name: "Leonardo Scala", email: "mecanica@ufvision.com", role: :sector_head, sector: "Mecânica"},
-  %{name: "Matheus Souza", email: "membro@ufvision.com", role: :member, sector: "Eletrônica"}
+  %{name: "Kayo Lage", email: "capitao@ufvision.com", role: :captain, sector: "Capitania"},
+  %{
+    name: "Thúlio Fernandes",
+    email: "software@ufvision.com",
+    role: :sector_head,
+    sector: "Software"
+  },
+  %{
+    name: "Leonardo Scala",
+    email: "mecanica@ufvision.com",
+    role: :sector_head,
+    sector: "Mecânica"
+  },
+  %{name: "Matheus Souza", email: "membro@ufvision.com", role: :member, sector: "Hardware"}
 ]
 
 for attrs <- demo_users do

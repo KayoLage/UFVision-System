@@ -1,0 +1,97 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:horas}>
+  <section class="secao">
+    <div class="container">
+      <div class="area-topo">
+        <div>
+          <h1>Registros de {@target.name}</h1>
+          <p class="texto-secundario" style="margin: 0;">
+            {Accounts.role_label(@target.role)} · {@target.sector}.
+            Toda alteração exige justificativa e fica no histórico abaixo.
+          </p>
+        </div>
+        <div>
+          <a href={~p"/horas/membros/#{@target.id}/registros/novo"} class="btn">Adicionar registro manual</a>
+          <a href={~p"/horas"} class="btn btn--contorno">Voltar</a>
+        </div>
+      </div>
+
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Entrada</th>
+              <th>Saída</th>
+              <th>Duração</th>
+              <th>Situação</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :if={@history.entries == []}>
+              <td colspan="5" class="vazio">Nenhum registro ainda.</td>
+            </tr>
+            <tr
+              :for={entry <- @history.entries}
+              class={is_nil(entry.clock_out_at) && "registro-aberto"}
+            >
+              <td>{format_datetime(entry.clock_in_at)}</td>
+              <td>{format_datetime(entry.clock_out_at)}</td>
+              <td>{format_hours(Attendance.duration_hours(entry, @now))}</td>
+              <td>
+                <span :if={is_nil(entry.clock_out_at)} class="tag">em andamento</span>
+                <span :if={entry.auto_closed} class="tag">fechado automaticamente</span>
+                <span :if={entry.edits != []} class="tag">ajustado</span>
+              </td>
+              <td>
+                <a :if={entry.clock_out_at} href={~p"/horas/registros/#{entry.id}/editar"}>Corrigir</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <.pagination
+        page={@history.page}
+        total_pages={@history.total_pages}
+        path={~p"/horas/membros/#{@target.id}"}
+      />
+
+      <h2>Histórico de alterações</h2>
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Quando</th>
+              <th>Quem alterou</th>
+              <th>Tipo</th>
+              <th>Antes</th>
+              <th>Depois</th>
+              <th>Justificativa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :if={@edits == []}>
+              <td colspan="6" class="vazio">Nenhuma alteração feita.</td>
+            </tr>
+            <tr :for={edit <- @edits}>
+              <td class="texto-secundario">{format_datetime(edit.inserted_at)}</td>
+              <td>{(edit.editor && edit.editor.name) || "—"}</td>
+              <td>{action_label(edit.action)}</td>
+              <td>
+                <span :if={edit.old_clock_in_at}>
+                  {format_datetime(edit.old_clock_in_at)} → {format_datetime(
+                    edit.old_clock_out_at
+                  )}
+                </span>
+                <span :if={is_nil(edit.old_clock_in_at)}>—</span>
+              </td>
+              <td>
+                {format_datetime(edit.new_clock_in_at)} → {format_datetime(edit.new_clock_out_at)}
+              </td>
+              <td>{edit.reason}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

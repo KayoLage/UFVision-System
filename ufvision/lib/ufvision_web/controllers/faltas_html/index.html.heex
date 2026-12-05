@@ -27,7 +27,12 @@
             </div>
             <div class="campo">
               <label for={f[:reason].id}>Motivo</label>
-              <textarea id={f[:reason].id} name={f[:reason].name} placeholder="Explique brevemente o motivo da ausência." required>{f[:reason].value}</textarea>
+              <textarea
+                id={f[:reason].id}
+                name={f[:reason].name}
+                placeholder="Explique brevemente o motivo da ausência."
+                required
+              >{f[:reason].value}</textarea>
             </div>
 
             <%!-- Só aparece depois de um envio com erro (o changeset ganha :action). --%>
@@ -40,7 +45,9 @@
         </div>
 
         <div>
-          <h3>{if @can_view_all, do: "Justificativas da equipe", else: "Minhas justificativas"}</h3>
+          <h3>
+            {if @can_view_all, do: "Justificativas da equipe", else: "Minhas justificativas"}
+          </h3>
           <div class="tabela-wrap">
             <table class="tabela">
               <thead>

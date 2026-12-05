@@ -14,8 +14,11 @@ defmodule Ufvision.Attendance.TimeEntry do
   schema "time_entries" do
     field :clock_in_at, :utc_datetime
     field :clock_out_at, :utc_datetime
+    # true quando o sistema fechou o registro por timeout (membro esqueceu a saída)
+    field :auto_closed, :boolean, default: false
 
     belongs_to :user, Ufvision.Accounts.User
+    has_many :edits, Ufvision.Attendance.EntryEdit
 
     timestamps(type: :utc_datetime)
   end

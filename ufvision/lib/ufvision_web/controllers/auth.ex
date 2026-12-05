@@ -39,6 +39,23 @@ defmodule UfvisionWeb.Auth do
     configure_session(conn, drop: true)
   end
 
+  @doc """
+  Function plug: quem está com senha provisória (conta nova ou redefinida) só
+  acessa a tela de troca de senha até definir uma nova.
+  """
+  def require_password_change(conn, _opts) do
+    user = conn.assigns.current_user
+
+    if user && user.must_change_password do
+      conn
+      |> put_flash(:info, "Defina uma nova senha para continuar.")
+      |> redirect(to: ~p"/conta/senha")
+      |> halt()
+    else
+      conn
+    end
+  end
+
   @doc "Function plug: barra quem não está logado e manda para o login."
   def authenticate_user(conn, _opts) do
     if conn.assigns.current_user do

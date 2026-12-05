@@ -18,6 +18,8 @@ defmodule Ufvision.Accounts.User do
     field :email, :string
     field :role, Ecto.Enum, values: @roles, default: :member
     field :sector, :string
+    # senha provisória: obriga a trocar no próximo acesso (definido só pelo servidor)
+    field :must_change_password, :boolean, default: false
 
     # `password` é VIRTUAL: existe só na struct em memória (vem do formulário)
     # e nunca é gravada. No banco fica apenas o hash.
@@ -52,6 +54,30 @@ defmodule Ufvision.Accounts.User do
     |> validate_required([:password])
     |> validate_length(:password, min: 6, max: 100)
     |> put_pass_hash()
+  end
+
+  @doc """
+  Troca de senha. Com `confirmation: true`, exige `password_confirmation`
+  igual (formulário de troca); sem ela, é a senha provisória gerada pelo servidor.
+  Mínimo de 8 caracteres (o cadastro antigo aceitava 6, por causa das contas de demonstração).
+  """
+  def password_changeset(user, attrs, opts \\ []) do
+    changeset =
+      user
+      |> cast(attrs, [:password])
+      |> validate_required([:password], message: "é obrigatória")
+      |> validate_length(:password, min: 8, max: 100, message: "use de 8 a 100 caracteres")
+
+    changeset =
+      if opts[:confirmation],
+        do:
+          validate_confirmation(changeset, :password,
+            required: true,
+            message: "as senhas não conferem"
+          ),
+        else: changeset
+
+    put_pass_hash(changeset)
   end
 
   # Só calcula o hash (caro, de propósito) se o changeset já estiver válido.

@@ -1,4 +1,3 @@
-
 defmodule UfvisionWeb.Plugs.SecurityHeaders do
   # Adiciona cabeçalhos HTTP de segurança às respostas da aplicação.
 

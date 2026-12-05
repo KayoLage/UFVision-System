@@ -48,7 +48,8 @@ defmodule UfvisionWeb.Layouts do
     <header class="header">
       <div class="header__inner">
         <.link href={~p"/"} class="header__marca">
-          <img src={~p"/images/LogoLight.png"} alt="Logo do UFVision" /> UFVision
+          <img src={~p"/images/LogoLight.png"} alt="" />
+          <.marca id="cabecalho" />
         </.link>
 
         <button
@@ -62,10 +63,20 @@ defmodule UfvisionWeb.Layouts do
         </button>
 
         <nav class="nav" id="nav">
+          <%!-- Botão de tema fica no início do menu, para os dois tipos de visitante. --%>
+          <.tema_toggle />
           <%= if @current_user do %>
             <.link href={~p"/ponto"} class={nav_class(@active == :ponto)}>Bater ponto</.link>
             <.link href={~p"/horas"} class={nav_class(@active == :horas)}>Horas de sede</.link>
             <.link href={~p"/faltas"} class={nav_class(@active == :faltas)}>Faltas</.link>
+            <.link
+              :if={Accounts.can_create_users?(@current_user)}
+              href={~p"/usuarios"}
+              class={nav_class(@active == :usuarios)}
+            >
+              Membros
+            </.link>
+            <.link href={~p"/conta/senha"} class={nav_class(@active == :conta)}>Trocar senha</.link>
             <span class="nav__usuario">
               <strong>{@current_user.name}</strong> · {Accounts.role_label(@current_user.role)}
             </span>
@@ -83,6 +94,71 @@ defmodule UfvisionWeb.Layouts do
         </nav>
       </div>
     </header>
+    """
+  end
+
+  @doc """
+  Marca "UFVISION" como na bandeira da equipe: letras em Montserrat 800 e o
+  "O" trocado pelo olho amarelo do jacaré (SVG). Leitores de tela leem "UFVision".
+
+  `id` precisa ser único na página (é usado no id do gradiente do olho).
+  """
+  attr :id, :string, required: true
+  attr :class, :string, default: nil
+
+  def marca(assigns) do
+    ~H"""
+    <span class={["marca", @class]}>
+      <span class="sr-only">UFVision</span>
+      <span class="marca__letras" aria-hidden="true">UFVISI</span><svg
+        class="marca__olho"
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+        focusable="false"
+      ><defs>
+        <radialGradient id={"olho-#{@id}"} cx="38%" cy="32%" r="78%">
+          <stop offset="0" stop-color="#ffe866" />
+          <stop offset="0.5" stop-color="#f8b616" />
+          <stop offset="1" stop-color="#e06a08" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="47" fill={"url(#olho-#{@id})"} stroke="#a94f05" stroke-width="3" />
+      <path d="M50 6 C60 30 60 70 50 94 C40 70 40 30 50 6 Z" fill="#15120e" /></svg><span
+        class="marca__letras"
+        aria-hidden="true"
+      >N</span>
+    </span>
+    """
+  end
+
+  # Botão claro/escuro. O ícone mostra o tema PARA O QUAL vai trocar
+  # (CSS em base.css; comportamento em assets/js/ufvision.js).
+  def tema_toggle(assigns) do
+    ~H"""
+    <button
+      type="button"
+      class="tema-toggle"
+      id="tema-toggle"
+      aria-label="Alternar tema claro/escuro"
+      title="Alternar tema claro/escuro"
+    >
+      <%!-- Ícones em SVG (os caracteres ☾/☀ mudam muito de fonte para fonte). --%>
+      <svg class="tema-toggle__escuro" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </svg>
+      <svg
+        class="tema-toggle__claro"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+        <path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" />
+      </svg>
+    </button>
     """
   end
 

@@ -11,8 +11,7 @@
           <h3>Por que apoiar?</h3>
           <p>
             Construir um drone autônomo de competição exige componentes eletrônicos, materiais para a estrutura, baterias, sensores e o deslocamento de toda a equipe até o local da prova.
-            Como projeto universitário,
-            <strong>dependemos de apoiadores e patrocinadores para continuar evoluindo</strong>.
+            Como projeto universitário, <strong>dependemos de apoiadores e patrocinadores para continuar evoluindo</strong>.
           </p>
         </div>
         <div class="card">
@@ -29,30 +28,47 @@
         <h2>Como contribuir</h2>
 
         <h3>Pix</h3>
-        <p>Faça uma transferência de qualquer valor usando nossa chave Pix:</p>
-        <%!-- TODO: substituir pela chave Pix oficial da equipe --%>
+        <p>As doações são feitas por Pix. Transfira qualquer valor usando nossa chave:</p>
         <div class="pix">
-          <code id="chave-pix">ufvision@ufv.br</code>
+          <code id="chave-pix">fly.vision@ufv.br</code>
           <button type="button" class="btn btn--contorno" id="btn-copiar-pix">
             Copiar chave
           </button>
           <span id="pix-feedback" class="texto-secundario"></span>
         </div>
 
-        <h3 style="margin-top: 28px;">Vaquinha online</h3>
-        <p>Prefere contribuir por uma plataforma? Acesse nossa campanha:</p>
-        <%!-- TODO: substituir pelo link real da campanha (ex.: Vakinha) --%>
-        <a href="#" target="_blank" rel="noopener" class="btn btn--destaque">
-          Contribuir pela vaquinha
-        </a>
-
         <h3 style="margin-top: 28px;">Patrocínio</h3>
         <p>
           Empresas interessadas em patrocinar a equipe podem entrar em contato pelo e-mail
-          <a href="mailto:ufvision@ufv.br">ufvision@ufv.br</a>
+          <a href="mailto:fly.vision@ufv.br">fly.vision@ufv.br</a>
           ou pelo <.link href={~p"/" <> "#contato"}>formulário de contato</.link>.
           Temos cotas com exposição da marca nos drones, uniformes e redes sociais.
         </p>
+
+        <div class="patrocinadores">
+          <p class="patrocinadores__titulo">Quem já apoia a UFVision</p>
+          <ul class="patrocinadores__lista">
+            <li>
+              <%!-- Logo com fundo branco próprio: fica numa "placa" branca nos dois temas. --%>
+              <img
+                src={~p"/images/patrocinadores/tecnoparq.jpg"}
+                alt="TecnoParq, Parque Tecnológico de Viçosa"
+                width="460"
+                height="419"
+                loading="lazy"
+              />
+            </li>
+            <li>
+              <img
+                src={~p"/images/patrocinadores/nero.png"}
+                alt="NERO, Núcleo de Especialização em Robótica"
+                width="578"
+                height="157"
+                loading="lazy"
+              />
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>

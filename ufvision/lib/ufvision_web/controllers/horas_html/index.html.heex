@@ -36,6 +36,7 @@
               <th>Cargo</th>
               <th>Visitas</th>
               <th>Horas</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -48,6 +49,14 @@
               <td>{Accounts.role_label(row.user.role)}</td>
               <td>{row.visits}</td>
               <td>{format_hours(row.hours)}</td>
+              <td>
+                <a
+                  :if={Accounts.can_manage_hours?(@current_user, row.user)}
+                  href={~p"/horas/membros/#{row.user.id}"}
+                >
+                  Registros
+                </a>
+              </td>
             </tr>
           </tbody>
         </table>

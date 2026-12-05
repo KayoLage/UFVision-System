@@ -47,6 +47,123 @@ function iniciarCarrosselMvv() {
   mostrar(0)
 }
 
+// Tema claro/escuro -----------------------------------------------------
+// O tema inicial já foi aplicado por um script no <head> (sem "piscar").
+// Aqui só tratamos o botão e, enquanto a pessoa não escolher, seguimos o
+// tema do sistema se ele mudar.
+function iniciarTema() {
+  const raiz = document.documentElement
+  const botao = document.getElementById("tema-toggle")
+  const sistema = window.matchMedia("(prefers-color-scheme: dark)")
+
+  const aplicar = (tema) => {
+    raiz.setAttribute("data-tema", tema)
+    if (botao) {
+      const proximo = tema === "escuro" ? "claro" : "escuro"
+      botao.setAttribute("aria-label", `Ativar tema ${proximo}`)
+      botao.setAttribute("title", `Ativar tema ${proximo}`)
+    }
+  }
+
+  const salvo = () => {
+    try { return localStorage.getItem("ufv_tema") } catch { return null }
+  }
+
+  aplicar(raiz.getAttribute("data-tema") || (sistema.matches ? "escuro" : "claro"))
+
+  if (botao) {
+    botao.addEventListener("click", () => {
+      const novo = raiz.getAttribute("data-tema") === "escuro" ? "claro" : "escuro"
+      aplicar(novo)
+      try { localStorage.setItem("ufv_tema", novo) } catch { /* modo privado: só nesta página */ }
+    })
+  }
+
+  sistema.addEventListener("change", (e) => {
+    if (!salvo()) aplicar(e.matches ? "escuro" : "claro")
+  })
+}
+
+// Carrossel de fotos (Home) ---------------------------------------------
+// Troca com esmaecimento (opacity no CSS), setas, bolinhas e teclado.
+// Avança sozinho a cada INTERVALO, exceto quando o mouse/foco está nele, a aba
+// está em segundo plano ou a pessoa pediu "reduzir movimento" no sistema.
+function iniciarCarrosselFotos() {
+  const carrossel = document.getElementById("carrossel-fotos")
+  if (!carrossel) return
+
+  const slides = carrossel.querySelectorAll(".carrossel__slide")
+  const pontos = carrossel.querySelectorAll(".carrossel__ponto")
+  if (slides.length < 2) return
+
+  const INTERVALO = 5000 // ms por foto
+  const reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  let atual = 0
+  let timer = null
+  let pausadoPeloUsuario = false
+
+  const mostrar = (i) => {
+    atual = (i + slides.length) % slides.length
+    slides.forEach((slide, idx) => {
+      const ativo = idx === atual
+      slide.classList.toggle("ativo", ativo)
+      slide.setAttribute("aria-hidden", String(!ativo))
+    })
+    pontos.forEach((ponto, idx) => {
+      ponto.classList.toggle("ativo", idx === atual)
+      ponto.setAttribute("aria-current", String(idx === atual))
+    })
+  }
+
+  const parar = () => {
+    clearInterval(timer)
+    timer = null
+  }
+  const tocar = () => {
+    parar()
+    if (reduzirMovimento || pausadoPeloUsuario || document.hidden) return
+    timer = setInterval(() => mostrar(atual + 1), INTERVALO)
+  }
+  // Clique manual reinicia a contagem, para a foto não trocar logo em seguida.
+  const irPara = (i) => {
+    mostrar(i)
+    tocar()
+  }
+
+  carrossel.querySelector(".carrossel__seta--anterior").addEventListener("click", () => irPara(atual - 1))
+  carrossel.querySelector(".carrossel__seta--proxima").addEventListener("click", () => irPara(atual + 1))
+  pontos.forEach((ponto, i) => ponto.addEventListener("click", () => irPara(i)))
+
+  carrossel.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") irPara(atual - 1)
+    if (e.key === "ArrowRight") irPara(atual + 1)
+  })
+
+  // Pausa enquanto a pessoa olha/usa o carrossel
+  const pausar = () => { pausadoPeloUsuario = true; parar() }
+  const retomar = () => { pausadoPeloUsuario = false; tocar() }
+  carrossel.addEventListener("mouseenter", pausar)
+  carrossel.addEventListener("mouseleave", retomar)
+  carrossel.addEventListener("focusin", pausar)
+  carrossel.addEventListener("focusout", (e) => {
+    if (!carrossel.contains(e.relatedTarget)) retomar()
+  })
+  document.addEventListener("visibilitychange", tocar)
+
+  // Arrastar no celular: deslize para os lados troca a foto
+  let toqueX = null
+  carrossel.addEventListener("touchstart", (e) => { toqueX = e.touches[0].clientX }, { passive: true })
+  carrossel.addEventListener("touchend", (e) => {
+    if (toqueX === null) return
+    const dx = e.changedTouches[0].clientX - toqueX
+    if (Math.abs(dx) > 40) irPara(dx < 0 ? atual + 1 : atual - 1)
+    toqueX = null
+  })
+
+  carrossel.classList.add("carrossel--js") // mostra setas e bolinhas
+  tocar()
+}
+
 // Copiar chave Pix (página Apoie) ---------------------------------------
 function iniciarCopiarPix() {
   const botao = document.getElementById("btn-copiar-pix")
@@ -65,8 +182,10 @@ function iniciarCopiarPix() {
 }
 
 function iniciar() {
+  iniciarTema()
   iniciarMenu()
   iniciarCarrosselMvv()
+  iniciarCarrosselFotos()
   iniciarCopiarPix()
 }
 

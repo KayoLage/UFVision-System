@@ -27,9 +27,7 @@ defmodule UfvisionWeb.SessionControllerTest do
   describe "POST /sessions (login)" do
     test "credenciais corretas criam a sessão", %{conn: conn, user: user} do
       conn =
-        post(conn, ~p"/sessions",
-          session: %{email: user.email, password: valid_user_password()}
-        )
+        post(conn, ~p"/sessions", session: %{email: user.email, password: valid_user_password()})
 
       assert redirected_to(conn) == ~p"/ponto"
       assert get_session(conn, :user_id) == user.id
@@ -76,7 +74,9 @@ defmodule UfvisionWeb.SessionControllerTest do
   describe "DELETE /sessions/:id (logout)" do
     test "encerra a sessão: depois disso /ponto volta a exigir login", %{conn: conn, user: user} do
       # login "de verdade" (cookie real), não o atalho de teste
-      conn = post(conn, ~p"/sessions", session: %{email: user.email, password: valid_user_password()})
+      conn =
+        post(conn, ~p"/sessions", session: %{email: user.email, password: valid_user_password()})
+
       assert html_response(get(conn, ~p"/ponto"), 200) =~ "Bater ponto"
 
       conn = delete(conn, ~p"/sessions/#{user.id}")

@@ -41,4 +41,4 @@ config :phoenix,
   sort_verified_routes_query_params: true
 
 # Adicionando para os testes não ficarem lentos
-  config :pbkdf2_elixir, :rounds, 1
+config :pbkdf2_elixir, :rounds, 1

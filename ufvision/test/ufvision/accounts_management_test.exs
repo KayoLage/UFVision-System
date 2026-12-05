@@ -1,0 +1,201 @@
+defmodule Ufvision.AccountsManagementTest do
+  use Ufvision.DataCase, async: true
+
+  import Ufvision.AccountsFixtures
+
+  alias Ufvision.Accounts
+  alias Ufvision.Accounts.User
+
+  setup do
+    %{
+      captain: user_fixture(%{role: :captain, sector: "Diretoria"}),
+      head: user_fixture(%{role: :sector_head, sector: "Software"}),
+      member: user_fixture(%{role: :member, sector: "Software"})
+    }
+  end
+
+  defp new_attrs(overrides \\ %{}) do
+    Map.merge(
+      %{
+        "name" => "Pessoa Nova",
+        "email" => unique_user_email(),
+        "role" => "member",
+        "sector" => "Software"
+      },
+      overrides
+    )
+  end
+
+  describe "create_user_by/2" do
+    test "capitão cria qualquer cargo e setor, com senha provisória", %{captain: captain} do
+      attrs = new_attrs(%{"role" => "sector_head", "sector" => "Mecânica"})
+
+      assert {:ok,
+              %User{role: :sector_head, sector: "Mecânica", must_change_password: true} = user,
+              temp} =
+               Accounts.create_user_by(captain, attrs)
+
+      assert byte_size(temp) == 10
+      # a senha provisória realmente funciona no login
+      assert {:ok, _} = Accounts.authenticate_by_email_and_pass(user.email, temp)
+    end
+
+    test "a senha provisória não fica gravada em texto puro", %{captain: captain} do
+      {:ok, user, temp} = Accounts.create_user_by(captain, new_attrs())
+      refute user.password_hash =~ temp
+      assert user.password_hash =~ "pbkdf2"
+    end
+
+    test "chefe só cria MEMBRO do PRÓPRIO setor, mesmo forjando o formulário", %{head: head} do
+      forged = new_attrs(%{"role" => "captain", "sector" => "Diretoria"})
+
+      assert {:ok, %User{role: :member, sector: "Software"}, _} =
+               Accounts.create_user_by(head, forged)
+    end
+
+    test "aceita chaves atom (uso em scripts/testes)", %{captain: captain} do
+      assert {:ok, %User{}, _} =
+               Accounts.create_user_by(captain, %{
+                 name: "Atom Key",
+                 email: unique_user_email(),
+                 sector: "Eletrônica"
+               })
+    end
+
+    test "membro comum não cria conta", %{member: member} do
+      assert {:error, :forbidden} = Accounts.create_user_by(member, new_attrs())
+    end
+
+    test "e-mail repetido é recusado (sem diferenciar maiúsculas)", %{
+      captain: captain,
+      member: member
+    } do
+      attrs = new_attrs(%{"email" => String.upcase(member.email)})
+      assert {:error, changeset} = Accounts.create_user_by(captain, attrs)
+      assert %{email: [_ | _]} = errors_on(changeset)
+    end
+
+    test "cargo inválido é recusado", %{captain: captain} do
+      assert {:error, changeset} =
+               Accounts.create_user_by(captain, new_attrs(%{"role" => "admin"}))
+
+      assert %{role: [_ | _]} = errors_on(changeset)
+    end
+
+    test "campos obrigatórios", %{captain: captain} do
+      assert {:error, changeset} = Accounts.create_user_by(captain, %{})
+      assert %{name: _, email: _, sector: _} = errors_on(changeset)
+    end
+
+    test "must_change_password não pode ser forjado para false", %{captain: captain} do
+      attrs = Map.put(new_attrs(), "must_change_password", "false")
+      assert {:ok, %User{must_change_password: true}, _} = Accounts.create_user_by(captain, attrs)
+    end
+  end
+
+  describe "permissões" do
+    test "creatable_roles", %{captain: captain, head: head, member: member} do
+      assert :member in Accounts.creatable_roles(captain)
+      assert :captain in Accounts.creatable_roles(captain)
+      assert Accounts.creatable_roles(head) == [:member]
+      assert Accounts.creatable_roles(member) == []
+    end
+
+    test "list_manageable_users: capitão vê todos menos ele; chefe só membros do setor", %{
+      captain: captain,
+      head: head,
+      member: member
+    } do
+      other = user_fixture(%{role: :member, sector: "Mecânica"})
+
+      ids = captain |> Accounts.list_manageable_users() |> Enum.map(& &1.id)
+      assert member.id in ids and other.id in ids and head.id in ids
+      refute captain.id in ids
+
+      assert [%User{id: id}] = Accounts.list_manageable_users(head)
+      assert id == member.id
+      assert Accounts.list_manageable_users(member) == []
+    end
+  end
+
+  describe "reset_password_by/2" do
+    test "gera nova senha provisória e invalida a antiga", %{head: head, member: member} do
+      assert {:ok, user, temp} = Accounts.reset_password_by(head, member)
+      assert user.must_change_password
+      assert {:ok, _} = Accounts.authenticate_by_email_and_pass(member.email, temp)
+
+      assert {:error, _} =
+               Accounts.authenticate_by_email_and_pass(member.email, valid_user_password())
+    end
+
+    test "chefe de outro setor não pode", %{member: member} do
+      other_head = user_fixture(%{role: :sector_head, sector: "Mecânica"})
+      assert {:error, :forbidden} = Accounts.reset_password_by(other_head, member)
+    end
+
+    test "ninguém redefine a própria senha por aqui", %{captain: captain} do
+      assert {:error, :forbidden} = Accounts.reset_password_by(captain, captain)
+    end
+
+    test "membro não redefine a de ninguém", %{member: member, head: head} do
+      assert {:error, :forbidden} = Accounts.reset_password_by(member, head)
+    end
+  end
+
+  describe "change_password/3" do
+    @novo %{"password" => "nova-senha-123", "password_confirmation" => "nova-senha-123"}
+
+    test "troca a senha e limpa a marca de provisória", %{captain: captain} do
+      {:ok, user, temp} = Accounts.create_user_by(captain, new_attrs())
+
+      assert {:ok, updated} = Accounts.change_password(user, temp, @novo)
+      refute updated.must_change_password
+      assert {:ok, _} = Accounts.authenticate_by_email_and_pass(user.email, "nova-senha-123")
+      assert {:error, _} = Accounts.authenticate_by_email_and_pass(user.email, temp)
+    end
+
+    test "exige a senha atual correta", %{member: member} do
+      assert {:error, cs} = Accounts.change_password(member, "errada", @novo)
+      assert %{current_password: ["senha atual incorreta"]} = errors_on(cs)
+
+      assert {:ok, _} =
+               Accounts.authenticate_by_email_and_pass(member.email, valid_user_password())
+    end
+
+    test "senha atual não-texto não quebra", %{member: member} do
+      assert {:error, _} = Accounts.change_password(member, nil, @novo)
+      assert {:error, _} = Accounts.change_password(member, %{"x" => 1}, @novo)
+    end
+
+    test "mínimo de 8 caracteres", %{member: member} do
+      short = %{"password" => "1234567", "password_confirmation" => "1234567"}
+      assert {:error, cs} = Accounts.change_password(member, valid_user_password(), short)
+      assert %{password: [_ | _]} = errors_on(cs)
+    end
+
+    test "confirmação precisa bater", %{member: member} do
+      bad = %{"password" => "nova-senha-123", "password_confirmation" => "outra-coisa-123"}
+      assert {:error, cs} = Accounts.change_password(member, valid_user_password(), bad)
+      assert %{password_confirmation: ["as senhas não conferem"]} = errors_on(cs)
+    end
+
+    test "sem confirmação é recusado", %{member: member} do
+      assert {:error, _} =
+               Accounts.change_password(member, valid_user_password(), %{
+                 "password" => "nova-senha-123"
+               })
+    end
+
+    test "a nova não pode ser igual à atual", %{member: member} do
+      same = %{
+        "password" => valid_user_password() <> "xx",
+        "password_confirmation" => valid_user_password() <> "xx"
+      }
+
+      {:ok, member} = Accounts.change_password(member, valid_user_password(), same)
+
+      assert {:error, cs} = Accounts.change_password(member, valid_user_password() <> "xx", same)
+      assert %{password: ["a nova senha deve ser diferente da atual"]} = errors_on(cs)
+    end
+  end
+end

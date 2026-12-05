@@ -8,6 +8,19 @@
       {assigns[:page_title]}
     </.live_title>
     <link rel="icon" href={~p"/images/favicon.png"} type="image/png" />
+    <%!-- Tema claro/escuro: decidido ANTES do CSS pintar a página, para não
+         "piscar" claro. Ordem: escolha salva (localStorage) > tema do sistema.
+         O botão do cabeçalho está em assets/js/ufvision.js (iniciarTema). --%>
+    <script>
+      (function () {
+        var tema = null;
+        try { tema = localStorage.getItem("ufv_tema"); } catch (e) {}
+        if (tema !== "claro" && tema !== "escuro") {
+          tema = window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+        }
+        document.documentElement.setAttribute("data-tema", tema);
+      })();
+    </script>
     <%!-- Usamos o CSS original da UFVision (servido de priv/static/css). --%>
     <link rel="stylesheet" href={~p"/css/base.css"} />
     <link rel="stylesheet" href={~p"/css/pages.css"} />

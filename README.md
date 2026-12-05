@@ -11,7 +11,7 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 **Público**
 - Página inicial com apresentação da equipe e contato
 - Sobre a UFVision: história, missão, visão, valores e linha do tempo
-- Seção de apoio financeiro (Pix e vaquinha — informativa, sem pagamento integrado)
+- Seção de apoio financeiro (doações via Pix — informativa, sem pagamento integrado)
 
 **Área da equipe (após login)**
 - Login com hierarquia de cargos (capitão, chefe de setor, membro)

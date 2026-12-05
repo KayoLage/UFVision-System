@@ -35,7 +35,10 @@ defmodule UfvisionWeb.FaltasControllerTest do
       user = user_fixture()
       conn = login(conn, user)
 
-      conn = post(conn, ~p"/faltas", justification: %{meeting_date: yesterday(), reason: "Consulta médica marcada."})
+      conn =
+        post(conn, ~p"/faltas",
+          justification: %{meeting_date: yesterday(), reason: "Consulta médica marcada."}
+        )
 
       assert redirected_to(conn) == ~p"/faltas"
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Justificativa enviada"
@@ -61,7 +64,10 @@ defmodule UfvisionWeb.FaltasControllerTest do
       user = user_fixture()
       conn = login(conn, user)
 
-      conn = post(conn, ~p"/faltas", justification: %{meeting_date: tomorrow(), reason: "Motivo bem explicado."})
+      conn =
+        post(conn, ~p"/faltas",
+          justification: %{meeting_date: tomorrow(), reason: "Motivo bem explicado."}
+        )
 
       assert html_response(conn, 200) =~ "não pode estar no futuro"
       assert Absences.list_justifications(user) == []
@@ -85,7 +91,11 @@ defmodule UfvisionWeb.FaltasControllerTest do
     end
 
     test "sem login não grava nada", %{conn: conn} do
-      conn = post(conn, ~p"/faltas", justification: %{meeting_date: yesterday(), reason: "Motivo bem explicado."})
+      conn =
+        post(conn, ~p"/faltas",
+          justification: %{meeting_date: yesterday(), reason: "Motivo bem explicado."}
+        )
+
       assert redirected_to(conn) == ~p"/sessions/new"
     end
   end
@@ -93,19 +103,27 @@ defmodule UfvisionWeb.FaltasControllerTest do
   describe "visibilidade por cargo" do
     setup do
       other = user_fixture(%{name: "Fulana Autora", role: :member})
-      {:ok, _} = Absences.create_justification(other, %{meeting_date: yesterday(), reason: "Motivo secreto da Fulana"})
+
+      {:ok, _} =
+        Absences.create_justification(other, %{
+          meeting_date: yesterday(),
+          reason: "Motivo secreto da Fulana"
+        })
+
       :ok
     end
 
     test "membro não vê a justificativa de outra pessoa", %{conn: conn} do
-      html = conn |> login(user_fixture(%{role: :member})) |> get(~p"/faltas") |> html_response(200)
+      html =
+        conn |> login(user_fixture(%{role: :member})) |> get(~p"/faltas") |> html_response(200)
 
       refute html =~ "Motivo secreto da Fulana"
       refute html =~ "Fulana Autora"
     end
 
     test "capitão vê a equipe, com a coluna Membro", %{conn: conn} do
-      html = conn |> login(user_fixture(%{role: :captain})) |> get(~p"/faltas") |> html_response(200)
+      html =
+        conn |> login(user_fixture(%{role: :captain})) |> get(~p"/faltas") |> html_response(200)
 
       assert html =~ "Justificativas da equipe"
       assert html =~ "Fulana Autora"
@@ -114,7 +132,12 @@ defmodule UfvisionWeb.FaltasControllerTest do
     end
 
     test "chefe de setor também vê a equipe", %{conn: conn} do
-      html = conn |> login(user_fixture(%{role: :sector_head})) |> get(~p"/faltas") |> html_response(200)
+      html =
+        conn
+        |> login(user_fixture(%{role: :sector_head}))
+        |> get(~p"/faltas")
+        |> html_response(200)
+
       assert html =~ "Motivo secreto da Fulana"
     end
   end

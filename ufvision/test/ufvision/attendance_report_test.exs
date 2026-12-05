@@ -51,10 +51,14 @@ defmodule Ufvision.AttendanceReportTest do
   describe "períodos" do
     setup do
       user = user_fixture(%{role: :member})
-      insert_entry(user, ~U[2026-12-03 11:00:00Z], ~U[2026-12-03 13:00:00Z])  # 2h (esta semana e mês)
-      insert_entry(user, ~U[2026-12-01 12:00:00Z], ~U[2026-12-01 15:00:00Z])  # 3h (esta semana e mês)
-      insert_entry(user, ~U[2026-11-30 13:00:00Z], ~U[2026-11-30 14:00:00Z])  # 1h (semana, mês anterior)
-      insert_entry(user, ~U[2026-11-20 12:00:00Z], ~U[2026-11-20 14:00:00Z])  # 2h (fora de semana e mês)
+      # 2h (esta semana e mês)
+      insert_entry(user, ~U[2026-12-03 11:00:00Z], ~U[2026-12-03 13:00:00Z])
+      # 3h (esta semana e mês)
+      insert_entry(user, ~U[2026-12-01 12:00:00Z], ~U[2026-12-01 15:00:00Z])
+      # 1h (semana, mês anterior)
+      insert_entry(user, ~U[2026-11-30 13:00:00Z], ~U[2026-11-30 14:00:00Z])
+      # 2h (fora de semana e mês)
+      insert_entry(user, ~U[2026-11-20 12:00:00Z], ~U[2026-11-20 14:00:00Z])
       %{user: user}
     end
 
@@ -82,8 +86,10 @@ defmodule Ufvision.AttendanceReportTest do
       captain = user_fixture(%{role: :captain})
       m1 = user_fixture(%{role: :member})
       m2 = user_fixture(%{role: :member})
-      insert_entry(m1, ~U[2026-12-03 11:00:00Z], ~U[2026-12-03 14:00:00Z])  # 3h
-      insert_entry(m2, ~U[2026-12-03 11:00:00Z], ~U[2026-12-03 12:00:00Z])  # 1h
+      # 3h
+      insert_entry(m1, ~U[2026-12-03 11:00:00Z], ~U[2026-12-03 14:00:00Z])
+      # 1h
+      insert_entry(m2, ~U[2026-12-03 11:00:00Z], ~U[2026-12-03 12:00:00Z])
 
       ids = captain |> Attendance.hours_report(:week, @now) |> Enum.map(& &1.user.id)
 
@@ -93,10 +99,12 @@ defmodule Ufvision.AttendanceReportTest do
     test "on_site vale para quem tem registro aberto, mesmo de antes do período" do
       captain = user_fixture(%{role: :captain})
       member = user_fixture(%{role: :member})
-      # entrou em 10/11 e nunca saiu: está "na sede", mas a visita não é da semana
-      insert_entry(member, ~U[2026-11-10 12:00:00Z], nil)
+      # entrou no sábado às 20h (Brasília) e ainda não saiu; agora é domingo 00h30,
+      # então a visita é da semana anterior, mas o membro está "na sede" (< 12h)
+      insert_entry(member, ~U[2026-12-05 23:00:00Z], nil)
+      now = ~U[2026-12-06 03:30:00Z]
 
-      report = Attendance.hours_report(captain, :week, @now)
+      report = Attendance.hours_report(captain, :week, now)
       row = row_for(report, member)
 
       assert row.on_site

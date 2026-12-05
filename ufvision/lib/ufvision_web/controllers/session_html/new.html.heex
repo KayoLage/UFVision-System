@@ -1,7 +1,7 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:login}>
   <div class="container login">
     <div class="card">
-      <img src={~p"/images/LogoGreen.png"} alt="" class="login__logo" />
+      <img src={~p"/images/LogoGreen.png"} alt="" class="login__logo logo-tema" />
       <h1>Área da equipe</h1>
       <p class="texto-secundario" style="text-align: center;">
         Entre com seu e-mail e senha de membro.
@@ -44,12 +44,22 @@
 
       <%!-- Credenciais de demonstração: SÓ em desenvolvimento. --%>
       <div :if={@demo_credentials} class="credenciais">
-        <strong>Contas de demonstração</strong> (senha <code>123456</code> para todas):
+        <strong>Contas de demonstração</strong>
+        (senha <code>123456</code>
+        para todas):
         <table>
-          <tr><td>Capitão</td><td><code>capitao@ufvision.com</code></td></tr>
-          <tr><td>Chefe de setor</td><td><code>software@ufvision.com</code></td></tr>
-          <tr><td>Chefe de setor</td><td><code>mecanica@ufvision.com</code></td></tr>
-          <tr><td>Membro</td><td><code>membro@ufvision.com</code></td></tr>
+          <tr>
+            <td>Capitão</td><td><code>capitao@ufvision.com</code></td>
+          </tr>
+          <tr>
+            <td>Chefe de setor</td><td><code>software@ufvision.com</code></td>
+          </tr>
+          <tr>
+            <td>Chefe de setor</td><td><code>mecanica@ufvision.com</code></td>
+          </tr>
+          <tr>
+            <td>Membro</td><td><code>membro@ufvision.com</code></td>
+          </tr>
         </table>
       </div>
     </div>

@@ -5,7 +5,7 @@
         <div>
           <h1>Bater ponto</h1>
           <p class="texto-secundario" style="margin: 0;">
-            Registre sua entrada e saída da sede.
+            Registre sua entrada e saída da sede. Registros esquecidos abertos por mais de {Attendance.max_open_hours()}h são fechados automaticamente.
           </p>
         </div>
       </div>
@@ -60,20 +60,38 @@
             </tr>
           </thead>
           <tbody>
-            <tr :if={@entries == []}>
+            <tr :if={@history.entries == []}>
               <td colspan="3" class="vazio">Nenhum registro ainda.</td>
             </tr>
-            <tr :for={entry <- @entries} class={is_nil(entry.clock_out_at) && "registro-aberto"}>
+            <tr
+              :for={entry <- @history.entries}
+              class={is_nil(entry.clock_out_at) && "registro-aberto"}
+            >
               <td>{format_datetime(entry.clock_in_at)}</td>
               <td>
                 <span :if={is_nil(entry.clock_out_at)} class="tag">em andamento</span>
                 <span :if={entry.clock_out_at}>{format_datetime(entry.clock_out_at)}</span>
+                <span
+                  :if={entry.auto_closed}
+                  class="tag"
+                  title={"Você esqueceu de bater a saída; o registro foi fechado após #{Attendance.max_open_hours()}h."}
+                >
+                  fechado automaticamente
+                </span>
               </td>
-              <td>{format_hours(Attendance.duration_hours(entry, @now))}</td>
+              <td>
+                {format_hours(Attendance.duration_hours(entry, @now))}
+                <span
+                  :if={entry.edits != []}
+                  class="tag"
+                  title="Este registro foi ajustado pela chefia."
+                >ajustado</span>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
+      <.pagination page={@history.page} total_pages={@history.total_pages} path={~p"/ponto"} />
     </div>
   </section>
 </Layouts.app>

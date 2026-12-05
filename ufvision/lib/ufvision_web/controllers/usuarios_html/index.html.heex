@@ -1,0 +1,66 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:usuarios}>
+  <section class="secao">
+    <div class="container">
+      <div class="area-topo">
+        <div>
+          <h1>Membros</h1>
+          <p class="texto-secundario" style="margin: 0;">
+            {if @current_user.role == :captain,
+              do: "Contas de toda a equipe.",
+              else: "Contas dos membros do seu setor (#{@current_user.sector})."}
+          </p>
+        </div>
+        <a href={~p"/usuarios/novo"} class="btn">Novo membro</a>
+      </div>
+
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Cargo</th>
+              <th>Setor</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :if={@users == []}>
+              <td colspan="5" class="vazio">Nenhum membro ainda.</td>
+            </tr>
+            <tr :for={user <- @users}>
+              <td>
+                {user.name}
+                <span
+                  :if={user.must_change_password}
+                  class="tag"
+                  title="Ainda não definiu uma senha própria."
+                >
+                  senha provisória
+                </span>
+              </td>
+              <td>{user.email}</td>
+              <td>{Accounts.role_label(user.role)}</td>
+              <td>{user.sector}</td>
+              <td>
+                <.form
+                  :if={Accounts.can_manage_user?(@current_user, user)}
+                  for={%{}}
+                  action={~p"/usuarios/#{user.id}/senha"}
+                >
+                  <button
+                    type="submit"
+                    class="btn btn--contorno"
+                    data-confirm={"Redefinir a senha de #{user.name}? A senha atual deixa de funcionar e uma provisória será gerada."}
+                  >
+                    Redefinir senha
+                  </button>
+                </.form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Layouts.app>
