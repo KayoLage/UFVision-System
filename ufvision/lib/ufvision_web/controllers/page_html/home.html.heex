@@ -137,23 +137,47 @@
         </div>
         <div class="card">
           <h3>Envie uma mensagem</h3>
-          <%!-- FASE 7: este formulário passará a enviar um POST para o Phoenix --%>
-          <form id="form-contato" novalidate>
+          <%!-- POST /contato (token CSRF automático). O action termina em #contato para a
+               página voltar a rolar até o formulário se houver erro. --%>
+          <.form
+            :let={f}
+            for={to_form(@changeset, as: :contact)}
+            action={~p"/contato" <> "#contato"}
+            id="form-contato"
+          >
             <div class="campo">
-              <label for="contato-nome">Nome</label>
-              <input type="text" id="contato-nome" required />
+              <label for={f[:name].id}>Nome</label>
+              <input type="text" id={f[:name].id} name={f[:name].name} value={f[:name].value} maxlength="100" required />
             </div>
             <div class="campo">
-              <label for="contato-email">E-mail</label>
-              <input type="email" id="contato-email" required />
+              <label for={f[:email].id}>E-mail</label>
+              <input type="email" id={f[:email].id} name={f[:email].name} value={f[:email].value} maxlength="160" required />
             </div>
             <div class="campo">
-              <label for="contato-msg">Mensagem</label>
-              <textarea id="contato-msg" required></textarea>
+              <label for={f[:message].id}>Mensagem</label>
+              <textarea id={f[:message].id} name={f[:message].name} maxlength="2000" required>{f[:message].value}</textarea>
             </div>
-            <div id="contato-feedback"></div>
+
+            <%!-- Honeypot anti-robô: escondido de humanos, ignorado pelo layout (position: absolute). --%>
+            <div aria-hidden="true" style="position: absolute; left: -9999px;">
+              <label for="contact_website">Deixe este campo vazio</label>
+              <input type="text" id="contact_website" name="contact[website]" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div :if={@changeset.action} id="contato-feedback" class="aviso aviso--erro" role="alert">
+              <p :for={message <- contact_errors(@changeset)} style="margin: 0;">{message}</p>
+            </div>
+            <div
+              :if={!@changeset.action && Phoenix.Flash.get(@flash, :contact)}
+              id="contato-feedback"
+              class="aviso aviso--sucesso"
+              role="status"
+            >
+              {Phoenix.Flash.get(@flash, :contact)}
+            </div>
+
             <button type="submit" class="btn">Enviar</button>
-          </form>
+          </.form>
         </div>
       </div>
     </div>

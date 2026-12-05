@@ -64,32 +64,10 @@ function iniciarCopiarPix() {
   })
 }
 
-// Formulário de contato — TEMPORÁRIO ------------------------------------
-// Só confirma na tela. Na FASE 7 isso vira um POST de verdade para o Phoenix
-// e este bloco será removido.
-function iniciarContatoTemporario() {
-  const form = document.getElementById("form-contato")
-  if (!form) return
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault()
-    const feedback = document.getElementById("contato-feedback")
-    if (!form.checkValidity()) {
-      feedback.className = "aviso aviso--erro"
-      feedback.textContent = "Preencha nome, e-mail válido e mensagem."
-      return
-    }
-    form.reset()
-    feedback.className = "aviso aviso--sucesso"
-    feedback.textContent = "Mensagem recebida! Em breve entraremos em contato."
-  })
-}
-
 function iniciar() {
   iniciarMenu()
   iniciarCarrosselMvv()
   iniciarCopiarPix()
-  iniciarContatoTemporario()
 }
 
 if (document.readyState === "loading") {

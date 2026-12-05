@@ -214,7 +214,7 @@
 }
 
 /* 3º campo (Mensagem) ocupa a linha toda e cresce */
-.contato form .campo:nth-child(3) {
+.contato form .campo:nth-of-type(3) {
   grid-column: 1 / -1;
 }
 

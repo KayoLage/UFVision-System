@@ -22,7 +22,7 @@ defmodule UfvisionWeb.Router do
     get "/", PageController, :home
     get "/sobre", PageController, :about
     get "/apoie", PageController, :support
-
+    post "/contato", ContactController, :create
     resources "/sessions", SessionController, only: [:new, :create, :delete]
   end
 
