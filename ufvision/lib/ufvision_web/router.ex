@@ -34,6 +34,8 @@ defmodule UfvisionWeb.Router do
     post "/ponto/entrada", PontoController, :clock_in
     post "/ponto/saida", PontoController, :clock_out
     get "/horas", HorasController, :index
+    get "/faltas", FaltasController, :index
+    post "/faltas", FaltasController, :create
   end
 
   # Other scopes may use custom stacks.

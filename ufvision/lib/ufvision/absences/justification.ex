@@ -9,6 +9,8 @@ defmodule Ufvision.Absences.Justification do
   use Ecto.Schema
   import Ecto.Changeset
 
+  alias Ufvision.Clock
+
   schema "absence_justifications" do
     field :meeting_date, :date
     field :reason, :string
@@ -18,19 +20,25 @@ defmodule Ufvision.Absences.Justification do
     timestamps(type: :utc_datetime)
   end
 
-  def changeset(justification, attrs) do
+  @doc """
+  `now` existe para testar a regra "data não pode ser futura", que é avaliada
+  pela data de Brasília (não pela data UTC).
+  """
+  def changeset(justification, attrs, now \\ DateTime.utc_now()) do
     justification
     |> cast(attrs, [:meeting_date, :reason])
     |> update_change(:reason, &String.trim/1)
-    |> validate_required([:meeting_date, :reason])
-    |> validate_length(:reason, min: 10, max: 1000, message: "escreva pelo menos 10 caracteres")
-    |> validate_not_in_future(:meeting_date)
+    |> validate_required([:meeting_date, :reason], message: "é obrigatório")
+    |> validate_length(:reason, min: 10, message: "escreva pelo menos 10 caracteres")
+    |> validate_length(:reason, max: 1000, message: "use no máximo 1000 caracteres")
+    |> validate_not_in_future(:meeting_date, now)
   end
 
-  # TODO (Fase 6): usar a data no fuso de Brasília em vez de UTC.
-  defp validate_not_in_future(changeset, field) do
-    validate_change(changeset, field, fn _, date ->
-      if Date.compare(date, Date.utc_today()) == :gt do
+  defp validate_not_in_future(changeset, field, now) do
+    today = Clock.today(now)
+
+    validate_change(changeset, field, fn _field, date ->
+      if Date.compare(date, today) == :gt do
         [{field, "a reunião não pode estar no futuro"}]
       else
         []

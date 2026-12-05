@@ -19,6 +19,9 @@ defmodule Ufvision.Clock do
   @doc "Converte um `DateTime` UTC para o horário de Brasília."
   def to_local(%DateTime{} = datetime), do: DateTime.shift_zone!(datetime, @timezone)
 
+  @doc "Data de hoje no horário de Brasília (`now` existe para testes)."
+  def today(now \\ DateTime.utc_now()), do: local_date(now)
+
   @doc "00:00 (Brasília) do dia em que `datetime` cai, em UTC."
   def beginning_of_day(%DateTime{} = datetime) do
     datetime |> local_date() |> start_of_date()

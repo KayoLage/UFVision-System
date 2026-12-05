@@ -1,0 +1,73 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:faltas}>
+  <section class="secao">
+    <div class="container">
+      <div class="area-topo">
+        <div>
+          <h1>Justificativa de faltas</h1>
+          <p class="texto-secundario" style="margin: 0;">
+            Faltou a uma reunião? Registre o motivo aqui.
+          </p>
+        </div>
+      </div>
+
+      <div class="faltas-layout">
+        <div class="card">
+          <h3>Nova justificativa</h3>
+          <.form :let={f} for={to_form(@changeset)} action={~p"/faltas"} id="form-falta">
+            <div class="campo">
+              <label for={f[:meeting_date].id}>Data da reunião</label>
+              <input
+                type="date"
+                id={f[:meeting_date].id}
+                name={f[:meeting_date].name}
+                value={f[:meeting_date].value}
+                max={@today}
+                required
+              />
+            </div>
+            <div class="campo">
+              <label for={f[:reason].id}>Motivo</label>
+              <textarea id={f[:reason].id} name={f[:reason].name} placeholder="Explique brevemente o motivo da ausência." required>{f[:reason].value}</textarea>
+            </div>
+
+            <%!-- Só aparece depois de um envio com erro (o changeset ganha :action). --%>
+            <div :if={@changeset.action} class="aviso aviso--erro" role="alert">
+              <p :for={message <- error_messages(@changeset)} style="margin: 0;">{message}</p>
+            </div>
+
+            <button type="submit" class="btn">Enviar justificativa</button>
+          </.form>
+        </div>
+
+        <div>
+          <h3>{if @can_view_all, do: "Justificativas da equipe", else: "Minhas justificativas"}</h3>
+          <div class="tabela-wrap">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th :if={@can_view_all}>Membro</th>
+                  <th>Reunião</th>
+                  <th>Motivo</th>
+                  <th>Enviada em</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr :if={@justifications == []}>
+                  <td colspan={if @can_view_all, do: 4, else: 3} class="vazio">
+                    Nenhuma justificativa registrada.
+                  </td>
+                </tr>
+                <tr :for={j <- @justifications}>
+                  <td :if={@can_view_all}>{j.user.name}</td>
+                  <td>{format_date(j.meeting_date)}</td>
+                  <td>{j.reason}</td>
+                  <td class="texto-secundario">{format_datetime(j.inserted_at)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layouts.app>
