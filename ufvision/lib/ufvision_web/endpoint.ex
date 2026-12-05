@@ -8,7 +8,8 @@ defmodule UfvisionWeb.Endpoint do
     store: :cookie,
     key: "_ufvision_key",
     signing_salt: "5lK/ho66",
-    same_site: "Lax"
+    same_site: "Lax",
+    max_age: 60 * 60 * 12
   ]
 
   socket "/live", Phoenix.LiveView.Socket,
@@ -41,6 +42,7 @@ defmodule UfvisionWeb.Endpoint do
     cookie_key: "request_logger"
 
   plug Plug.RequestId
+  plug UfvisionWeb.Plugs.SecurityHeaders
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
   plug Plug.Parsers,

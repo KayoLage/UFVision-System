@@ -4,16 +4,35 @@ defmodule UfvisionWeb.ContactController do
   """
   use UfvisionWeb, :controller
 
-  alias Ufvision.Contact
+  alias Ufvision.{Contact, RateLimiter}
+
+  # Anti-spam: no máximo 5 envios por IP a cada 10 minutos (contando também os
+  # inválidos). ATENÇÃO: atrás de um proxy (ex.: Render) todos os acessos podem
+  # chegar com o IP do proxy e dividir a mesma cota. Para este formulário
+  # pequeno isso vira um teto global de envios, o que é aceitável.
+  @limit 5
+  @window :timer.minutes(10)
+
+  def create(conn, params) do
+    case RateLimiter.check({:contact, client_ip(conn)}, @limit, @window) do
+      :ok ->
+        handle(conn, params)
+
+      {:error, _retry_ms} ->
+        conn
+        |> put_flash(:error, "Muitos envios em sequência. Tente novamente em alguns minutos.")
+        |> redirect(to: ~p"/")
+    end
+  end
 
   # HONEYPOT: o campo "website" fica escondido para humanos. Robôs costumam
   # preencher tudo; se veio preenchido, fingimos sucesso e NÃO gravamos.
-  def create(conn, %{"contact" => %{"website" => website}})
-      when is_binary(website) and website != "" do
+  defp handle(conn, %{"contact" => %{"website" => website}})
+       when is_binary(website) and website != "" do
     success(conn)
   end
 
-  def create(conn, %{"contact" => params}) when is_map(params) do
+  defp handle(conn, %{"contact" => params}) when is_map(params) do
     case Contact.create_message(params) do
       {:ok, _message} ->
         success(conn)
@@ -27,17 +46,18 @@ defmodule UfvisionWeb.ContactController do
   end
 
   # Formulário adulterado / sem parâmetros.
-  def create(conn, _params) do
+  defp handle(conn, _params) do
     conn
     |> put_flash(:error, "Preencha o formulário de contato.")
     |> redirect(to: ~p"/")
   end
 
-  # Flash com chave própria (:contact): aparece DENTRO do cartão do formulário,
-  # e não no topo da página (onde ficaria fora da tela, já que voltamos ao #contato).
+  # Flash com chave própria (:contact): aparece DENTRO do cartão do formulário.
   defp success(conn) do
     conn
     |> put_flash(:contact, "Mensagem recebida! Em breve entraremos em contato.")
     |> redirect(to: ~p"/" <> "#contato")
   end
+
+  defp client_ip(conn), do: conn.remote_ip |> :inet.ntoa() |> to_string()
 end

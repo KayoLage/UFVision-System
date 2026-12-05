@@ -10,6 +10,7 @@ defmodule Ufvision.Application do
     children = [
       UfvisionWeb.Telemetry,
       Ufvision.Repo,
+      Ufvision.RateLimiter,
       {DNSCluster, query: Application.get_env(:ufvision, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Ufvision.PubSub},
       # Start a worker by calling: Ufvision.Worker.start_link(arg)

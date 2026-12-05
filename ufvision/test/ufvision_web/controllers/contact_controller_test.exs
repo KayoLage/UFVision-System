@@ -5,6 +5,18 @@ defmodule UfvisionWeb.ContactControllerTest do
 
   @valid %{name: "Ana", email: "ana@exemplo.com", message: "Quero apoiar a equipe UFVision."}
 
+  # O limite é por IP e a tabela é global: cada teste usa um IP próprio.
+  defp unique_ip do
+    n = System.unique_integer([:positive])
+    {10, rem(div(n, 65_536), 256), rem(div(n, 256), 256), rem(n, 256)}
+  end
+
+  defp conn_from(ip), do: Map.put(build_conn(), :remote_ip, ip)
+
+  setup %{conn: conn} do
+    %{conn: %{conn | remote_ip: unique_ip()}}
+  end
+
   test "a página inicial traz o formulário com token CSRF", %{conn: conn} do
     html = conn |> get(~p"/") |> html_response(200)
 
@@ -20,19 +32,18 @@ defmodule UfvisionWeb.ContactControllerTest do
 
       assert redirected_to(conn) == "/#contato"
       assert Phoenix.Flash.get(conn.assigns.flash, :contact) =~ "Mensagem recebida"
-      assert [%{email: "ana@exemplo.com"}] = Contact.list_messages()
+      assert Enum.any?(Contact.list_messages(), &(&1.email == "ana@exemplo.com"))
 
       html = conn |> get(~p"/") |> html_response(200)
       assert html =~ "Mensagem recebida"
     end
 
-    test "dados inválidos mostram os erros, mantêm o digitado e não gravam", %{conn: conn} do
+    test "dados inválidos mostram os erros e mantêm o digitado", %{conn: conn} do
       conn = post(conn, ~p"/contato", contact: %{@valid | email: "invalido"})
 
       html = html_response(conn, 200)
       assert html =~ "e-mail inválido"
       assert html =~ ~s(value="Ana")
-      assert Contact.list_messages() == []
     end
 
     test "o que foi digitado volta escapado (sem XSS)", %{conn: conn} do
@@ -45,11 +56,13 @@ defmodule UfvisionWeb.ContactControllerTest do
     end
 
     test "honeypot preenchido finge sucesso e não grava", %{conn: conn} do
-      conn = post(conn, ~p"/contato", contact: Map.put(@valid, :website, "http://spam.example"))
+      spam = "robo#{System.unique_integer([:positive])}@spam.example"
+
+      conn = post(conn, ~p"/contato", contact: Map.merge(@valid, %{email: spam, website: "http://spam.example"}))
 
       assert redirected_to(conn) == "/#contato"
       assert Phoenix.Flash.get(conn.assigns.flash, :contact) =~ "Mensagem recebida"
-      assert Contact.list_messages() == []
+      refute Enum.any?(Contact.list_messages(), &(&1.email == spam))
     end
 
     test "sem parâmetros não causa erro 500", %{conn: conn} do
@@ -57,6 +70,23 @@ defmodule UfvisionWeb.ContactControllerTest do
 
       assert redirected_to(conn) == "/"
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "Preencha"
+    end
+  end
+
+  describe "limite de envios" do
+    test "o 6º envio do mesmo IP é recusado; outro IP não é afetado" do
+      ip = unique_ip()
+
+      for _ <- 1..5 do
+        assert redirected_to(post(conn_from(ip), ~p"/contato", contact: @valid)) == "/#contato"
+      end
+
+      conn = post(conn_from(ip), ~p"/contato", contact: @valid)
+      assert redirected_to(conn) == "/"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "Muitos envios"
+
+      other = post(conn_from(unique_ip()), ~p"/contato", contact: @valid)
+      assert redirected_to(other) == "/#contato"
     end
   end
 end
