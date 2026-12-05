@@ -1,0 +1,887 @@
+/* Home: hero ------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  color: var(--texto);
+  background: linear-gradient(to bottom, var(--hero-topo), var(--fundo));
+  border-bottom: 1px solid var(--borda);
+  overflow: hidden;
+}
+
+.hero__midia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.35;
+}
+
+.hero__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 40px;
+  padding: 64px 20px;
+}
+
+.hero h1 {
+  color: var(--titulo);
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  margin-bottom: 8px;
+}
+
+.hero__frase {
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  color: var(--acento-texto);
+  max-width: 560px;
+  margin-bottom: 28px;
+}
+
+.hero__acoes {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hero__logo {
+  width: clamp(180px, 30vw, 360px);
+  filter: drop-shadow(0 10px 24px rgba(87, 255, 26, 0.25));
+}
+
+@media (max-width: 760px) {
+  .hero__inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 56px 20px;
+  }
+
+  .hero__frase {
+    margin-inline: auto;
+  }
+
+  .hero__acoes {
+    justify-content: center;
+  }
+
+  .hero__logo {
+    margin: 0 auto;
+    order: -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero h1 {
+    margin-inline: auto;
+  }
+}
+
+/* Home: quem somos ------------------------------------------------- */
+
+.quem-somos {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.quem-somos__destaques {
+  display: grid;
+  gap: 16px;
+}
+
+.destaque {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.destaque__icone {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
+  box-shadow: var(--sombra);
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.destaque strong {
+  font-size: 24px;
+}
+
+@media (max-width: 760px) {
+  .quem-somos {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Home: contato ---------------------------------------------------- */
+
+/* Grade 40% (redes) / 60% (formulário).
+   A altura da linha é definida pela coluna da esquerda: o card do
+   formulário estica até ela, e o campo de mensagem absorve a sobra. */
+.contato {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 32px;
+  align-items: stretch;
+}
+
+/* Coluna da esquerda -------------------------------------------- */
+
+.contato > div:first-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.contato__lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.contato__lista li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.contato__lista .tag {
+  flex: 0 0 100px;
+  text-align: center;
+}
+
+/* Evita que endereços longos estourem o cartão */
+.contato__lista li a,
+.contato__lista li > span:not(.tag) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* "Copiar" encostado à direita do cartão do e-mail. O e-mail não quebra no
+   meio: em tela estreita é o botão que desce para a linha de baixo. */
+.contato__lista li:has(.btn--pequeno) {
+  flex-wrap: wrap;
+}
+
+.contato__lista li .contato__email {
+  white-space: nowrap;
+}
+
+.contato__lista li .btn--pequeno {
+  margin-left: auto;
+}
+
+.contato__icone {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  object-fit: contain;
+}
+
+/* Coluna da direita: card do formulário ------------------------- */
+
+.contato .card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 24px 28px;
+}
+
+.contato .card h3 {
+  margin-bottom: 14px;
+}
+
+/* O formulário vira uma grade:
+   Nome | E-mail
+   Mensagem (ocupa o espaço restante)
+   Aviso
+   Botão */
+.contato form {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 14px 16px;
+  min-height: 0;
+}
+
+.contato form .campo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 3º campo (Mensagem) ocupa a linha toda e cresce */
+.contato form .campo:nth-of-type(3) {
+  grid-column: 1 / -1;
+}
+
+.contato form .campo textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+/* Aviso de feedback: some quando vazio e ocupa a linha toda */
+#contato-feedback {
+  grid-column: 1 / -1;
+}
+
+#contato-feedback:empty {
+  display: none;
+}
+
+#contato-feedback.aviso {
+  margin: 0;
+}
+
+.contato form .btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* Tablets e celulares */
+@media (max-width: 760px) {
+  .contato {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .contato form {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+
+  .contato form .campo textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+}
+
+/* Sobre ------------------------------------------------------------ */
+
+.sobre-bloco + .sobre-bloco {
+  margin-top: 40px;
+}
+
+.mvv {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.mvv .card {
+  opacity: 0.55;
+  transform: scale(0.98);
+  transition:
+    opacity 1s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 1s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.mvv .card.active {
+  opacity: 1;
+  transform: scale(1.03);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.mvv .card h3 {
+  margin-bottom: 8px;
+  font-size: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mvv .card {
+    transition: none;
+  }
+}
+
+.linha-tempo {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-left: 3px solid var(--borda-forte);
+}
+
+.linha-tempo li {
+  position: relative;
+  padding: 0 0 24px 28px;
+  font-size: 18px; /* antes estava "18 px" (com espaço), o que invalidava a regra */
+  color: var(--texto);
+}
+
+.linha-tempo li::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 6px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--primaria);
+  border: 3px solid var(--fundo);
+}
+
+.linha-tempo li strong {
+  display: block;
+  font-size: 24px;
+  color: var(--titulo);
+}
+
+.parte-historia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Apoie ------------------------------------------------------------ */
+
+.pix {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--superficie-suave);
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.pix code {
+  font-size: 1.05rem;
+  color: var(--texto);
+  background: var(--superficie);
+  padding: 6px 12px;
+  border-radius: 6px;
+  word-break: break-all;
+}
+
+/* Login ------------------------------------------------------------ */
+
+.login {
+  max-width: 440px;
+  margin: 56px auto;
+}
+
+.login .card {
+  padding: 36px;
+}
+
+.login__logo {
+  width: 88px;
+  margin: 0 auto 12px;
+}
+
+.login h1 {
+  text-align: center;
+  font-size: 1.8rem;
+}
+
+.credenciais {
+  margin-top: 24px;
+  font-size: 0.88rem;
+}
+
+.credenciais table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+
+.credenciais td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.credenciais code {
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* Área da equipe --------------------------------------------------- */
+
+.area-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.area-topo h1 {
+  margin: 0;
+}
+
+.status-ponto {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: center;
+}
+
+.status-ponto__estado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.status-ponto__luz {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--borda-forte);
+}
+
+.status-ponto__luz.dentro {
+  background: var(--verde-azulado);
+  box-shadow: 0 0 0 5px rgba(42, 111, 56, 0.2);
+}
+
+.resumo {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin: 28px 0;
+}
+
+.resumo__item {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 18px 20px;
+}
+
+.resumo__valor {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--titulo);
+  line-height: 1.1;
+}
+
+.resumo__rotulo {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.filtros {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.filtros button {
+  background: var(--superficie);
+  border: 1px solid var(--borda-forte);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font: inherit;
+  cursor: pointer;
+  color: var(--texto);
+}
+
+.filtros button.ativo {
+  background: var(--primaria);
+  border-color: var(--primaria);
+  color: #fff;
+}
+
+.faltas-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 32px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .faltas-layout,
+  .status-ponto {
+    grid-template-columns: 1fr;
+  }
+}
+/* Paginação do histórico de registros */
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin: 16px 0 28px;
+}
+
+/* Senha provisória exibida uma única vez */
+.senha-temporaria {
+  display: inline-block;
+  padding: 10px 16px;
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
+  border-radius: 6px;
+  user-select: all;
+}
+
+/* Fotos da equipe ---------------------------------------------------- */
+
+.foto {
+  margin: 24px 0 0;
+}
+
+.foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: var(--sombra-foto);
+}
+
+.foto figcaption {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: var(--acento-texto);
+  text-align: center;
+}
+
+.foto--estreita {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+/* Faixa logo abaixo do hero, na Home */
+.faixa-foto {
+  padding: 0 0 8px;
+  background: var(--fundo);
+}
+
+.faixa-foto .foto {
+  margin-top: 32px;
+}
+
+.foto--larga img {
+  max-height: 560px;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+/* Duas fotos verticais lado a lado (empilham no celular) */
+.fotos-par {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 760px;
+  margin: 24px auto 0;
+}
+
+/* dentro do par o espaçamento vem do grid, não da figura */
+.fotos-par .foto {
+  margin-top: 0;
+}
+
+.fotos-par .foto img {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+@media (max-width: 560px) {
+  .fotos-par {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Home: carrossel de fotos ------------------------------------------- */
+
+.carrossel {
+  position: relative;
+  margin-top: 32px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--sombra-foto);
+  background: var(--jacare-escuro);
+}
+
+.carrossel__trilho {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 560px;
+  width: 100%;
+}
+
+.carrossel__slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1s ease,
+    visibility 0s linear 1s;
+}
+
+.carrossel__slide.ativo {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease;
+}
+
+.carrossel__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.carrossel__slide figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 48px 20px 44px;
+  color: var(--papel);
+  font-weight: 600;
+  background: linear-gradient(to top, rgba(14, 34, 7, 0.75), transparent);
+}
+
+/* Controles: só aparecem com JS ativo */
+.carrossel__seta,
+.carrossel__pontos {
+  display: none;
+}
+
+.carrossel--js .carrossel__seta {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  color: var(--papel);
+  background: rgba(14, 34, 7, 0.55);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.carrossel__seta svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.carrossel__seta:hover,
+.carrossel__seta:focus-visible {
+  background: var(--verde-jacare);
+}
+
+.carrossel__seta:focus-visible,
+.carrossel__ponto:focus-visible {
+  outline: 3px solid var(--verde-claro);
+  outline-offset: 2px;
+}
+
+.carrossel__seta--anterior {
+  left: 14px;
+}
+
+.carrossel__seta--proxima {
+  right: 14px;
+}
+
+.carrossel--js .carrossel__pontos {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+}
+
+.carrossel__ponto {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 2px solid var(--papel);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.carrossel__ponto.ativo {
+  background: var(--papel);
+}
+
+@media (max-width: 560px) {
+  .carrossel__trilho {
+    aspect-ratio: 4 / 3;
+  }
+
+  .carrossel--js .carrossel__seta {
+    width: 36px;
+    height: 36px;
+  }
+
+  .carrossel__seta svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carrossel__slide,
+  .carrossel__slide.ativo {
+    transition: none;
+  }
+}
+
+
+/* Home: setores ------------------------------------------------------ */
+
+.setores {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.setor {
+  position: relative;
+  padding: 24px 22px;
+  border-top: 4px solid var(--cta);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.setor:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sombra-forte);
+}
+
+.setor__icone {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
+}
+
+.setor__icone svg {
+  width: 26px;
+  height: 26px;
+}
+
+.setor h3 {
+  margin-bottom: 6px;
+}
+
+.setor p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setor {
+    transition: none;
+  }
+
+  .setor:hover {
+    transform: none;
+  }
+}
+
+/* Tema escuro: ajustes de imagens ----------------------------------- */
+
+/* Logo verde-escuro some no fundo escuro: clareamos a MESMA imagem por filtro.
+   (Trocar o arquivo por LogoLight.png mudava o tamanho, porque ele tem outro
+   recorte, e desalinhava a página inteira entre os temas.) */
+:root[data-tema="escuro"] .logo-tema {
+  filter: brightness(0) invert(0.96);
+}
+
+:root[data-tema="escuro"] .hero__logo {
+  filter: brightness(0) invert(0.96) drop-shadow(0 10px 24px rgba(87, 255, 26, 0.25));
+}
+
+/* Ícones pretos (e-mail, local) ficam claros no tema escuro. */
+:root[data-tema="escuro"] .contato__icone--mono {
+  filter: invert(1);
+}
+
+/* Apoie: patrocinadores ---------------------------------------------- */
+
+.patrocinadores {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--borda);
+}
+
+.patrocinadores__titulo {
+  margin-bottom: 14px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--titulo);
+}
+
+.patrocinadores__lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Placa branca: logos de empresa costumam ter fundo branco próprio. */
+/* Todas as placas com o mesmo tamanho; cada logo cabe inteiro dentro dela
+   (logos quadrados e horizontais ficam lado a lado sem desalinhar). */
+.patrocinadores__lista li {
+  display: grid;
+  place-items: center;
+  width: 260px;
+  max-width: 100%;
+  height: 200px;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: #fff;
+  box-shadow: var(--sombra);
+}
+
+.patrocinadores__lista img {
+  max-width: 100%;
+  max-height: 166px; /* altura da placa (200px) menos o padding */
+  width: auto;
+  height: auto;
+}
