@@ -60,7 +60,7 @@ priv/repo/               migrations e seeds
 priv/static/css/         estilos (base.css: tokens de cor dos temas claro/escuro e componentes;
                          pages.css: páginas)
 priv/static/images/      logo, fotos da equipe (fotos/) e logos de patrocinadores (patrocinadores/)
-priv/static/fonts/       Montserrat 800 da marca "UFVISION" (licença SIL OFL em OFL-Montserrat.txt)
+priv/static/fonts/       Orbitron 800 da marca "UFVISION" (licença SIL OFL em OFL-Orbitron.txt)
 assets/js/ufvision.js    JavaScript puro: tema claro/escuro, carrossel, copiar chave Pix, menu
 test/                    testes de contexto, de controller e de acesso/segurança
 ```

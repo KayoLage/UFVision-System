@@ -98,7 +98,7 @@ defmodule UfvisionWeb.Layouts do
   end
 
   @doc """
-  Marca "UFVISION" como na bandeira da equipe: letras em Montserrat 800 e o
+  Marca "UFVISION" como na bandeira da equipe: letras em Orbitron 800 e o
   "O" trocado pelo olho amarelo do jacaré (SVG). Leitores de tela leem "UFVision".
 
   `id` precisa ser único na página (é usado no id do gradiente do olho).

@@ -71,10 +71,6 @@
   }
 }
 
-.hero h1 .marca {
-  filter: var(--marca-realce);
-}
-
 @media (max-width: 760px) {
   .hero h1 {
     margin-inline: auto;
@@ -176,6 +172,20 @@
 .contato__lista li > span:not(.tag) {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* "Copiar" encostado à direita do cartão do e-mail. O e-mail não quebra no
+   meio: em tela estreita é o botão que desce para a linha de baixo. */
+.contato__lista li:has(.btn--pequeno) {
+  flex-wrap: wrap;
+}
+
+.contato__lista li .contato__email {
+  white-space: nowrap;
+}
+
+.contato__lista li .btn--pequeno {
+  margin-left: auto;
 }
 
 .contato__icone {

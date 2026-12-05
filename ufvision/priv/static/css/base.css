@@ -1,9 +1,9 @@
-/* Fonte da marca "UFVISION" (a mais próxima da bandeira da equipe).
-   Montserrat (SIL Open Font License, ver fonts/OFL-Montserrat.txt), só o peso
-   800 e o subconjunto latino, servida pelo próprio site: sem Google Fonts. */
+/* Fonte da marca "UFVISION" (cabeçalho e topo da Home). Orbitron (SIL Open
+   Font License, ver fonts/OFL-Orbitron.txt), só o peso 800 e o subconjunto
+   latino (6,7 KB), servida pelo próprio site: sem depender do Google Fonts. */
 @font-face {
-  font-family: "Montserrat";
-  src: url("/fonts/montserrat-800-latin.woff2") format("woff2");
+  font-family: "Orbitron";
+  src: url("/fonts/orbitron-800-latin.woff2") format("woff2");
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -45,9 +45,6 @@
   --header-ativo: var(--jacare-escuro);
   --footer-fundo: var(--jacare-escuro);
   --hero-topo: var(--verde-claro);
-  /* Realce do "UFVISION" grande da Home: contorno claro + sombra deslocada
-     (efeito 3D) + sombra suave. drop-shadow vale para as letras e para o olho. */
-  --marca-realce: drop-shadow(2px 2px 0 var(--verde-claro)) drop-shadow(4px 4px 0 var(--oliva)) drop-shadow(0 10px 14px rgba(25, 65, 11, 0.25));
 
   --raio: 10px;
   /* Sombras em camadas: uma curta e nítida (contato com a página) + uma longa
@@ -66,7 +63,7 @@
     0 22px 46px -14px rgba(14, 34, 7, 0.42);
   --largura-max: 1120px;
   --fonte: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --fonte-marca: "Montserrat", var(--fonte);
+  --fonte-marca: "Orbitron", var(--fonte);
 }
 
 /* Tema escuro: mesma identidade (verdes do jacaré), fundos escuros.
@@ -95,7 +92,6 @@
   --header-ativo: #1f3d13;
   --footer-fundo: #070d05;
   --hero-topo: #15240f;
-  --marca-realce: drop-shadow(2px 2px 0 var(--jacare-escuro)) drop-shadow(4px 4px 0 var(--verde-azulado)) drop-shadow(0 10px 16px rgba(0, 0, 0, 0.6));
   --erro: #f1a597;
   --erro-fundo: #3b1913;
   --sombra:
@@ -246,6 +242,7 @@ p {
 }
 
 /* Marca UFVISION (componente Layouts.marca) -------------------------- */
+/* Letras em Orbitron e o "O" trocado pelo olho do jacaré (SVG). */
 
 .marca {
   display: inline-flex;
@@ -530,6 +527,14 @@ p {
   background: transparent;
   border-color: var(--titulo);
   color: var(--titulo);
+}
+
+/* Botão compacto (ex.: "Copiar" ao lado de um e-mail) */
+.btn--pequeno {
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  border-width: 1px;
+  white-space: nowrap;
 }
 
 .btn--contorno:hover {

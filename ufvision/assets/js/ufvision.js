@@ -181,12 +181,34 @@ function iniciarCopiarPix() {
   })
 }
 
+// Botões "Copiar" genéricos: <button data-copiar="texto">. O rótulo vira
+// "Copiado!" por 2 s (aria-live avisa leitores de tela) e depois volta.
+function iniciarBotoesCopiar() {
+  document.querySelectorAll("[data-copiar]").forEach((botao) => {
+    const rotulo = botao.textContent.trim()
+    botao.setAttribute("aria-live", "polite")
+    let temporizador = null
+
+    botao.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(botao.dataset.copiar)
+        botao.textContent = "Copiado!"
+      } catch {
+        botao.textContent = "Não foi possível copiar"
+      }
+      clearTimeout(temporizador)
+      temporizador = setTimeout(() => (botao.textContent = rotulo), 2000)
+    })
+  })
+}
+
 function iniciar() {
   iniciarTema()
   iniciarMenu()
   iniciarCarrosselMvv()
   iniciarCarrosselFotos()
   iniciarCopiarPix()
+  iniciarBotoesCopiar()
 }
 
 if (document.readyState === "loading") {
