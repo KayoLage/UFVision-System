@@ -9,38 +9,41 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 ## Funcionalidades (MVP)
 
 **Público**
-- Página inicial com apresentação da equipe e contato
-- Sobre a UFVision: história, missão, visão, valores e linha do tempo
-- Seção de apoio financeiro (doações via Pix — informativa, sem pagamento integrado)
+- Página inicial: marca da equipe, carrossel de fotos, "Quem somos", setores (Software, Capitania, Gestão, Mecânica e Hardware), contato e formulário de mensagem
+- Sobre a UFVision: história, orientadores, missão, visão, valores, linha do tempo e fotos
+- Apoie: doações via Pix (informativo, sem pagamento integrado), patrocínio e patrocinadores atuais
+- Tema claro e escuro (segue o sistema; a escolha fica salva no navegador)
 
 **Área da equipe (após login)**
 - Login com hierarquia de cargos (capitão, chefe de setor, membro)
-- Bater ponto: registro de entrada e saída da sede, com resumo de horas
-- Horas de sede: contribuição de cada membro por semana/mês (visão completa restrita a chefes e capitão)
+- Bater ponto: entrada e saída da sede, resumo de horas e histórico paginado; saída automática após 12 horas sem registrar a saída
+- Horas de sede: contribuição de cada membro por semana, mês ou total (visão da equipe restrita a chefes e capitão)
+- Correção de registros de ponto pelo capitão (qualquer membro) ou chefe de setor (membros do próprio setor), com justificativa obrigatória e histórico de alterações
 - Justificativa de faltas em reuniões
+- Gestão de membros: cadastro feito só por capitão ou chefe de setor (não há cadastro público), senha provisória com troca obrigatória no primeiro acesso, troca de senha e redefinição de senha
 
-Funcionalidades como quadro Kanban, marcação de reuniões, galeria e ponto por QR Code fazem parte da visão futura do produto e não estão no MVP.
+Funcionalidades como quadro Kanban, marcação de reuniões, galeria, ponto por QR Code e doações com pagamento integrado fazem parte da visão futura do produto e não estão no MVP.
 
 ## Tecnologias
 
 - **Front-end:** HTML, CSS e JavaScript puro, sem frameworks (requisito da disciplina)
-- **Back-end:** Elixir + Phoenix (planejado; ainda não implementado)
-
-Nesta versão, login e dados da área da equipe são simulados no navegador com `localStorage`.
+- **Back-end:** Elixir + Phoenix 1.8, Ecto e PostgreSQL
 
 ## Como executar
 
-Não há build nem dependências. Basta servir a pasta do projeto com qualquer servidor estático:
+Requisitos: Elixir/Erlang e PostgreSQL (usuário `postgres`, senha `postgres`).
 
 ```bash
-python3 -m http.server 8000
+cd ufvision
+mix setup         # dependências, banco, migrations e contas de demonstração
+mix phx.server    # http://localhost:4000
 ```
 
-Depois acesse `http://localhost:8000`.
+Depois de atualizar o código (`git pull`), rode `mix ecto.migrate` para aplicar as migrations novas.
 
 ### Contas de demonstração
 
-Senha `123456` para todas:
+Somente em desenvolvimento. Senha `123456` para todas:
 
 | Cargo | E-mail |
 |---|---|
@@ -52,15 +55,7 @@ Senha `123456` para todas:
 ## Estrutura
 
 ```
-├── index.html      Início
-├── sobre.html      Sobre a UFVision
-├── apoie.html      Apoie a equipe
-├── login.html      Login
-├── ponto.html      Bater ponto
-├── horas.html      Horas de sede
-├── faltas.html     Justificativa de faltas
-├── css/            Estilos (paleta, componentes e páginas)
-├── js/             Dados simulados, autenticação e lógica das páginas
-├── assets/         Logo e imagens
-└── docs/           Proposta do projeto e paleta de cores
+├── ufvision/     Aplicação Phoenix (front-end + back-end) — ver ufvision/README.md
+└── front-end/    Protótipo estático inicial (HTML/CSS/JS com dados simulados em localStorage),
+                  mantido como referência; o site atual é o da pasta ufvision/
 ```
