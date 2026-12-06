@@ -123,9 +123,8 @@
 
 /* Home: contato ---------------------------------------------------- */
 
-/* Grade 40% (redes) / 60% (formulário).
-   A altura da linha é definida pela coluna da esquerda: o card do
-   formulário estica até ela, e o campo de mensagem absorve a sobra. */
+/* Grade 40% (redes) / 60% (cartão "Entre em contato conosco").
+   O cartão estica até a altura da lista da esquerda. */
 .contato {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -174,20 +173,6 @@
   overflow-wrap: anywhere;
 }
 
-/* "Copiar" encostado à direita do cartão do e-mail. O e-mail não quebra no
-   meio: em tela estreita é o botão que desce para a linha de baixo. */
-.contato__lista li:has(.btn--pequeno) {
-  flex-wrap: wrap;
-}
-
-.contato__lista li .contato__email {
-  white-space: nowrap;
-}
-
-.contato__lista li .btn--pequeno {
-  margin-left: auto;
-}
-
 .contato__icone {
   width: 28px;
   height: 28px;
@@ -195,67 +180,53 @@
   object-fit: contain;
 }
 
-/* Coluna da direita: card do formulário ------------------------- */
+/* Coluna da direita: cartão de contato por e-mail ---------------- */
 
-.contato .card {
+.contato__card {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
   width: 100%;
   min-width: 0;
-  padding: 24px 28px;
+  padding: 28px 32px;
 }
 
-.contato .card h3 {
-  margin-bottom: 14px;
-}
-
-/* O formulário vira uma grade:
-   Nome | E-mail
-   Mensagem (ocupa o espaço restante)
-   Aviso
-   Botão */
-.contato form {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-  gap: 14px 16px;
-  min-height: 0;
-}
-
-.contato form .campo {
+.contato__card h3,
+.contato__card p {
   margin: 0;
+}
+
+.contato__card-icone {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+}
+
+/* E-mail em destaque + "Copiar". O e-mail não quebra no meio: em tela
+   estreita é o botão que desce para a linha de baixo. */
+.contato__email-box {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 4px;
+  padding: 14px 16px;
+  width: 100%;
+  background: var(--superficie-suave);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
 }
 
-/* 3º campo (Mensagem) ocupa a linha toda e cresce */
-.contato form .campo:nth-of-type(3) {
-  grid-column: 1 / -1;
+.contato__email {
+  font-size: 1.15rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.contato form .campo textarea {
-  min-height: 80px;
-  resize: vertical;
-}
-
-/* Aviso de feedback: some quando vazio e ocupa a linha toda */
-#contato-feedback {
-  grid-column: 1 / -1;
-}
-
-#contato-feedback:empty {
-  display: none;
-}
-
-#contato-feedback.aviso {
-  margin: 0;
-}
-
-.contato form .btn {
-  grid-column: 1 / -1;
-  justify-self: start;
+.contato__email-box .btn--pequeno {
+  margin-left: auto;
 }
 
 /* Tablets e celulares */
@@ -265,14 +236,8 @@
     gap: 28px;
   }
 
-  .contato form {
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
-  }
-
-  .contato form .campo textarea {
-    min-height: 120px;
-    resize: vertical;
+  .contato__card {
+    padding: 24px;
   }
 }
 

@@ -211,23 +211,6 @@
             </li>
             <li class="contato__item">
               <img
-                src={~p"/images/icons/email.svg"}
-                alt="Ícone de e-mail"
-                class="contato__icone contato__icone--mono"
-              />
-              <span class="tag">E-mail</span>
-              <a href="mailto:fly.vision@ufv.br" class="contato__email">fly.vision@ufv.br</a>
-              <button
-                type="button"
-                class="btn btn--contorno btn--pequeno"
-                data-copiar="fly.vision@ufv.br"
-                aria-label="Copiar o e-mail fly.vision@ufv.br"
-              >
-                Copiar
-              </button>
-            </li>
-            <li class="contato__item">
-              <img
                 src={~p"/images/icons/local.svg"}
                 alt="Ícone de localização"
                 class="contato__icone contato__icone--mono"
@@ -237,74 +220,28 @@
             </li>
           </ul>
         </div>
-        <div class="card">
-          <h3>Envie uma mensagem</h3>
-          <%!-- POST /contato (token CSRF automático). O action termina em #contato para a
-               página voltar a rolar até o formulário se houver erro. --%>
-          <.form
-            :let={f}
-            for={to_form(@changeset, as: :contact)}
-            action={~p"/contato" <> "#contato"}
-            id="form-contato"
-          >
-            <div class="campo">
-              <label for={f[:name].id}>Nome</label>
-              <input
-                type="text"
-                id={f[:name].id}
-                name={f[:name].name}
-                value={f[:name].value}
-                maxlength="100"
-                required
-              />
-            </div>
-            <div class="campo">
-              <label for={f[:email].id}>E-mail</label>
-              <input
-                type="email"
-                id={f[:email].id}
-                name={f[:email].name}
-                value={f[:email].value}
-                maxlength="160"
-                required
-              />
-            </div>
-            <div class="campo">
-              <label for={f[:message].id}>Mensagem</label>
-              <textarea id={f[:message].id} name={f[:message].name} maxlength="2000" required>{f[:message].value}</textarea>
-            </div>
-
-            <%!-- Honeypot anti-robô: escondido de humanos, ignorado pelo layout (position: absolute). --%>
-            <div aria-hidden="true" style="position: absolute; left: -9999px;">
-              <label for="contact_website">Deixe este campo vazio</label>
-              <input
-                type="text"
-                id="contact_website"
-                name="contact[website]"
-                tabindex="-1"
-                autocomplete="off"
-              />
-            </div>
-
-            <div
-              :if={@changeset.action}
-              id="contato-feedback"
-              class="aviso aviso--erro"
-              role="alert"
+        <div class="card contato__card">
+          <img
+            src={~p"/images/icons/email.svg"}
+            alt=""
+            class="contato__icone contato__icone--mono contato__card-icone"
+          />
+          <h3>Entre em contato conosco</h3>
+          <p>
+            Dúvidas, parcerias, patrocínio ou interesse em participar da equipe?
+            Mande um e-mail para a gente.
+          </p>
+          <div class="contato__email-box">
+            <a href="mailto:fly.vision@ufv.br" class="contato__email">fly.vision@ufv.br</a>
+            <button
+              type="button"
+              class="btn btn--contorno btn--pequeno"
+              data-copiar="fly.vision@ufv.br"
+              aria-label="Copiar o e-mail fly.vision@ufv.br"
             >
-              <p :for={message <- contact_errors(@changeset)} style="margin: 0;">{message}</p>
-            </div>
-            <div
-              :if={!@changeset.action && Phoenix.Flash.get(@flash, :contact)}
-              id="contato-feedback"
-              class="aviso aviso--sucesso"
-              role="status"
-            >
-              {Phoenix.Flash.get(@flash, :contact)}
-            </div>
-
-            <button type="submit" class="btn">Enviar</button>
-          </.form>
+              Copiar
+            </button>
+          </div>
         </div>
       </div>
     </div>

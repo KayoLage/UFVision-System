@@ -2,10 +2,8 @@ defmodule UfvisionWeb.PageController do
   @moduledoc "Páginas públicas: início, sobre e apoie."
   use UfvisionWeb, :controller
 
-  alias Ufvision.Contact
-
   def home(conn, _params) do
-    render(conn, :home, changeset: Contact.change_message())
+    render(conn, :home)
   end
 
   def about(conn, _params) do

@@ -9,7 +9,7 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 ## Funcionalidades (MVP)
 
 **Público**
-- Página inicial: marca da equipe, carrossel de fotos, "Quem somos", setores (Software, Capitania, Gestão, Mecânica e Hardware), contato e formulário de mensagem
+- Página inicial: marca da equipe, carrossel de fotos, "Quem somos", setores (Software, Capitania, Gestão, Mecânica e Hardware), contato (redes sociais e e-mail com botão de copiar)
 - Sobre a UFVision: história, orientadores, missão, visão, valores, linha do tempo e fotos
 - Apoie: doações via Pix (informativo, sem pagamento integrado), patrocínio e patrocinadores atuais
 - Tema claro e escuro (segue o sistema; a escolha fica salva no navegador)

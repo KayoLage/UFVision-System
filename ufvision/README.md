@@ -46,14 +46,14 @@ Contas de demonstração (somente dev; senha `12345678`):
   primeiro acesso (`must_change_password`). Quem gerencia o membro pode redefinir a senha dele (gera nova provisória).
   Senhas novas têm no mínimo 8 caracteres.
 - **Faltas:** a data da reunião não pode ser futura (pelo dia de Brasília) e o motivo exige 10+ caracteres.
-- **Contato:** mensagens ficam na tabela `contact_messages` (consulta por `Ufvision.Contact.list_messages/0` ou
-  direto no banco). Ainda não há tela de leitura nem envio por e-mail.
+- **Contato:** sem formulário; a página inicial mostra o e-mail da equipe com botão de copiar. A tabela
+  `contact_messages` (da versão antiga com formulário) continua no banco, sem uso pelo código.
 
 ## Estrutura
 
 ```
 lib/ufvision/            regras de negócio: Accounts, Attendance (+ EntryForm, EntryEdit), Absences,
-                         Contact, Clock, RateLimiter
+                         Clock, RateLimiter
 lib/ufvision_web/        camada web: router, Auth (plugs), controllers, templates HEEx, layouts,
                          Pagination
 priv/repo/               migrations e seeds
@@ -72,8 +72,7 @@ test/                    testes de contexto, de controller e de acesso/seguranç
 - CSRF em todos os formulários; HTML sempre escapado nos templates.
 - Permissões checadas no servidor (contextos), não só escondidas na interface.
 - Limite de tentativas, em memória (`RateLimiter`): login (5 por e-mail / 10 min), troca de senha
-  (5 por usuário / 10 min) e contato (5 por IP / 10 min). Atrás de proxy o IP visto pode ser o do proxy,
-  e o limite do contato vira um teto global.
+  (5 por usuário / 10 min).
 - Página da senha provisória enviada com `Cache-Control: no-store`.
 - Produção: `force_ssl` (redireciona para HTTPS, ativa HSTS e marca cookies como `Secure`).
 

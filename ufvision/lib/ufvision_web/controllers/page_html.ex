@@ -108,10 +108,4 @@ defmodule UfvisionWeb.PageHTML do
     </svg>
     """
   end
-
-  @contact_labels %{name: "Nome", email: "E-mail", message: "Mensagem"}
-
-  def contact_errors(%Ecto.Changeset{} = changeset) do
-    UfvisionWeb.FormErrors.messages(changeset, @contact_labels)
-  end
 end

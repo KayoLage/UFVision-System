@@ -5,7 +5,9 @@ defmodule UfvisionWeb.PageControllerTest do
     conn = get(conn, ~p"/")
     html = html_response(conn, 200)
     assert html =~ "Quem somos"
-    assert html =~ "Envie uma mensagem"
+    assert html =~ "Entre em contato conosco"
+    assert html =~ ~s(data-copiar="fly.vision@ufv.br")
+    refute html =~ ~s(id="form-contato")
   end
 
   test "GET /sobre", %{conn: conn} do
