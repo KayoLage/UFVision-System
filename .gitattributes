@@ -1,0 +1,4 @@
+# Scripts executados no Linux (Render) precisam de fim de linha LF.
+*.sh text eol=lf
+ufvision/rel/overlays/bin/* text eol=lf
+ufvision/rel/overlays/bin/*.bat text eol=crlf
