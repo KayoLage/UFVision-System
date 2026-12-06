@@ -1,0 +1,108 @@
+# Pipeline de CI/CD do UFVision.
+#
+# A cada commit (push) em qualquer branch, e em pull requests:
+#   1. "test": roda a suíte de testes do app Phoenix (pasta ufvision/) contra um PostgreSQL.
+#   2. "deploy": SOMENTE se os testes passaram e o commit está na main, aciona o deploy
+#      no Render pelo Deploy Hook (segredo RENDER_DEPLOY_HOOK_URL).
+#
+# No Render, o Auto-Deploy deve ficar DESLIGADO; senão ele publica todo push na main
+# mesmo com testes falhando, e o pipeline deixa de servir como barreira.
+
+name: CI/CD
+
+on:
+  push:
+  pull_request:
+
+# Um novo push na mesma branch cancela a execução anterior ainda em andamento.
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Mesmas versões usadas no Render (ver log de build).
+  OTP_VERSION: "28.0.2"
+  ELIXIR_VERSION: "1.18.4"
+
+jobs:
+  test:
+    name: Testes
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ufvision
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Credenciais esperadas por config/test.exs.
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      MIX_ENV: test
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Erlang/OTP e Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          otp-version: ${{ env.OTP_VERSION }}
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+
+      - name: Cache de dependências e compilação
+        uses: actions/cache@v4
+        with:
+          path: |
+            ufvision/deps
+            ufvision/_build
+          key: mix-${{ runner.os }}-${{ env.OTP_VERSION }}-${{ env.ELIXIR_VERSION }}-${{ hashFiles('ufvision/mix.lock') }}
+          restore-keys: |
+            mix-${{ runner.os }}-${{ env.OTP_VERSION }}-${{ env.ELIXIR_VERSION }}-
+
+      - name: Instalar dependências
+        run: mix deps.get
+
+      - name: Compilar (avisos viram erro)
+        run: mix compile --warnings-as-errors
+
+      - name: Rodar os testes
+        # O alias "test" do mix.exs já cria e migra o banco de teste.
+        run: mix test
+
+  deploy:
+    name: Deploy no Render
+    needs: test
+    # Só publica commits que chegaram na main por push (não PRs nem outras branches).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    # Nunca dois deploys ao mesmo tempo; um novo não cancela o que já está rodando.
+    concurrency:
+      group: deploy-render
+      cancel-in-progress: false
+
+    steps:
+      - name: Acionar o Deploy Hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::error::Segredo RENDER_DEPLOY_HOOK_URL não configurado no repositório."
+            exit 1
+          fi
+          # Publica exatamente o commit que passou nos testes.
+          curl --fail --silent --show-error -X POST \
+            "${RENDER_DEPLOY_HOOK_URL}&ref=${GITHUB_SHA}"
+          echo "Deploy do commit ${GITHUB_SHA} solicitado ao Render."
