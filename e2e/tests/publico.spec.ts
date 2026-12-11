@@ -1,0 +1,103 @@
+import { expect, test } from "@playwright/test";
+import { lerAreaDeTransferencia } from "./helpers";
+
+test.describe("Páginas públicas", () => {
+  test("contato: copia o e-mail da equipe", async ({ page }) => {
+    await page.goto("/");
+
+    const contato = page.locator("#contato");
+    await expect(contato.getByRole("heading", { name: "Entre em contato conosco" })).toBeVisible();
+    await expect(contato.locator("#form-contato")).toHaveCount(0);
+
+    const copiar = contato.getByRole("button", { name: "Copiar o e-mail fly.vision@ufv.br" });
+    await copiar.click();
+
+    await expect(copiar).toHaveText("Copiado!");
+    expect(await lerAreaDeTransferencia(page)).toBe("fly.vision@ufv.br");
+    // Depois de 2 s o rótulo volta ao normal.
+    await expect(copiar).toHaveText("Copiar", { timeout: 5_000 });
+  });
+
+  test("carrossel de fotos: setas e bolinhas trocam a foto", async ({ page }) => {
+    await page.goto("/");
+
+    const slides = page.locator("#carrossel-fotos .carrossel__slide");
+    await expect(slides.first()).toHaveClass(/ativo/);
+
+    await page.getByRole("button", { name: "Próxima foto" }).click();
+    await expect(slides.nth(1)).toHaveClass(/ativo/);
+    await expect(slides.first()).not.toHaveClass(/ativo/);
+
+    await page.getByRole("button", { name: "Foto anterior" }).click();
+    await expect(slides.first()).toHaveClass(/ativo/);
+
+    // Voltar da primeira foto vai para a última.
+    await page.getByRole("button", { name: "Foto anterior" }).click();
+    await expect(slides.last()).toHaveClass(/ativo/);
+
+    await page.getByRole("button", { name: "Mostrar foto 3" }).click();
+    await expect(slides.nth(2)).toHaveClass(/ativo/);
+  });
+
+  test("tema escuro: alterna pelo botão e continua após recarregar", async ({ page }) => {
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-tema", "claro");
+
+    await page.locator("#tema-toggle").click();
+    await expect(html).toHaveAttribute("data-tema", "escuro");
+
+    await page.reload();
+    await expect(html).toHaveAttribute("data-tema", "escuro");
+
+    await page.locator("#tema-toggle").click();
+    await expect(html).toHaveAttribute("data-tema", "claro");
+  });
+
+  test("apoie: copia a chave Pix", async ({ page }) => {
+    await page.goto("/apoie");
+
+    await page.getByRole("button", { name: "Copiar chave" }).click();
+
+    await expect(page.locator("#pix-feedback")).toHaveText("Chave copiada!");
+    expect(await lerAreaDeTransferencia(page)).toBe("fly.vision@ufv.br");
+  });
+
+  test("menu: navega entre Início, Sobre e Apoie", async ({ page }) => {
+    await page.goto("/");
+    const menu = page.locator("#nav");
+
+    await menu.getByRole("link", { name: "Sobre" }).click();
+    await expect(page).toHaveURL(/\/sobre$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sobre a UFVision");
+
+    await menu.getByRole("link", { name: "Apoie" }).click();
+    await expect(page).toHaveURL(/\/apoie$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Apoie a UFVision");
+
+    await menu.getByRole("link", { name: "Início" }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test.describe("no celular", () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test("menu ☰ abre e fecha", async ({ page }) => {
+      await page.goto("/");
+      const botao = page.locator("#nav-toggle");
+      const menu = page.locator("#nav");
+
+      await expect(botao).toBeVisible();
+      await expect(botao).toHaveAttribute("aria-expanded", "false");
+
+      await botao.click();
+      await expect(menu).toHaveClass(/aberto/);
+      await expect(botao).toHaveAttribute("aria-expanded", "true");
+      await expect(menu.getByRole("link", { name: "Sobre" })).toBeVisible();
+
+      await botao.click();
+      await expect(menu).not.toHaveClass(/aberto/);
+      await expect(botao).toHaveAttribute("aria-expanded", "false");
+    });
+  });
+});

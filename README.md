@@ -52,10 +52,36 @@ Somente em desenvolvimento. Senha `12345678` para todas:
 | Chefe de setor | `mecanica@ufvision.com` |
 | Membro | `membro@ufvision.com` |
 
+## Testes
+
+**Unitários e de integração (ExUnit):** regras de negócio e requisições HTTP simuladas.
+
+```bash
+cd ufvision
+mix test
+```
+
+**End-to-end (Playwright):** abrem um Chromium de verdade e testam o que depende de
+JavaScript e do navegador: botões Copiar, carrossel, tema escuro, menu no celular, login/logout,
+bater ponto e o fluxo "capitão cria membro → membro troca a senha provisória". Requisitos: Node.js
+e o PostgreSQL local. O Playwright sobe sozinho o servidor na porta 4100, com um banco próprio
+(`ufvision_e2e`) recriado a cada execução; o banco de desenvolvimento não é alterado.
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium   # só na primeira vez
+npm test                          # ou: npm run test:ui (modo interativo)
+npm run report                    # relatório HTML da última execução
+```
+
+No GitHub Actions os dois rodam a cada commit; o deploy no Render só acontece se ambos passarem.
+
 ## Estrutura
 
 ```
 ├── ufvision/     Aplicação Phoenix (front-end + back-end) — ver ufvision/README.md
+├── e2e/          Testes end-to-end (Playwright)
 └── front-end/    Protótipo estático inicial (HTML/CSS/JS com dados simulados em localStorage),
                   mantido como referência; o site atual é o da pasta ufvision/
 ```

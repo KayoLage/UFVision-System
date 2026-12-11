@@ -5,7 +5,8 @@ config :ufvision, Ufvision.Repo,
   username: "postgres",
   password: "postgres",
   hostname: "localhost",
-  database: "ufvision_dev",
+  # DEV_DATABASE permite outro banco; os testes E2E (pasta e2e/) usam "ufvision_e2e".
+  database: System.get_env("DEV_DATABASE", "ufvision_dev"),
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
   pool_size: 10

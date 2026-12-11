@@ -2,7 +2,9 @@
 #
 # A cada commit (push) em qualquer branch, e em pull requests:
 #   1. "test": roda a suíte de testes do app Phoenix (pasta ufvision/) contra um PostgreSQL.
-#   2. "deploy": SOMENTE se os testes passaram e o commit está na main, aciona o deploy
+#   2. "e2e": em paralelo, roda os testes end-to-end (Playwright, pasta e2e/) num
+#      Chromium de verdade contra o servidor Phoenix.
+#   3. "deploy": SOMENTE se os DOIS passaram e o commit está na main, aciona o deploy
 #      no Render pelo Deploy Hook (segredo RENDER_DEPLOY_HOOK_URL).
 #
 # No Render, o Auto-Deploy deve ficar DESLIGADO; senão ele publica todo push na main
@@ -81,10 +83,88 @@ jobs:
         # O alias "test" do mix.exs já cria e migra o banco de teste.
         run: mix test
 
+  e2e:
+    name: Testes end-to-end (Playwright)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Credenciais esperadas por config/dev.exs.
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      # O Playwright sobe o servidor em dev com o banco "ufvision_e2e" (e2e/playwright.config.ts).
+      MIX_ENV: dev
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Erlang/OTP e Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          otp-version: ${{ env.OTP_VERSION }}
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+
+      - name: Cache de dependências e compilação (dev)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ufvision/deps
+            ufvision/_build
+          key: mix-e2e-${{ runner.os }}-${{ env.OTP_VERSION }}-${{ env.ELIXIR_VERSION }}-${{ hashFiles('ufvision/mix.lock') }}
+          restore-keys: |
+            mix-e2e-${{ runner.os }}-${{ env.OTP_VERSION }}-${{ env.ELIXIR_VERSION }}-
+
+      - name: Instalar dependências, compilar e gerar o JS
+        working-directory: ufvision
+        # Compilar antes evita estourar o tempo de espera do servidor no Playwright.
+        run: |
+          mix deps.get
+          mix assets.setup
+          mix assets.build
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Instalar Playwright e o Chromium
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Rodar os testes E2E
+        working-directory: e2e
+        run: npx playwright test
+
+      - name: Guardar o relatório do Playwright (se falhar)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7
+
   deploy:
     name: Deploy no Render
-    needs: test
-    # Só publica commits que chegaram na main por push (não PRs nem outras branches).
+    needs: [test, e2e]
+    # Só publica se "test" e "e2e" passaram, e só commits que chegaram na main por push.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
