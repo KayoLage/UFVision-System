@@ -16,6 +16,12 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 
 **Área da equipe (após login)**
 - Login com hierarquia de cargos (capitão, chefe de setor, membro)
+
+- Funções por cargo:
+  - Membro: bate seu ponto, visualiza seu registro e seu histórico de ponto e suas justificativas, envia justificativa de falta e altera sua própria senha.
+  - Chefe de setor: visualiza o registro de ponto e as justificativas de todos os membros, corrige ponto e altera senha de membros do setor e cria novos membros para o setor, além das funções de Membro.
+  - Capitão: corrige ponto e altera senha de todos os membros e cria novos membros para qualquer equipe, além das funções de Chefe de setor.
+
 - Bater ponto: entrada e saída da sede, resumo de horas e histórico paginado; saída automática após 12 horas sem registrar a saída
 - Horas de sede: contribuição de cada membro por semana, mês ou total (visão da equipe restrita a chefes e capitão)
 - Correção de registros de ponto pelo capitão (qualquer membro) ou chefe de setor (membros do próprio setor), com justificativa obrigatória e histórico de alterações
