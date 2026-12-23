@@ -43,8 +43,10 @@
             <tr :for={row <- @rows} class={row.user.id == @current_user.id && "registro-aberto"}>
               <td>
                 <div class="tabela__nome">
-                  {row.user.name}
-                  <span :if={row.on_site} class="tag">na sede</span>
+                  <.pessoa user={row.user} sector={@sectors[row.user.sector]}>
+                    {row.user.name}
+                    <span :if={row.on_site} class="tag">na sede</span>
+                  </.pessoa>
                 </div>
               </td>
               <td class="sem-quebra">{Accounts.sector_label(row.user)}</td>

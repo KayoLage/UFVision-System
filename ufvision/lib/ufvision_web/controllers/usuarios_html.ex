@@ -1,6 +1,8 @@
 defmodule UfvisionWeb.UsuariosHTML do
   use UfvisionWeb, :html
 
+  import UfvisionWeb.TeamComponents, only: [pessoa: 1]
+
   alias Ufvision.Accounts
 
   embed_templates "usuarios_html/*"

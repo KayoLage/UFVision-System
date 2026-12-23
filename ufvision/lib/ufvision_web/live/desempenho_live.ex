@@ -10,7 +10,7 @@ defmodule UfvisionWeb.DesempenhoLive do
   use UfvisionWeb, :live_view
 
   import UfvisionWeb.Formatters, only: [format_hours: 1, month_abbr: 1, weekday_abbr: 1]
-  import UfvisionWeb.TeamComponents, only: [parse_id: 1]
+  import UfvisionWeb.TeamComponents, only: [avatar: 1, parse_id: 1, pessoa: 1]
 
   alias Ufvision.{Accounts, Clock, Performance, Tasks}
 
@@ -32,6 +32,7 @@ defmodule UfvisionWeb.DesempenhoLive do
      assign(socket,
        page_title: "Desempenho",
        periods: @periods,
+       sectors: Accounts.sectors_by_name(),
        people: Enum.reject(Performance.list_people(user), &(&1.id == user.id))
      )}
   end
@@ -42,12 +43,17 @@ defmodule UfvisionWeb.DesempenhoLive do
       Enum.find(@periods, {:semester, nil, nil}, &(elem(&1, 1) == params["periodo"]))
 
     {:noreply,
-     socket |> assign(period: period, scope: parse_scope(params["ver"], socket)) |> load()}
+     socket
+     |> assign(period: period, scope: parse_scope(params["ver"], socket), choosing: false)
+     |> load()}
   end
 
   @impl true
-  def handle_event("person", %{"ver" => ver}, socket),
-    do: {:noreply, push_patch(socket, to: page_path(ver, socket.assigns.period))}
+  def handle_event("toggle_people", _params, socket),
+    do: {:noreply, update(socket, :choosing, &(!&1))}
+
+  def handle_event("close_people", _params, socket),
+    do: {:noreply, assign(socket, choosing: false)}
 
   @impl true
   def handle_info(:tasks_changed, socket), do: {:noreply, load(socket)}
@@ -88,9 +94,13 @@ defmodule UfvisionWeb.DesempenhoLive do
   defp scope_param(id, _user), do: id
 
   defp person_name(id, %{id: id}, _people), do: "Você"
+  defp person_name(id, _user, people), do: people |> find_person(id) |> Accounts.display_name()
 
-  defp person_name(id, _user, people),
-    do: people |> Enum.find(&(&1.id == id)) |> Accounts.display_name()
+  # `nil` para a equipe toda (e para "eu", que não está em `people`).
+  defp find_person(people, scope), do: Enum.find(people, &(&1.id == scope))
+
+  defp position(%{role: :member} = user), do: "Membro · #{user.sector}"
+  defp position(user), do: Accounts.role_label(user)
 
   defp short_date(date), do: Calendar.strftime(date, "%d/%m")
 
@@ -484,16 +494,46 @@ defmodule UfvisionWeb.DesempenhoLive do
                 Equipe toda
               </.link>
             </nav>
-            <form :if={@people != []} id="form-pessoa" phx-change="person" class="desempenho__pessoa">
-              <label for="ver" class="sr-only">Ver uma pessoa</label>
-              <select id="ver" name="ver">
-                <option value="eu">Ver uma pessoa...</option>
-                {Phoenix.HTML.Form.options_for_select(
-                  Enum.map(@people, &{Accounts.display_name(&1), &1.id}),
-                  @scope
-                )}
-              </select>
-            </form>
+            <%!-- Lista própria, e não <select>, que não mostra foto. --%>
+            <div
+              :if={@people != []}
+              class="desempenho__pessoa"
+              phx-click-away={@choosing && "close_people"}
+            >
+              <% chosen = find_person(@people, @scope) %>
+              <button
+                type="button"
+                id="btn-pessoa"
+                class={chosen && "ativo"}
+                phx-click="toggle_people"
+                aria-expanded={to_string(@choosing)}
+                aria-controls="pessoas"
+              >
+                <span class="sr-only">Ver uma pessoa: </span>
+                <.pessoa :if={chosen} user={chosen} sector={@sectors[chosen.sector]}>
+                  {Accounts.display_name(chosen)}
+                </.pessoa>
+                <span :if={!chosen}>Ver uma pessoa</span>
+              </button>
+              <ul
+                :if={@choosing}
+                id="pessoas"
+                phx-window-keydown={JS.push("close_people") |> JS.focus(to: "#btn-pessoa")}
+                phx-key="Escape"
+              >
+                <li :for={person <- @people}>
+                  <.link
+                    patch={page_path(person.id, @period)}
+                    aria-current={@scope == person.id && "true"}
+                  >
+                    <.pessoa user={person} sector={@sectors[person.sector]}>
+                      {Accounts.display_name(person)}
+                      <small>{position(person)}</small>
+                    </.pessoa>
+                  </.link>
+                </li>
+              </ul>
+            </div>
             <nav class="filtros" aria-label="Período">
               <.link
                 :for={{period, _param, label} <- @periods}
@@ -503,6 +543,16 @@ defmodule UfvisionWeb.DesempenhoLive do
                 {label}
               </.link>
             </nav>
+          </div>
+
+          <%!-- De quem são os números abaixo --%>
+          <div :if={@scope != :team} class="desempenho__quem">
+            <% person = find_person(@people, @scope) || @current_user %>
+            <span aria-hidden="true"><.avatar user={person} sector={@sectors[person.sector]} /></span>
+            <div>
+              <h2>{Accounts.display_name(person)}</h2>
+              <p class="texto-secundario">{position(person)}</p>
+            </div>
           </div>
 
           <dl class="desempenho__numeros">

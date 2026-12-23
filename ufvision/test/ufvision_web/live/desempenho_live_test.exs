@@ -32,7 +32,7 @@ defmodule UfvisionWeb.DesempenhoLiveTest do
     {:ok, view, _} = live(conn, ~p"/desempenho?ver=equipe&periodo=semana")
     assert has_element?(view, "#grafico-setores-tarefas")
     refute has_element?(view, "#grafico-setores-horas")
-    refute has_element?(view, "#form-pessoa")
+    refute has_element?(view, "#btn-pessoa")
     assert view |> render() |> String.split("grafico__coluna\"") |> length() == 2 * 7 + 1
 
     {:ok, view, _} = live(conn, ~p"/desempenho?ver=#{ctx.head.id}&periodo=x")
@@ -46,11 +46,15 @@ defmodule UfvisionWeb.DesempenhoLiveTest do
     {:ok, view, _} = live(conn, ~p"/desempenho?ver=equipe")
     assert has_element?(view, "#radar-setores")
     refute has_element?(view, "#grafico-setores-horas")
-    refute has_element?(view, "#ver option", "Davi Mecânica")
+    refute has_element?(view, "#pessoas")
 
-    view |> form("#form-pessoa", ver: ctx.member.id) |> render_change()
+    view |> element("#btn-pessoa") |> render_click()
+    refute has_element?(view, "#pessoas a", "Davi Mecânica")
+
+    view |> element("#pessoas a", "Ana Membro") |> render_click()
     assert_patch(view, ~p"/desempenho?periodo=semestre&ver=#{ctx.member.id}")
-    assert has_element?(view, "#ver option[selected]", "Ana Membro")
+    refute has_element?(view, "#pessoas")
+    assert has_element?(view, "#btn-pessoa", "Ana Membro")
     assert has_element?(view, "#radar-perfil .grafico__legenda", "Ana Membro")
 
     # trocar o id no endereço não adianta
@@ -63,7 +67,30 @@ defmodule UfvisionWeb.DesempenhoLiveTest do
     {:ok, view, _} = ctx.conn |> login(captain) |> live(~p"/desempenho?ver=equipe")
     assert has_element?(view, "#grafico-setores-horas")
     assert has_element?(view, "#radar-setores .grafico__legenda", "Horas na sede")
-    for user <- [ctx.head, ctx.member], do: assert(has_element?(view, "#ver option", user.name))
+
+    view |> element("#btn-pessoa") |> render_click()
+    assert has_element?(view, "#pessoas a", "Capitão Software")
+    assert has_element?(view, "#pessoas a", "Membro · Software")
+  end
+
+  test "a foto aparece na escolha e no topo; quem não tem fica com as iniciais", ctx do
+    captain = user_fixture(%{name: "Bia Capitã", role: :captain, sector: "Capitania"})
+    ctx.member |> Ecto.Changeset.change(photo_version: "abc") |> Ufvision.Repo.update!()
+    photo = "img[src='/membros/#{ctx.member.id}/foto?v=abc']"
+
+    {:ok, view, _} = ctx.conn |> login(captain) |> live(~p"/desempenho")
+    assert has_element?(view, ".desempenho__quem", "BC")
+
+    view |> element("#btn-pessoa") |> render_click()
+    assert has_element?(view, "#pessoas a[href*='ver=#{ctx.member.id}'] #{photo}")
+    assert has_element?(view, "#pessoas a[href*='ver=#{ctx.head.id}'] .avatar", "CS")
+
+    view |> element("#pessoas a", "Ana Membro") |> render_click()
+    assert has_element?(view, ".desempenho__quem #{photo}")
+
+    # os números são de todos: não há uma pessoa para mostrar
+    {:ok, view, _} = ctx.conn |> login(captain) |> live(~p"/desempenho?ver=equipe")
+    refute has_element?(view, ".desempenho__quem")
   end
 
   test "a pessoa sai do setor com o gráfico dela aberto: volta para o próprio", ctx do

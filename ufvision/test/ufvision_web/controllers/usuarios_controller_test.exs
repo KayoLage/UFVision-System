@@ -35,6 +35,24 @@ defmodule UfvisionWeb.UsuariosControllerTest do
     }
   end
 
+  test "a lista de membros mostra a foto de quem enviou uma", ctx do
+    ctx.member |> Ecto.Changeset.change(photo_version: "abc") |> Repo.update!()
+
+    rows =
+      ctx.conn
+      |> login(ctx.head)
+      |> get(~p"/usuarios")
+      |> html_response(200)
+      |> LazyHTML.from_document()
+      |> LazyHTML.query(".tabela tbody tr")
+
+    # o capitão de Software só vê o membro do setor dele
+    assert [row] = Enum.to_list(rows)
+
+    assert row |> LazyHTML.query("img") |> LazyHTML.attribute("src") ==
+             ["/membros/#{ctx.member.id}/foto?v=abc"]
+  end
+
   describe "não existe cadastro público" do
     test "visitante é mandado para o login", %{conn: conn, member: member} do
       for path <- [~p"/usuarios", ~p"/usuarios/novo"] do

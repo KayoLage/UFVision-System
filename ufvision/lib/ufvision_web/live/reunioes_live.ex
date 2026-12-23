@@ -32,7 +32,7 @@ defmodule UfvisionWeb.ReunioesLive do
 
     {:ok,
      assign(socket,
-       sectors: Map.new(Accounts.list_sectors(), &{&1.name, &1}),
+       sectors: Accounts.sectors_by_name(),
        can_schedule: Meetings.can_schedule?(socket.assigns.current_user)
      )}
   end

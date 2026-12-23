@@ -16,6 +16,7 @@ defmodule UfvisionWeb.HorasController do
       page_title: "Horas de sede",
       period: parse_period(params["periodo"]),
       rows: Attendance.hours_report(user, parse_period(params["periodo"])),
+      sectors: Accounts.sectors_by_name(),
       restricted: not Accounts.can_view_all?(user)
     )
   end

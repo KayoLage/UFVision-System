@@ -12,6 +12,29 @@ test.describe("Área da equipe", () => {
     }
   });
 
+  test("a escolha da pessoa no desempenho fecha com Esc e com clique fora", async ({ page }) => {
+    await entrar(page, CONTAS.capitao);
+    await page.goto("/desempenho");
+    const botao = page.locator("#btn-pessoa");
+    const lista = page.locator("#pessoas");
+
+    // só abre depois que o LiveView conecta
+    await expect(page.locator(".phx-connected").first()).toBeVisible();
+    await botao.click();
+    await expect(lista).toBeVisible();
+
+    // Esc no meio da lista devolve o foco ao botão
+    await lista.locator("a").first().focus();
+    await page.keyboard.press("Escape");
+    await expect(lista).toHaveCount(0);
+    await expect(botao).toBeFocused();
+
+    await botao.click();
+    await expect(lista).toBeVisible();
+    await page.getByRole("heading", { name: "Desempenho", exact: true }).click();
+    await expect(lista).toHaveCount(0);
+  });
+
   test("nome comprido termina em … e não quebra a barra de cima", async ({ page }) => {
     await entrar(page, CONTAS.capitao);
     // página sem LiveView: ele redesenharia a barra e apagaria o nome posto abaixo
@@ -50,7 +73,8 @@ test.describe("Área da equipe", () => {
       document.documentElement.style.fontSize = "160%";
       document.body.style.fontSize = "1rem";
       const [nome, setor, cargo, , horas] = document.querySelector(".tabela tbody tr")!.children;
-      nome.firstElementChild!.innerHTML = 'Henrique Alves <span class="tag">na sede</span>';
+      const escrito = nome.querySelector(".pessoa__nome")!; // sem a foto ao lado
+      escrito.innerHTML = 'Henrique Alves <span class="tag">na sede</span>';
       setor.textContent = "Capitania";
       cargo.textContent = "Capitão Mecânica";
       horas.textContent = "105h 32min";
@@ -61,7 +85,7 @@ test.describe("Área da equipe", () => {
         const meios = [...texto.getClientRects()].map((r) => (r.top + r.bottom) / 2);
         return Math.max(...meios) - Math.min(...meios) < 12 ? 1 : 2;
       };
-      return [nome, cargo, horas].map(linhas);
+      return [escrito, cargo, horas].map(linhas);
     });
     expect(linhasPorCelula).toEqual([1, 1, 1]);
     expect(await page.locator(".tabela-wrap").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);

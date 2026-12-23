@@ -148,6 +148,9 @@ defmodule Ufvision.Accounts do
   @doc "Setores da equipe, em ordem alfabética."
   def list_sectors, do: Repo.all(from s in Sector, order_by: s.name)
 
+  @doc "Setores pelo nome, que é o que `user.sector` guarda."
+  def sectors_by_name, do: Map.new(list_sectors(), &{&1.name, &1})
+
   @doc "Pessoas do setor (ex.: possíveis responsáveis por uma tarefa)."
   def list_users_in(sector) do
     Enum.filter(list_users(), &(sector in sectors_of(&1)))

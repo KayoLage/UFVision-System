@@ -30,6 +30,21 @@ defmodule UfvisionWeb.TeamComponents do
     """
   end
 
+  @doc "Foto (ou iniciais) ao lado do nome, para listas em que se procura alguém."
+  attr :user, User, required: true
+  attr :sector, Sector, required: true
+  slot :inner_block, required: true, doc: "o nome, como a página o mostra"
+
+  def pessoa(assigns) do
+    ~H"""
+    <span class="pessoa">
+      <%!-- o nome já está escrito ao lado: o leitor de tela não precisa dele duas vezes --%>
+      <span class="pessoa__foto" aria-hidden="true"><.avatar user={@user} sector={@sector} /></span>
+      <span class="pessoa__nome">{render_slot(@inner_block)}</span>
+    </span>
+    """
+  end
+
   @doc "Endereço da foto; muda a cada troca, para o navegador não mostrar a antiga."
   def photo_path(%User{} = user), do: ~p"/membros/#{user.id}/foto?#{[v: user.photo_version]}"
 

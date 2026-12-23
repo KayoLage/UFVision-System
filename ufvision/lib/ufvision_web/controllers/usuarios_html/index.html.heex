@@ -32,14 +32,16 @@
             <tr :for={user <- @users}>
               <td>
                 <div class="tabela__nome">
-                  {user.name}
-                  <span
-                    :if={user.must_change_password}
-                    class="tag"
-                    title="Ainda não definiu uma senha própria."
-                  >
-                    senha provisória
-                  </span>
+                  <.pessoa user={user} sector={@sectors[user.sector]}>
+                    {user.name}
+                    <span
+                      :if={user.must_change_password}
+                      class="tag"
+                      title="Ainda não definiu uma senha própria."
+                    >
+                      senha provisória
+                    </span>
+                  </.pessoa>
                 </div>
               </td>
               <td>{user.email}</td>

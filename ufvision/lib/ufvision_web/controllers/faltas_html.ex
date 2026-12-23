@@ -4,6 +4,7 @@ defmodule UfvisionWeb.FaltasHTML do
   import UfvisionWeb.DateTimeField, only: [data: 1]
 
   import UfvisionWeb.Formatters
+  import UfvisionWeb.TeamComponents, only: [pessoa: 1]
 
   embed_templates "faltas_html/*"
 

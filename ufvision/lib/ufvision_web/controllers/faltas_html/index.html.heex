@@ -76,7 +76,11 @@
                   </td>
                 </tr>
                 <tr :for={j <- @justifications}>
-                  <td :if={@can_view_all}>{j.user.name}</td>
+                  <td :if={@can_view_all}>
+                    <.pessoa user={j.user} sector={@sectors[j.user.sector]}>
+                      {j.user.name}
+                    </.pessoa>
+                  </td>
                   <td>
                     <span class="sem-quebra">{format_date(j.meeting_date)}</span>
                     <div :if={j.meeting} class="texto-secundario">{j.meeting.title}</div>

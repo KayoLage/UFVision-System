@@ -48,6 +48,22 @@
   object-fit: cover;
 }
 
+/* Foto ao lado do nome (listas de pessoas) */
+.pessoa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tabela .pessoa {
+  min-width: 10.5em;
+}
+
+.pessoa__foto {
+  display: inline-flex;
+  flex: none;
+}
+
 .avatar--vazio {
   border: 1.5px dashed var(--borda-forte);
   background: none;

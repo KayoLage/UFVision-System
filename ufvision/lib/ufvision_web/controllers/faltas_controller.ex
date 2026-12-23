@@ -45,6 +45,7 @@ defmodule UfvisionWeb.FaltasController do
       justifications: Absences.list_justifications(user),
       meetings: Meetings.list_justifiable(user),
       can_view_all: Accounts.can_view_all?(user),
+      sectors: Accounts.sectors_by_name(),
       # limite do campo de data: hoje, no horário de Brasília
       today: Date.to_iso8601(Clock.today())
     )

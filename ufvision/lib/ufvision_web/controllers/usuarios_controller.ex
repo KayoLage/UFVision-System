@@ -19,7 +19,8 @@ defmodule UfvisionWeb.UsuariosController do
   def index(conn, _params) do
     render(conn, :index,
       page_title: "Membros",
-      users: Accounts.list_manageable_users(conn.assigns.current_user)
+      users: Accounts.list_manageable_users(conn.assigns.current_user),
+      sectors: Accounts.sectors_by_name()
     )
   end
 

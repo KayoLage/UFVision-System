@@ -33,7 +33,7 @@ defmodule UfvisionWeb.TarefasLive do
     {:ok,
      assign(socket,
        columns: @columns,
-       sectors: Map.new(Accounts.list_sectors(), &{&1.name, &1}),
+       sectors: Accounts.sectors_by_name(),
        # setores com o card aberto; cada um começa vendo o seu
        open: MapSet.new([socket.assigns.current_user.sector]),
        announcement: nil
