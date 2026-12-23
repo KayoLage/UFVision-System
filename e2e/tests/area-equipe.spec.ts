@@ -199,7 +199,6 @@ test.describe("Área da equipe", () => {
     await expect(page).toHaveURL(/\/conta\/senha$/);
 
     const senhaForm = page.locator("#form-senha");
-    await senhaForm.getByLabel("Senha atual").fill(senhaProvisoria);
     await senhaForm.getByLabel("Nova senha (mínimo 8 caracteres)").fill(novaSenha);
     await senhaForm.getByLabel("Repita a nova senha").fill(novaSenha);
     await senhaForm.getByRole("button", { name: "Salvar nova senha" }).click();

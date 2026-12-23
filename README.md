@@ -19,7 +19,7 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 - Login com hierarquia de cargos (capitão geral, capitão de setor, membro)
 
 - Funções por cargo:
-  - Membro: bate seu ponto, visualiza seu registro e seu histórico de ponto e suas justificativas, envia justificativa de falta e altera sua própria senha, também pelo link de "Esqueceu a senha?" enviado por e-mail.
+  - Membro: bate seu ponto, visualiza seu registro e seu histórico de ponto e suas justificativas, envia justificativa de falta e altera sua própria senha.
   - Capitão de setor (faz parte da Capitania): visualiza o registro de ponto e as justificativas de todos os membros, corrige ponto e altera senha de membros do setor e cria novos membros para o setor, além das funções de Membro.
   - Capitão Geral: corrige ponto e altera senha de todos os membros e cria novos membros para qualquer equipe, além das funções de Capitão de setor.
 
@@ -53,19 +53,6 @@ mix phx.server    # http://localhost:4000
 ```
 
 Depois de atualizar o código (`git pull`), rode `mix ecto.migrate` para aplicar as migrations novas.
-
-### E-mail
-
-O link de "Esqueceu a senha?" é enviado pelo [Brevo](https://www.brevo.com). Ele depende de duas variáveis de ambiente:
-
-| Variável | Conteúdo |
-|---|---|
-| `BREVO_API_KEY` | chave de API criada no Brevo |
-| `MAIL_FROM` | endereço do remetente, confirmado no Brevo |
-
-Sem elas, em desenvolvimento os e-mails ficam em http://localhost:4000/dev/mailbox, e em produção a página orienta a pedir
-uma senha provisória ao capitão. Para enviar de verdade no computador, coloque as duas em `ufvision/.env` (ignorado pelo
-git) e inicie com `set -a; . ./.env; set +a; mix phx.server`.
 
 ### Contas de demonstração
 

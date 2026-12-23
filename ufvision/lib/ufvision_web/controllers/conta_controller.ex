@@ -6,8 +6,8 @@ defmodule UfvisionWeb.ContaController do
   A troca de senha fica fora do bloqueio de senha provisória (é para cá
   que quem acabou de receber uma senha provisória é mandado).
 
-  Exige a senha atual. Como isso permite adivinhar a senha atual, há um limite
-  de tentativas por usuário (mesma ideia do login).
+  A senha atual não é pedida, mas a nova não pode ser igual a ela. Como essa recusa
+  permitiria adivinhar a atual, há um limite de tentativas por usuário.
   """
   use UfvisionWeb, :controller
 
@@ -58,14 +58,13 @@ defmodule UfvisionWeb.ContaController do
 
   def edit_password(conn, _params), do: render_password(conn, [])
 
-  def update_password(conn, %{"conta" => %{"current_password" => current} = params})
-      when is_map(params) and is_binary(current) do
+  def update_password(conn, %{"conta" => params}) when is_map(params) do
     user = conn.assigns.current_user
     key = {:change_password, user.id}
 
     case RateLimiter.check(key, @limit, @window) do
       :ok ->
-        case Accounts.change_password(user, current, params) do
+        case Accounts.change_password(user, params) do
           {:ok, updated} ->
             RateLimiter.reset(key)
 
@@ -121,11 +120,5 @@ defmodule UfvisionWeb.ContaController do
     }
   end
 
-  defp labels do
-    %{
-      current_password: "Senha atual",
-      password: "Nova senha",
-      password_confirmation: "Confirmação"
-    }
-  end
+  defp labels, do: %{password: "Nova senha", password_confirmation: "Confirmação"}
 end

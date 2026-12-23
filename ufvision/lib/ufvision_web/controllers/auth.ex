@@ -35,10 +35,14 @@ defmodule UfvisionWeb.Auth do
   # `nil` se a senha mudou depois do login (ou foi redefinida) ou se já passou do prazo.
   defp session_user(%{"user_id" => id, "password_stamp" => stamp, "logged_in_at" => at}) do
     user = Accounts.get_user(id)
-    if user && stamp == Accounts.password_stamp(user) && now_s() - at < @max_age_s, do: user
+    if user && stamp == password_stamp(user) && now_s() - at < @max_age_s, do: user
   end
 
   defp session_user(_session), do: nil
+
+  # Muda junto com a senha e não revela nada dela: o hash já tem um sal aleatório.
+  defp password_stamp(user),
+    do: :sha256 |> :crypto.hash(user.password_hash) |> Base.url_encode64(padding: false)
 
   defp now_s, do: System.system_time(:second)
 
@@ -47,7 +51,7 @@ defmodule UfvisionWeb.Auth do
     conn
     |> assign(:current_user, user)
     |> put_session(:user_id, user.id)
-    |> put_session(:password_stamp, Accounts.password_stamp(user))
+    |> put_session(:password_stamp, password_stamp(user))
     |> put_session(:logged_in_at, now_s())
     |> put_session(:live_socket_id, live_socket_id(user))
     |> configure_session(renew: true)

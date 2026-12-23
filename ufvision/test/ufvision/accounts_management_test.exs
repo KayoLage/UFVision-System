@@ -247,43 +247,30 @@ defmodule Ufvision.AccountsManagementTest do
     end
   end
 
-  describe "change_password/3" do
+  describe "change_password/2" do
     @novo %{"password" => "cafe-com-pao", "password_confirmation" => "cafe-com-pao"}
 
     test "troca a senha e limpa a marca de provisória", %{captain: captain} do
       {:ok, user, temp} = Accounts.create_user_by(captain, new_attrs())
 
-      assert {:ok, updated} = Accounts.change_password(user, temp, @novo)
+      assert {:ok, updated} = Accounts.change_password(user, @novo)
       refute updated.must_change_password
       assert {:ok, _} = Accounts.authenticate_by_email_and_pass(user.email, "cafe-com-pao")
       assert {:error, _} = Accounts.authenticate_by_email_and_pass(user.email, temp)
     end
 
-    test "exige a senha atual correta", %{member: member} do
-      assert {:error, cs} = Accounts.change_password(member, "errada", @novo)
-      assert %{current_password: ["senha atual incorreta"]} = errors_on(cs)
-
-      assert {:ok, _} =
-               Accounts.authenticate_by_email_and_pass(member.email, valid_user_password())
-    end
-
-    test "senha atual não-texto não quebra", %{member: member} do
-      assert {:error, _} = Accounts.change_password(member, nil, @novo)
-      assert {:error, _} = Accounts.change_password(member, %{"x" => 1}, @novo)
-    end
-
     test "mínimo de 8 caracteres", %{member: member} do
       short = %{"password" => "1234567", "password_confirmation" => "1234567"}
-      assert {:error, cs} = Accounts.change_password(member, valid_user_password(), short)
+      assert {:error, cs} = Accounts.change_password(member, short)
       assert %{password: [_ | _]} = errors_on(cs)
     end
 
     test "recusa as fáceis de adivinhar e aceita uma frase", %{captain: captain} do
       attrs = Map.merge(new_attrs(), %{"name" => "Íris Gonçalves", "email" => "iris.gon@ufv.br"})
-      {:ok, user, temp} = Accounts.create_user_by(captain, attrs)
+      {:ok, user, _temp} = Accounts.create_user_by(captain, attrs)
 
       change =
-        &Accounts.change_password(user, temp, %{"password" => &1, "password_confirmation" => &1})
+        &Accounts.change_password(user, %{"password" => &1, "password_confirmation" => &1})
 
       for easy <- [
             "12345678",
@@ -309,21 +296,19 @@ defmodule Ufvision.AccountsManagementTest do
 
     test "confirmação precisa bater", %{member: member} do
       bad = %{"password" => "cafe-com-pao", "password_confirmation" => "pao-com-cafe"}
-      assert {:error, cs} = Accounts.change_password(member, valid_user_password(), bad)
+      assert {:error, cs} = Accounts.change_password(member, bad)
       assert %{password_confirmation: ["as senhas não conferem"]} = errors_on(cs)
     end
 
     test "sem confirmação é recusado", %{member: member} do
-      assert {:error, _} =
-               Accounts.change_password(member, valid_user_password(), %{
-                 "password" => "cafe-com-pao"
-               })
+      assert {:error, _} = Accounts.change_password(member, %{"password" => "cafe-com-pao"})
     end
 
     test "a nova não pode ser igual à atual", %{member: member} do
-      {:ok, member} = Accounts.change_password(member, valid_user_password(), @novo)
+      {:ok, member} = Accounts.change_password(member, @novo)
 
-      assert {:error, cs} = Accounts.change_password(member, "cafe-com-pao", @novo)
+      # do banco, como no site: sem isso a senha ainda estaria em memória
+      assert {:error, cs} = Accounts.change_password(Repo.reload!(member), @novo)
       assert %{password: ["a nova senha deve ser diferente da atual"]} = errors_on(cs)
     end
 
@@ -332,7 +317,7 @@ defmodule Ufvision.AccountsManagementTest do
       user = Repo.reload!(user_fixture(%{password: "12345678"}))
 
       change =
-        &Accounts.change_password(user, "12345678", %{password: &1, password_confirmation: &1})
+        &Accounts.change_password(user, %{password: &1, password_confirmation: &1})
 
       assert {:error, repeated} = change.("12345678")
       assert errors_on(repeated) == %{password: ["a nova senha deve ser diferente da atual"]}

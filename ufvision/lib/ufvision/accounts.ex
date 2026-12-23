@@ -57,7 +57,7 @@ defmodule Ufvision.Accounts do
   """
   def authenticate_by_email_and_pass(email, given_pass)
       when is_binary(email) and is_binary(given_pass) do
-    user = get_user_by_email(email)
+    user = get_user_by(email: normalize_email(email))
 
     cond do
       user && Pbkdf2.verify_pass(given_pass, user.password_hash) ->
@@ -77,16 +77,6 @@ defmodule Ufvision.Accounts do
     Pbkdf2.no_user_verify()
     {:error, :unauthorized}
   end
-
-  @doc "Conta com esse e-mail, digitado de qualquer jeito, ou `nil`."
-  def get_user_by_email(email), do: get_user_by(email: normalize_email(email))
-
-  @doc """
-  Marca da senha atual: muda junto com ela e não revela nada, porque o hash já tem um
-  sal aleatório. Serve para o que só vale enquanto a senha for a mesma.
-  """
-  def password_stamp(%User{} = user),
-    do: :sha256 |> :crypto.hash(user.password_hash) |> Base.url_encode64(padding: false)
 
   # ------------------------------------------------------ Cargos e permissões
   # Equivalente ao UFV.CARGOS do front-end original, agora no servidor.
@@ -125,7 +115,7 @@ defmodule Ufvision.Accounts do
   @doc """
   Mesma regra de `can_manage_hours?/2`, vale para redefinir a senha de alguém:
   capitão (qualquer um), capitão de setor (membros do próprio setor), nunca a si mesmo
-  (a própria senha se troca em `change_password/3`).
+  (a própria senha se troca em `change_password/2`).
   """
   def can_manage_user?(%User{id: id}, %User{id: id}), do: false
   def can_manage_user?(%User{role: :captain}, %User{}), do: true
@@ -392,7 +382,7 @@ defmodule Ufvision.Accounts do
 
   @doc """
   Redefine a senha de `target` para uma nova senha provisória (membro que
-  esqueceu a senha e não consegue usar o link por e-mail). A senha antiga deixa de valer
+  esqueceu a senha; não há e-mail de recuperação). A senha antiga deixa de valer
   e a pessoa precisa trocar no próximo acesso.
   """
   def reset_password_by(%User{} = actor, %User{} = target) do
@@ -424,22 +414,18 @@ defmodule Ufvision.Accounts do
   # ------------------------------------------------------------ Troca de senha
 
   @doc """
-  Troca a PRÓPRIA senha. Exige a senha atual e a confirmação da nova; a nova
-  precisa ter 8+ caracteres e ser diferente da atual. Limpa `must_change_password`.
+  Troca a PRÓPRIA senha, digitada duas vezes. Não pede a atual: quem já entrou e a
+  esqueceu cria outra por aqui. A nova não pode ser igual à atual. Limpa
+  `must_change_password`.
 
   Retorna `{:ok, user}` ou `{:error, changeset}`.
   """
-  def change_password(%User{} = user, current_password, attrs) do
+  def change_password(%User{} = user, attrs) do
     changeset = User.password_changeset(user, attrs, confirmation: true)
-
-    current_ok? =
-      is_binary(current_password) and Pbkdf2.verify_pass(current_password, user.password_hash)
+    password = Ecto.Changeset.get_field(changeset, :password)
 
     cond do
-      not current_ok? ->
-        {:error, fail(changeset, :current_password, "senha atual incorreta")}
-
-      Ecto.Changeset.get_field(changeset, :password) == current_password ->
+      is_binary(password) and Pbkdf2.verify_pass(password, user.password_hash) ->
         # Só este aviso: outro defeito da mesma senha não importa, ela já não serve.
         changeset = %{changeset | errors: Keyword.delete(changeset.errors, :password)}
         {:error, fail(changeset, :password, "a nova senha deve ser diferente da atual")}

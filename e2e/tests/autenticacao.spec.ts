@@ -49,43 +49,4 @@ test.describe("Login e acesso à área da equipe", () => {
     await expect(page).toHaveURL(/\/ponto$/);
     await expect(page.getByText("Você não tem permissão para esta ação.")).toBeVisible();
   });
-
-  test("esqueci a senha: o link do e-mail cria uma senha nova", async ({ page, request }) => {
-    // conta própria: os outros testes usam as de demonstração com a senha de sempre
-    const email = `esquecida-${Date.now()}@ufvision.com`;
-    await entrar(page, CONTAS.chefeSoftware);
-    await page.goto("/usuarios/novo");
-    await page.getByLabel("Nome completo").fill("Pessoa Esquecida");
-    await page.getByLabel("E-mail").fill(email);
-    await page.getByRole("button", { name: "Criar conta" }).click();
-    await expect(page.locator(".senha-temporaria")).toBeVisible();
-    await sair(page);
-
-    await page.goto("/sessions/new");
-    await page.getByRole("link", { name: "Esqueceu a senha?" }).click();
-    await page.getByLabel("E-mail").fill(email);
-    await page.getByRole("button", { name: "Enviar link" }).click();
-    await expect(page.getByText("o link chega em alguns minutos")).toBeVisible();
-
-    // sem chave de envio, o site em desenvolvimento guarda os e-mails nesta página
-    const recebido = async () => {
-      const { data } = await (await request.get("/dev/mailbox/json")).json();
-      return data.find((mensagem: { to: string[] }) => JSON.stringify(mensagem.to).includes(email));
-    };
-    await expect.poll(recebido).toBeTruthy();
-    const [link] = (await recebido()).text_body.match(/http:\/\/\S+/);
-
-    await page.goto(new URL(link).pathname);
-    await page.getByLabel("Nova senha (mínimo 8 caracteres)").fill("frase-bem-longa");
-    await page.getByLabel("Repita a nova senha").fill("frase-bem-longa");
-    await page.getByRole("button", { name: "Salvar nova senha" }).click();
-    await expect(page.getByText("Senha alterada. Entre com a nova.")).toBeVisible();
-    await entrar(page, email, "frase-bem-longa");
-
-    // logado, basta um clique: o link vai para o e-mail da própria conta
-    await page.getByRole("link", { name: "Minha conta" }).click();
-    await page.getByRole("link", { name: "Trocar senha" }).click();
-    await page.getByRole("button", { name: "Esqueceu a senha?" }).click();
-    await expect(page.getByText(`Enviamos para ${email} um link`)).toBeVisible();
-  });
 });

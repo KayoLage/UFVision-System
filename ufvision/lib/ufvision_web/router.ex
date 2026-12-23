@@ -25,12 +25,6 @@ defmodule UfvisionWeb.Router do
     get "/processo-seletivo", PageController, :selection
     post "/contato", ContactController, :create
     resources "/sessions", SessionController, only: [:new, :create, :delete]
-
-    # Esqueci a senha: pedir o link por e-mail e criar a nova por ele
-    get "/senha/esqueci", SenhaController, :new
-    post "/senha/esqueci", SenhaController, :create
-    get "/senha/nova/:token", SenhaController, :edit
-    put "/senha/nova/:token", SenhaController, :update
   end
 
   # Trocar a própria senha: precisa estar logado, mas fica FORA do bloqueio de

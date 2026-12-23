@@ -285,7 +285,6 @@ defmodule UfvisionWeb.UsuariosControllerTest do
       conn =
         put(conn, ~p"/conta/senha", %{
           "conta" => %{
-            "current_password" => temp,
             "password" => "senha-definitiva-1",
             "password_confirmation" => "senha-definitiva-1"
           }
@@ -376,7 +375,6 @@ defmodule UfvisionWeb.UsuariosControllerTest do
     defp change_password(conn, new) do
       put(conn, ~p"/conta/senha", %{
         "conta" => %{
-          "current_password" => valid_user_password(),
           "password" => new,
           "password_confirmation" => new
         }
@@ -397,11 +395,11 @@ defmodule UfvisionWeb.UsuariosControllerTest do
 
     test "cai quando o capitão redefine a senha, mesmo depois da nova", ctx do
       other = login(build_conn(), ctx.member)
-      {:ok, reset, temp} = Accounts.reset_password_by(ctx.head, ctx.member)
+      {:ok, reset, _temp} = Accounts.reset_password_by(ctx.head, ctx.member)
       assert redirected_to(get(other, ~p"/conta/senha")) == "/sessions/new"
 
       new = %{"password" => "cafe-com-pao", "password_confirmation" => "cafe-com-pao"}
-      {:ok, _} = Accounts.change_password(reset, temp, new)
+      {:ok, _} = Accounts.change_password(reset, new)
       assert redirected_to(get(other, ~p"/ponto")) == "/sessions/new"
     end
 
@@ -419,76 +417,68 @@ defmodule UfvisionWeb.UsuariosControllerTest do
   end
 
   describe "troca da própria senha" do
-    test "senha atual errada não troca", %{conn: conn, member: member} do
-      conn =
-        conn
-        |> login(member)
-        |> put(~p"/conta/senha", %{
-          "conta" => %{
-            "current_password" => "errada",
-            "password" => "nova-senha-123",
-            "password_confirmation" => "nova-senha-123"
-          }
-        })
+    defp put_password(conn, password, confirmation) do
+      put(conn, ~p"/conta/senha", %{
+        "conta" => %{"password" => password, "password_confirmation" => confirmation}
+      })
+    end
 
-      assert html_response(conn, 200) =~ "senha atual incorreta"
+    test "Minha conta leva à página, que troca sem pedir a senha atual", ctx do
+      conn = login(ctx.conn, ctx.member)
+      account = conn |> get(~p"/conta") |> html_response(200)
+      assert account =~ ~s(href="/conta/senha")
+      refute account =~ ~s(type="password")
+
+      # só a nova e a repetição dela
+      page = conn |> get(~p"/conta/senha") |> html_response(200) |> LazyHTML.from_document()
+
+      assert page |> LazyHTML.query("input[type=password]") |> LazyHTML.attribute("name") ==
+               ["conta[password]", "conta[password_confirmation]"]
+
+      conn = put_password(conn, "nova-senha-123", "nova-senha-123")
+      assert redirected_to(conn) == "/conta"
+      assert conn |> get(~p"/conta") |> html_response(200) =~ "Senha alterada."
 
       assert {:ok, _} =
-               Accounts.authenticate_by_email_and_pass(member.email, valid_user_password())
+               Accounts.authenticate_by_email_and_pass(ctx.member.email, "nova-senha-123")
+    end
+
+    test "a mesma senha é recusada, com o motivo", %{conn: conn, member: member} do
+      same = valid_user_password()
+      html = conn |> login(member) |> put_password(same, same) |> html_response(200)
+      assert html =~ "a nova senha deve ser diferente da atual"
     end
 
     test "confirmação diferente mostra erro", %{conn: conn, member: member} do
-      html =
-        conn
-        |> login(member)
-        |> put(~p"/conta/senha", %{
-          "conta" => %{
-            "current_password" => valid_user_password(),
-            "password" => "nova-senha-123",
-            "password_confirmation" => "diferente-123"
-          }
-        })
-        |> html_response(200)
-
-      assert html =~ "as senhas não conferem"
-    end
-
-    test "corpo adulterado não quebra", %{conn: conn, member: member} do
-      conn = login(conn, member)
-      assert html_response(put(conn, ~p"/conta/senha", %{}), 200) =~ "Preencha"
-
-      assert html_response(
-               put(conn, ~p"/conta/senha", %{"conta" => %{"current_password" => %{"a" => "b"}}}),
-               200
-             ) =~ "Preencha"
-    end
-
-    test "limita tentativas de senha atual (anti força-bruta)", %{conn: conn, member: member} do
-      conn = login(conn, member)
-
-      bad = %{
-        "conta" => %{
-          "current_password" => "errada",
-          "password" => "nova-senha-123",
-          "password_confirmation" => "nova-senha-123"
-        }
-      }
-
-      for _ <- 1..5,
-          do:
-            assert(
-              html_response(put(conn, ~p"/conta/senha", bad), 200) =~ "senha atual incorreta"
-            )
-
-      blocked = put(conn, ~p"/conta/senha", bad)
-      assert html_response(blocked, 429) =~ "Muitas tentativas"
-
-      # mesmo com a senha CERTA, enquanto bloqueado, não troca
-      good = put_in(bad, ["conta", "current_password"], valid_user_password())
-      assert html_response(put(conn, ~p"/conta/senha", good), 429)
+      conn = conn |> login(member) |> put_password("nova-senha-123", "diferente-123")
+      assert html_response(conn, 200) =~ "as senhas não conferem"
 
       assert {:ok, _} =
                Accounts.authenticate_by_email_and_pass(member.email, valid_user_password())
+    end
+
+    test "corpo adulterado não quebra nem troca", %{conn: conn, member: member} do
+      conn = login(conn, member)
+      assert html_response(put(conn, ~p"/conta/senha", %{}), 200) =~ "Preencha"
+      assert html_response(put(conn, ~p"/conta/senha", %{"conta" => "x"}), 200) =~ "Preencha"
+      assert html_response(put_password(conn, %{"a" => "b"}, "x"), 200) =~ "Nova senha"
+
+      assert {:ok, _} =
+               Accounts.authenticate_by_email_and_pass(member.email, valid_user_password())
+    end
+
+    test "limita as tentativas: a recusa da senha igual não serve para adivinhá-la", ctx do
+      conn = login(ctx.conn, ctx.member)
+
+      for _ <- 1..5,
+          do: assert(html_response(put_password(conn, "chute-qualquer", "outro"), 200))
+
+      # enquanto bloqueado, nem uma troca válida passa
+      blocked = put_password(conn, "nova-senha-123", "nova-senha-123")
+      assert html_response(blocked, 429) =~ "Muitas tentativas"
+
+      assert {:ok, _} =
+               Accounts.authenticate_by_email_and_pass(ctx.member.email, valid_user_password())
     end
 
     test "sem login é barrado", %{conn: conn} do
