@@ -809,7 +809,7 @@ button.setor-card__resumo:focus-visible {
 }
 
 .calendario__topo .filtros {
-  margin: 0;
+  margin: 0 0 0 auto;
 }
 
 .calendario__seta {
@@ -972,22 +972,42 @@ a.evento:hover .evento__titulo {
   border: 1px solid var(--borda);
 }
 
+/* Dia da semana pequeno em cima e o número grande embaixo */
 .calendario-semana__dia {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  color: var(--texto);
+  gap: 4px;
+  margin: 0 -8px 8px;
+  padding: 4px 4px 10px;
+  border-bottom: 1px solid var(--borda);
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
   text-decoration: none;
+  text-transform: uppercase;
+}
+
+.calendario-semana__mes::before {
+  content: "· ";
 }
 
 .calendario-semana__dia strong {
   display: grid;
   place-items: center;
-  min-width: 2em;
-  height: 2em;
+  min-width: 1.8em;
+  height: 1.8em;
   border-radius: 999px;
+  color: var(--texto);
+  font-size: 1.7rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.hoje .calendario-semana__dia {
+  color: var(--titulo);
 }
 
 .calendario-semana__dia:hover strong {
@@ -1019,6 +1039,13 @@ a.evento:hover .evento__titulo {
 
 .calendario__legenda .evento {
   margin: 0;
+}
+
+/* Tablet: colunas estreitas, o setor desce para baixo da foto em vez de vazar */
+@media (max-width: 1000px) {
+  .calendario-semana .evento__detalhe {
+    flex-wrap: wrap;
+  }
 }
 
 /* Celular: no mês, cada item vira um ponto e tocar no dia abre a lista dele;
@@ -1081,7 +1108,14 @@ a.evento:hover .evento__titulo {
   }
 
   .calendario-semana__dia {
-    justify-content: flex-start;
-    margin-bottom: 2px;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    margin: 0 0 4px;
+    padding: 0;
+    border: 0;
+  }
+
+  .calendario-semana__dia strong {
+    font-size: 1.3rem;
   }
 }

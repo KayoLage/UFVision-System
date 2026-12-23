@@ -96,6 +96,51 @@ defmodule UfvisionWeb.CalendarioLiveTest do
     assert has_element?(view, "#dia-2027-03-21 .evento", "Fora da semana")
   end
 
+  test "na semana o período não aparece: o mês vai no 1º dia e onde ele vira", %{conn: conn} do
+    months = fn html ->
+      for day <- html |> LazyHTML.from_document() |> LazyHTML.query(".calendario-semana > li"),
+          text = day |> LazyHTML.query(".calendario-semana__mes") |> LazyHTML.text(),
+          text != "",
+          do: {day |> LazyHTML.query("strong") |> LazyHTML.text(), String.trim(text)}
+    end
+
+    {:ok, view, html} = live(conn, @week)
+    assert months.(html) == [{"14", "mar"}]
+    assert has_element?(view, "#periodo.sr-only")
+
+    {:ok, _, html} = live(conn, ~p"/calendario?ver=semana&dia=2027-03-02")
+    assert months.(html) == [{"28", "fev"}, {"1", "mar"}]
+
+    {:ok, _, html} = live(conn, ~p"/calendario?ver=semana&dia=2027-01-01")
+    assert months.(html) == [{"27", "dez"}, {"1", "jan 2027"}]
+
+    # no mês e no dia, o título continua
+    for path <- [~p"/calendario?ver=mes&dia=2027-03-17", ~p"/calendario?ver=dia&dia=2027-03-17"] do
+      {:ok, view, _} = live(conn, path)
+      assert has_element?(view, "#periodo:not(.sr-only)")
+    end
+  end
+
+  test "os botões são sempre os mesmos, e trocar a visão mantém o dia", %{conn: conn} do
+    buttons = "nav[aria-label='Visualização'] a"
+
+    labels = fn view ->
+      for link <- view |> render() |> LazyHTML.from_fragment() |> LazyHTML.query(buttons),
+          do: link |> LazyHTML.text() |> String.trim()
+    end
+
+    # sem data no endereço, abre no dia de hoje
+    {:ok, view, _} = live(conn, ~p"/calendario?ver=dia")
+    assert has_element?(view, ".calendario-dia#dia-#{Clock.today()}")
+    assert labels.(view) == ["Mês", "Semana", "Dia"]
+
+    {:ok, view, _} = live(conn, @week)
+    assert labels.(view) == ["Mês", "Semana", "Dia"]
+    view |> element(buttons, "Dia") |> render_click()
+    assert has_element?(view, ".calendario-dia#dia-2027-03-17")
+    assert has_element?(view, buttons <> "[aria-current]", "Dia")
+  end
+
   test "o título da semana que vira o mês ou o ano diz os dois", %{conn: conn} do
     {:ok, _, html} = live(conn, ~p"/calendario?ver=semana&dia=2027-03-02")
     assert html =~ "28 de fevereiro a 6 de março de 2027"

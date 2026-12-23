@@ -29,12 +29,12 @@
         >
           ›
         </.link>
-        <h2 id="periodo" aria-live="polite">{title(@view, @date)}</h2>
+        <%!-- Na semana, cada dia já diz a data; o título fica só para leitores de tela. --%>
+        <h2 id="periodo" class={@view == :week && "sr-only"} aria-live="polite">
+          {title(@view, @date)}
+        </h2>
 
         <nav class="filtros" aria-label="Visualização">
-          <.link :if={@date != @today} patch={calendar_path(@view, @today, @filter)}>
-            Hoje
-          </.link>
           <.link
             :for={{view, _param, label, _, _} <- @views}
             patch={calendar_path(view, @date, @filter)}
@@ -94,7 +94,13 @@
             aria-label={day_label(day, items)}
             aria-current={day == @today && "date"}
           >
-            {weekday_abbr(day)} <strong>{day.day}</strong>
+            <span>
+              {weekday_abbr(day)}
+              <span :if={month = month_mark(day, hd(@days))} class="calendario-semana__mes">
+                {month}
+              </span>
+            </span>
+            <strong>{day.day}</strong>
           </.link>
           <ul :if={items != []}>
             <li :for={item <- items}>

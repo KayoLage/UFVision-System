@@ -126,6 +126,12 @@ defmodule UfvisionWeb.CalendarioLive do
 
   defp long_date(date), do: "#{date.day} de #{month_name(date)} de #{date.year}"
 
+  # Mês escrito no cabeçalho da semana: no primeiro dia dela e onde o mês vira.
+  defp month_mark(%Date{day: 1, month: 1} = day, _first), do: "#{month_abbr(day)} #{day.year}"
+  defp month_mark(%Date{day: 1} = day, _first), do: month_abbr(day)
+  defp month_mark(day, day), do: month_abbr(day)
+  defp month_mark(_day, _first), do: nil
+
   defp day_label(day, items) do
     count =
       case length(items) do
