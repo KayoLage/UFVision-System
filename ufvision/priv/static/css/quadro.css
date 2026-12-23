@@ -557,7 +557,7 @@ button.setor-card__resumo:focus-visible {
 .modal__dupla {
   align-items: end; /* rótulo de duas linhas não desce o campo dos outros */
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); /* cresce com a letra */
   gap: 0 16px;
 }
 
@@ -730,6 +730,17 @@ button.setor-card__resumo:focus-visible {
   margin-top: 6px;
 }
 
+.reuniao__repete {
+  margin: 4px 0 0;
+  color: var(--link);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.modal .reuniao__repete {
+  margin-bottom: 16px;
+}
+
 .reuniao__subtitulo {
   margin: 20px 0 4px;
   font-size: 1rem;
@@ -768,7 +779,7 @@ button.setor-card__resumo:focus-visible {
   color: #fff;
 }
 
-.escolha-setores input[type="checkbox"] {
+.escolha-setores :is([type="checkbox"], [type="radio"]) {
   width: auto;
   accent-color: var(--cor-setor);
 }

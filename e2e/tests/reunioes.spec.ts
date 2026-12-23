@@ -55,6 +55,33 @@ test("chefe marca reunião de dois setores, que aparece só para os convidados",
   }
 });
 
+test("reunião que se repete aparece em cada semana do calendário", async ({ page }) => {
+  const titulo = `Semanal ${Date.now()}`;
+  await entrar(page, CONTAS.capitao);
+  await page.goto("/reunioes/nova");
+  await expect(page.locator(".phx-connected").first()).toBeVisible();
+
+  const janela = page.getByRole("dialog");
+  await janela.getByLabel("Título").fill(titulo);
+  // 02/06/2027 é uma quarta-feira
+  await janela.getByLabel("Data", { exact: true }).fill("02/06/2027");
+  await janela.getByLabel("Início").fill("18:00");
+  await expect(janela.getByLabel("Repetir até")).toHaveCount(0);
+  await janela.getByLabel("Repetição").selectOption("A cada 2 semanas");
+  await janela.getByLabel("Repetir até").pressSequentially("300627");
+  await janela.getByLabel("Repetir até").blur();
+  await expect(janela.locator("#reuniao-repeticao")).toHaveText(
+    "3 reuniões: quarta-feira, a cada 2 semanas. A última é em 30/06/2027.",
+  );
+  await janela.getByRole("button", { name: "Marcar reunião" }).click();
+  await expect(page.locator("#proximas .reuniao", { hasText: titulo })).toHaveCount(1);
+
+  await page.goto("/calendario?ver=mes&dia=2027-06-01&setor=todos");
+  for (const [dia, vezes] of [["02", 1], ["09", 0], ["16", 1], ["23", 0], ["30", 1]] as const) {
+    await expect(page.locator(`#dia-2027-06-${dia}`).getByText(titulo)).toHaveCount(vezes);
+  }
+});
+
 test("no celular, tocar em qualquer ponto do dia abre a lista dele", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await entrar(page, CONTAS.capitao);

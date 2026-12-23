@@ -25,6 +25,8 @@ defmodule UfvisionWeb.ReunioesLiveTest do
   # o formulário manda a data e a hora em campos separados
   defp campos(days), do: %{data: String.slice(local(days), 0, 10), hora: "18:00"}
 
+  defp br(date), do: Calendar.strftime(date, "%d/%m/%Y")
+
   defp meeting_fixture(actor, attrs \\ %{}, now \\ DateTime.utc_now()) do
     {:ok, meeting} =
       Meetings.create_meeting(
@@ -149,6 +151,54 @@ defmodule UfvisionWeb.ReunioesLiveTest do
     {:ok, view, _} = live(conn, ~p"/reunioes/#{meeting}")
     assert view |> element("button", "Cancelar reunião") |> render_click() =~ "Reunião cancelada."
     assert Meetings.get_meeting(meeting.id) == nil
+  end
+
+  test "marca uma reunião toda semana, e a lista mostra só a próxima", ctx do
+    {:ok, view, _} = ctx.conn |> login(ctx.head) |> live(~p"/reunioes/nova")
+    refute has_element?(view, "#reuniao_repeat_until")
+
+    change = &(view |> form("#form-reuniao", reuniao: &1) |> render_change())
+    change.(%{title: "Semanal", starts_at_local: campos(3), repeats: "weekly"})
+    refute has_element?(view, "#reuniao-repeticao")
+
+    # daqui a 3, 10 e 17 dias; a seguinte seria no 24º
+    last = Date.add(Clock.today(), 17)
+    change.(%{repeat_until: br(Date.add(last, 6))})
+    assert has_element?(view, "#reuniao-repeticao", "3 reuniões: tod")
+    assert has_element?(view, "#reuniao-repeticao", "A última é em #{br(last)}")
+
+    assert view |> form("#form-reuniao") |> render_submit() =~ "Reunião marcada."
+    assert [_, _, _] = Meetings.list_upcoming()
+    assert has_element?(view, "#proximas li:only-child", "Toda semana, até #{br(last)}")
+  end
+
+  test "edita e cancela só uma ou também as próximas", ctx do
+    until = Date.to_iso8601(Date.add(Clock.today(), 23))
+    meeting_fixture(ctx.head, %{"repeats" => "weekly", "repeat_until" => until})
+    [first, second, third, fourth] = Meetings.list_upcoming()
+    conn = login(ctx.conn, ctx.head)
+    titles = fn -> Enum.map(Meetings.list_upcoming(), & &1.title) end
+
+    save = fn meeting, params ->
+      {:ok, view, _} = live(conn, ~p"/reunioes/#{meeting}")
+      view |> form("#form-reuniao", reuniao: params) |> render_submit()
+    end
+
+    save.(second, %{title: "Só a segunda"})
+    save.(third, %{title: "Da terceira em diante", apply_to: "following"})
+
+    assert titles.() ==
+             ["Alinhamento", "Só a segunda", "Da terceira em diante", "Da terceira em diante"]
+
+    {:ok, view, _} = live(conn, ~p"/reunioes/#{first}")
+    view |> element("button", "Cancelar só esta") |> render_click()
+    assert length(titles.()) == 3
+
+    {:ok, view, _} = live(conn, ~p"/reunioes/#{third}")
+    html = view |> element("button", "Cancelar esta e as próximas") |> render_click()
+    assert html =~ "Reuniões canceladas."
+    assert titles.() == ["Só a segunda"]
+    refute Meetings.get_meeting(fourth.id)
   end
 
   test "a página de faltas oferece a reunião do setor", ctx do

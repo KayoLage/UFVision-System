@@ -7,6 +7,9 @@ defmodule Ufvision.Meetings do
     * Os capitães (geral e de setor) marcam reuniões e convidam qualquer
       combinação de setores (todos = reunião geral).
     * Quem marcou e o capitão geral editam e cancelam.
+    * Uma reunião pode se repetir (toda semana, a cada 2 ou todo mês) até uma data.
+      Cada data é uma reunião própria, para ter a sua pauta e as suas faltas; editar
+      e cancelar vale para uma só ou também para as próximas da série.
     * Todos da equipe veem todas as reuniões, filtráveis por setor convidado.
     * Toda mudança é avisada por PubSub (`subscribe/0`).
   """
@@ -96,39 +99,129 @@ defmodule Ufvision.Meetings do
   # ------------------------------------------------------------------ Comandos
 
   @doc "Changeset do formulário, já preenchido quando a reunião existe."
-  def change_meeting(%Meeting{} = meeting, attrs \\ %{}) do
+  def change_meeting(meeting, attrs \\ %{})
+
+  def change_meeting(%Meeting{id: nil} = meeting, attrs) do
+    meeting |> Meeting.changeset(attrs) |> Meeting.repeat_changeset(attrs)
+  end
+
+  def change_meeting(%Meeting{} = meeting, attrs) do
     meeting |> with_form_fields() |> Meeting.changeset(attrs)
   end
 
+  @doc "Marca a reunião e, se ela se repete, todas as outras datas. Retorna a primeira."
   def create_meeting(%User{} = actor, attrs, now \\ DateTime.utc_now()) do
     if can_schedule?(actor) do
       %Meeting{creator_id: actor.id, sectors: []}
       |> Meeting.changeset(attrs, now)
+      |> Meeting.repeat_changeset(attrs, now)
       |> put_sectors()
-      |> Repo.insert()
+      |> insert_schedule()
       |> notify()
     else
       {:error, :forbidden}
     end
   end
 
+  defp insert_schedule(%{valid?: false} = changeset), do: Repo.insert(changeset)
+
+  defp insert_schedule(changeset) do
+    case Meeting.schedule(changeset) do
+      [_only_one] ->
+        Repo.insert(changeset)
+
+      dates ->
+        changeset = Ecto.Changeset.put_change(changeset, :series_id, Ecto.UUID.generate())
+
+        Repo.transaction(fn ->
+          dates
+          |> Enum.map(&Repo.insert!(Ecto.Changeset.put_change(changeset, :starts_at, to_utc(&1))))
+          |> hd()
+        end)
+    end
+  end
+
+  defp to_utc(local), do: local |> Clock.local_to_utc() |> DateTime.truncate(:second)
+
   def update_meeting(%User{} = actor, %Meeting{} = meeting, attrs, now \\ DateTime.utc_now()) do
     if can_manage?(actor, meeting) do
-      meeting
-      |> with_form_fields()
-      |> Meeting.changeset(attrs, now)
-      |> put_sectors()
-      |> Repo.update(stale_error_field: :title, stale_error_message: "a reunião foi cancelada")
+      meeting |> edit(attrs, now) |> save() |> notify()
+    else
+      {:error, :forbidden}
+    end
+  end
+
+  @doc """
+  Edita a reunião e repete a mudança nas próximas da série. Só vai o que mudou: a
+  pauta própria de uma delas continua se a edição não mexer na pauta.
+  """
+  def update_following(%User{} = actor, %Meeting{} = meeting, attrs, now \\ DateTime.utc_now()) do
+    if can_manage?(actor, meeting) do
+      changeset = edit(meeting, attrs, now)
+
+      Repo.transaction(fn ->
+        others = meeting |> following() |> Repo.all()
+
+        with {:ok, updated} <- save(changeset),
+             true <- Enum.all?(others, &copy_changes(changeset, &1, now)) do
+          updated
+        else
+          {:error, changeset} -> Repo.rollback(changeset)
+          false -> Repo.rollback(following_error(changeset))
+        end
+      end)
       |> notify()
     else
       {:error, :forbidden}
     end
+  end
+
+  defp copy_changes(changeset, other, now) do
+    attrs = Meeting.changes_for(changeset, with_form_fields(other))
+    match?({:ok, _}, other |> edit(attrs, now) |> save())
+  end
+
+  defp following_error(changeset) do
+    message = "deixaria uma das próximas reuniões em uma data que não vale"
+    %{Ecto.Changeset.add_error(changeset, :starts_at_local, message) | action: :update}
+  end
+
+  defp edit(meeting, attrs, now),
+    do: meeting |> with_form_fields() |> Meeting.changeset(attrs, now) |> put_sectors()
+
+  defp save(changeset),
+    do:
+      Repo.update(changeset,
+        stale_error_field: :title,
+        stale_error_message: "a reunião foi cancelada"
+      )
+
+  # As outras da série, do horário desta em diante.
+  defp following(%Meeting{series_id: nil}), do: from(m in Meeting, where: false)
+
+  defp following(%Meeting{} = meeting) do
+    from m in for_sector(nil),
+      where: m.series_id == ^meeting.series_id and m.id != ^meeting.id,
+      where: m.starts_at >= ^meeting.starts_at
   end
 
   def delete_meeting(%User{} = actor, %Meeting{} = meeting) do
     if can_manage?(actor, meeting) do
       # allow_stale: outra pessoa pode ter cancelado antes; o resultado é o mesmo
       meeting |> Repo.delete(allow_stale: true) |> notify()
+    else
+      {:error, :forbidden}
+    end
+  end
+
+  @doc "Cancela a reunião e as próximas da série. As que já aconteceram ficam."
+  def delete_following(%User{} = actor, %Meeting{} = meeting) do
+    if can_manage?(actor, meeting) do
+      Repo.transaction(fn ->
+        meeting |> following() |> exclude(:preload) |> Repo.delete_all()
+        Repo.delete!(meeting, allow_stale: true)
+      end)
+      |> notify()
     else
       {:error, :forbidden}
     end

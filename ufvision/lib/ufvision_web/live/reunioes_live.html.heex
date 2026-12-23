@@ -20,6 +20,7 @@
         sectors={@sectors}
         filter={@filter}
         empty="Nenhuma reunião marcada."
+        series_ends={@series_ends}
       />
 
       <h2 class="reunioes__titulo">Anteriores</h2>
@@ -72,8 +73,28 @@
               )}
             </select>
           </div>
+          <div :if={is_nil(@meeting.id)} class="campo">
+            <label for={@form[:repeats].id}>Repetição</label>
+            <select id={@form[:repeats].id} name={@form[:repeats].name}>
+              {Phoenix.HTML.Form.options_for_select(repeat_options(), @form[:repeats].value)}
+            </select>
+          </div>
+          <div :if={is_nil(@meeting.id) and @form[:repeats].value not in [nil, ""]} class="campo">
+            <label for={@form[:repeat_until].id}>Repetir até</label>
+            <.data
+              id={@form[:repeat_until].id}
+              name={@form[:repeat_until].name}
+              value={@form[:repeat_until].value}
+              min={Date.to_iso8601(Ufvision.Clock.today())}
+              required
+            />
+          </div>
         </div>
         <p :if={@period} id="reuniao-periodo" class="texto-secundario">{@period}</p>
+        <p :if={@repetition} id="reuniao-repeticao" class="texto-secundario">{@repetition}</p>
+        <p :if={@meeting.series_id} class="reuniao__repete">
+          ↻ {repeat_label(@meeting, @series_ends)}
+        </p>
         <fieldset class="campo campo--obrigatorio escolha-setores">
           <legend>Setores convidados</legend>
           <input type="hidden" name={@form[:sector_names].name <> "[]"} value="" />
@@ -154,6 +175,25 @@
           <p :for={message <- @errors} style="margin: 0;">{message}</p>
         </div>
 
+        <fieldset
+          :if={@meeting.series_id}
+          class="campo escolha-setores"
+          style="--cor-setor: var(--verde-azulado)"
+        >
+          <legend>Salvar as mudanças em</legend>
+          <label :for={
+            {value, label} <- [{"only", "Só esta reunião"}, {"following", "Esta e as próximas"}]
+          }>
+            <input
+              type="radio"
+              name={@form[:apply_to].name}
+              value={value}
+              checked={value == (@form.params["apply_to"] || "only")}
+            />
+            {label}
+          </label>
+        </fieldset>
+
         <div class="modal__acoes">
           <button type="submit" class="btn" phx-disable-with="Salvando...">
             {if @meeting.id, do: "Salvar", else: "Marcar reunião"}
@@ -165,7 +205,17 @@
             phx-click="delete"
             data-confirm="Cancelar esta reunião? Ela some da lista de todos."
           >
-            Cancelar reunião
+            {if @meeting.series_id, do: "Cancelar só esta", else: "Cancelar reunião"}
+          </button>
+          <button
+            :if={@meeting.series_id}
+            type="button"
+            class="btn btn--contorno btn--excluir"
+            phx-click="delete"
+            phx-value-apply_to="following"
+            data-confirm="Cancelar esta reunião e todas as próximas da série? Elas somem da lista de todos."
+          >
+            Cancelar esta e as próximas
           </button>
         </div>
       </.form>
@@ -173,6 +223,8 @@
       <dl class="tarefa__detalhes">
         <dt>Quando</dt>
         <dd>{format_period(@meeting.starts_at, @meeting.duration_minutes)}</dd>
+        <dt :if={@meeting.series_id}>Repete</dt>
+        <dd :if={@meeting.series_id}>{repeat_label(@meeting, @series_ends)}</dd>
         <dt>Setores</dt>
         <dd class="reuniao__setores"><.convidados meeting={@meeting} sectors={@sectors} /></dd>
         <dt :if={@meeting.in_person}>Local</dt>

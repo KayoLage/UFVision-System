@@ -3,7 +3,8 @@ defmodule Ufvision.MeetingsTest do
 
   import Ufvision.AccountsFixtures
 
-  alias Ufvision.{Absences, Meetings}
+  alias Ufvision.{Absences, Meetings, Repo}
+  alias Ufvision.Meetings.Meeting
 
   # 15:00 UTC = 12:00 em Brasília, quarta-feira
   @now ~U[2026-12-23 15:00:00Z]
@@ -137,6 +138,167 @@ defmodule Ufvision.MeetingsTest do
                  attrs(%{"starts_at_local" => "2026-12-24T18:00"}),
                  later
                )
+    end
+  end
+
+  describe "reunião que se repete" do
+    # 23/12/2026 é a 4ª quarta-feira do mês; 30/12/2026, a 5ª.
+    defp series(actor, extra \\ %{}) do
+      meeting_fixture(
+        actor,
+        Map.merge(%{"repeats" => "weekly", "repeat_until" => "2027-01-13"}, extra)
+      )
+    end
+
+    defp all, do: Meetings.list_upcoming(nil, @now)
+    defp starts, do: Enum.map(all(), & &1.starts_at)
+    defp days, do: Enum.map(starts(), &DateTime.to_date/1)
+
+    test "marca todas as datas, até o último dia escolhido", %{head: head} do
+      first = series(head, %{"sector_names" => ["Software", "Hardware"]})
+
+      assert starts() == [
+               ~U[2026-12-23 21:00:00Z],
+               ~U[2026-12-30 21:00:00Z],
+               ~U[2027-01-06 21:00:00Z],
+               ~U[2027-01-13 21:00:00Z]
+             ]
+
+      assert hd(all()).id == first.id
+
+      for meeting <- all() do
+        assert Enum.map(meeting.sectors, & &1.name) == ["Hardware", "Software"]
+        assert {meeting.creator_id, meeting.repeats} == {head.id, :weekly}
+        assert meeting.series_id == first.series_id
+      end
+    end
+
+    test "a cada 2 semanas e todo mês, no mesmo dia da semana", %{head: head} do
+      for {repeats, first, until, expected} <- [
+            {"weekly", "2026-12-23", "2027-01-05", [~D[2026-12-23], ~D[2026-12-30]]},
+            {"biweekly", "2026-12-23", "2027-02-02",
+             [~D[2026-12-23], ~D[2027-01-06], ~D[2027-01-20]]},
+            {"monthly", "2026-12-23", "2027-03-24",
+             [~D[2026-12-23], ~D[2027-01-27], ~D[2027-02-24], ~D[2027-03-24]]},
+            # nem todo mês tem a 5ª quarta: vale a última
+            {"monthly", "2026-12-30", "2027-03-31",
+             [~D[2026-12-30], ~D[2027-01-27], ~D[2027-02-24], ~D[2027-03-31]]}
+          ] do
+        series(head, %{
+          "repeats" => repeats,
+          "starts_at_local" => first <> "T18:00",
+          "repeat_until" => until
+        })
+
+        assert days() == expected
+        Repo.delete_all(Meeting)
+      end
+    end
+
+    test "recusa repetição incompleta ou errada, sem marcar nenhuma", %{head: head} do
+      for {extra, field} <- [
+            {%{"repeat_until" => ""}, :repeat_until},
+            {%{"repeat_until" => "2026-12-29"}, :repeat_until},
+            {%{"repeat_until" => "2026-12-01"}, :repeat_until},
+            {%{"repeat_until" => "2029-01-01"}, :repeat_until},
+            {%{"repeats" => "daily"}, :repeats}
+          ] do
+        params = Map.merge(%{"repeats" => "weekly", "repeat_until" => "2027-01-13"}, extra)
+        assert {:error, changeset} = Meetings.create_meeting(head, attrs(params), @now)
+        assert Map.keys(errors_on(changeset)) == [field]
+        assert all() == []
+      end
+
+      # sem repetição, a data final que sobrou no formulário não conta
+      meeting_fixture(head, %{"repeats" => "", "repeat_until" => "2027-01-13"})
+      assert [%{series_id: nil, repeats: nil}] = all()
+    end
+
+    test "editar só uma não mexe nas outras", %{head: head} do
+      series(head)
+      [_, second | _] = all()
+
+      changes = %{"title" => "Só esta", "starts_at_local" => "2026-12-31T19:00"}
+      {:ok, _} = Meetings.update_meeting(head, second, changes, @now)
+
+      assert titles(all()) == ["Alinhamento", "Só esta", "Alinhamento", "Alinhamento"]
+      assert days() == [~D[2026-12-23], ~D[2026-12-31], ~D[2027-01-06], ~D[2027-01-13]]
+    end
+
+    test "editar esta e as próximas leva só o que mudou", %{head: head} do
+      series(head)
+
+      other =
+        meeting_fixture(head, %{"title" => "Outra", "starts_at_local" => "2027-02-01T18:00"})
+
+      [_, second, third, _, _] = all()
+
+      own = %{"agenda" => "Pauta própria", "in_person" => "false", "online" => "true"}
+      {:ok, _} = Meetings.update_meeting(head, third, own, @now)
+
+      # de quarta às 18h para quinta às 19h30
+      changes = %{
+        "title" => "Novo nome",
+        "starts_at_local" => "2026-12-31T19:30",
+        "location" => "Sala 3",
+        "sector_names" => ["Gestão"]
+      }
+
+      {:ok, _} = Meetings.update_following(head, second, changes, @now)
+
+      assert starts() == [
+               ~U[2026-12-23 21:00:00Z],
+               ~U[2026-12-31 22:30:00Z],
+               ~U[2027-01-07 22:30:00Z],
+               ~U[2027-01-14 22:30:00Z],
+               ~U[2027-02-01 21:00:00Z]
+             ]
+
+      assert titles(all()) == ["Alinhamento", "Novo nome", "Novo nome", "Novo nome", "Outra"]
+      assert Enum.map(all(), & &1.agenda) == [nil, nil, "Pauta própria", nil, nil]
+      assert Enum.map(all(), & &1.location) == [nil, "Sala 3", "Sala 3", "Sala 3", nil]
+
+      assert Enum.map(all(), fn m -> Enum.map(m.sectors, & &1.name) end) ==
+               [["Software"], ["Gestão"], ["Gestão"], ["Gestão"], ["Software"]]
+
+      assert Meetings.get_meeting(other.id).title == "Outra"
+    end
+
+    test "se uma das próximas ficaria em data inválida, nenhuma muda", %{head: head} do
+      series(head)
+      before = starts()
+
+      # a primeira cabe nos 2 anos de limite; a última passaria para 10/01/2029
+      changes = %{"starts_at_local" => "2028-12-20T18:00"}
+      assert {:error, changeset} = Meetings.update_following(head, hd(all()), changes, @now)
+
+      assert errors_on(changeset).starts_at_local != []
+      assert starts() == before
+    end
+
+    test "cancelar esta e as próximas mantém as anteriores e as outras", %{head: head} do
+      series(head)
+      meeting_fixture(head, %{"title" => "Outra", "starts_at_local" => "2027-02-01T18:00"})
+      [_, _, third | _] = all()
+
+      {:ok, _} = Meetings.delete_following(head, third)
+      assert days() == [~D[2026-12-23], ~D[2026-12-30], ~D[2027-02-01]]
+
+      {:ok, _} = Meetings.delete_meeting(head, hd(all()))
+      assert days() == [~D[2026-12-30], ~D[2027-02-01]]
+    end
+
+    test "quem não marcou não mexe na série", ctx do
+      series(ctx.head)
+      meeting = hd(all())
+
+      for actor <- [ctx.member, ctx.outsider] do
+        changes = %{"title" => "Forjada"}
+        assert {:error, :forbidden} = Meetings.update_following(actor, meeting, changes, @now)
+        assert {:error, :forbidden} = Meetings.delete_following(actor, meeting)
+      end
+
+      assert titles(all()) == List.duplicate("Alinhamento", 4)
     end
   end
 

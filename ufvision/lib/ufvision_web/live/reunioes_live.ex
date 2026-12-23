@@ -5,8 +5,11 @@ defmodule UfvisionWeb.ReunioesLive do
   """
   use UfvisionWeb, :live_view
 
-  import UfvisionWeb.DateTimeField, only: [data_hora: 1]
-  import UfvisionWeb.Formatters, only: [format_hours: 1, format_period: 2]
+  import UfvisionWeb.DateTimeField, only: [data: 1, data_hora: 1]
+
+  import UfvisionWeb.Formatters,
+    only: [format_date: 1, format_hours: 1, format_period: 2, weekday_name: 1]
+
   import UfvisionWeb.TeamComponents
 
   alias Ufvision.{Accounts, Clock, Meetings}
@@ -21,10 +24,14 @@ defmodule UfvisionWeb.ReunioesLive do
     in_person: "Formato",
     location: "Local",
     link: "Link",
+    repeats: "Repetição",
+    repeat_until: "Repetir até",
     agenda: "Pauta",
     notes: "Observações",
     sector_names: "Setores"
   }
+
+  @repeats [weekly: "Toda semana", biweekly: "A cada 2 semanas", monthly: "Todo mês"]
 
   @impl true
   def mount(_params, _session, socket) do
@@ -80,12 +87,12 @@ defmodule UfvisionWeb.ReunioesLive do
 
   @impl true
   def handle_event("validate", %{"reuniao" => params}, socket) do
-    params = DateTimeField.join(params, ["starts_at_local"])
+    params = parse_dates(params)
     {:noreply, assign_form(socket, Meetings.change_meeting(socket.assigns.meeting, params))}
   end
 
   def handle_event("save", %{"reuniao" => params}, socket) do
-    params = DateTimeField.join(params, ["starts_at_local"])
+    params = parse_dates(params)
     %{current_user: user, meeting: meeting} = socket.assigns
 
     {result, message} =
@@ -105,9 +112,16 @@ defmodule UfvisionWeb.ReunioesLive do
     {:noreply, assign_form(socket, Meetings.change_meeting(socket.assigns.meeting, params))}
   end
 
-  def handle_event("delete", _params, socket) do
-    case Meetings.delete_meeting(socket.assigns.current_user, socket.assigns.meeting) do
-      {:ok, _meeting} -> {:noreply, close(socket, :info, "Reunião cancelada.")}
+  def handle_event("delete", params, socket) do
+    %{current_user: user, meeting: meeting} = socket.assigns
+
+    {result, message} =
+      if params["apply_to"] == "following",
+        do: {Meetings.delete_following(user, meeting), "Reuniões canceladas."},
+        else: {Meetings.delete_meeting(user, meeting), "Reunião cancelada."}
+
+    case result do
+      {:ok, _meeting} -> {:noreply, close(socket, :info, message)}
       {:error, _reason} -> {:noreply, denied(socket)}
     end
   end
@@ -120,14 +134,37 @@ defmodule UfvisionWeb.ReunioesLive do
   # Busca de novo: a reunião pode ter mudado ou sumido com o formulário aberto.
   defp save_changes(user, id, params) do
     case Meetings.get_meeting(id) do
-      nil -> {:error, :not_found}
-      meeting -> Meetings.update_meeting(user, meeting, params)
+      nil ->
+        {:error, :not_found}
+
+      meeting ->
+        if params["apply_to"] == "following",
+          do: Meetings.update_following(user, meeting, params),
+          else: Meetings.update_meeting(user, meeting, params)
     end
+  end
+
+  defp parse_dates(params) do
+    params
+    |> DateTimeField.join(["starts_at_local"])
+    |> DateTimeField.parse_dates(["repeat_until"])
   end
 
   defp load_meetings(socket) do
     filter = socket.assigns.filter
-    assign(socket, upcoming: Meetings.list_upcoming(filter), past: Meetings.list_past(filter))
+    upcoming = Meetings.list_upcoming(filter)
+
+    # Da série, a lista mostra só a próxima e até quando vai; o calendário mostra todas.
+    series_ends =
+      for %{series_id: id} = meeting <- upcoming, id, into: %{} do
+        {id, Clock.today(meeting.starts_at)}
+      end
+
+    assign(socket,
+      upcoming: Enum.uniq_by(upcoming, &(&1.series_id || &1.id)),
+      series_ends: series_ends,
+      past: Meetings.list_past(filter)
+    )
   end
 
   defp assign_form(socket, changeset) do
@@ -138,6 +175,7 @@ defmodule UfvisionWeb.ReunioesLive do
       form: to_form(changeset, as: :reuniao),
       errors: errors,
       period: period(changeset),
+      repetition: repetition(changeset),
       chosen: Ecto.Changeset.get_field(changeset, :sector_names)
     )
   end
@@ -152,6 +190,34 @@ defmodule UfvisionWeb.ReunioesLive do
       _ -> nil
     end
   end
+
+  # Ex.: "12 reuniões: toda 2ª quarta-feira do mês. A última é em 10/11/2027."
+  defp repetition(changeset) do
+    repeats = Ecto.Changeset.get_field(changeset, :repeats)
+
+    case is_nil(changeset.data.id) && repeats && Meeting.schedule(changeset) do
+      [first, _second | _] = dates ->
+        last = dates |> List.last() |> NaiveDateTime.to_date()
+        every = every(repeats, NaiveDateTime.to_date(first))
+        "#{length(dates)} reuniões: #{every}. A última é em #{format_date(last)}."
+
+      _ ->
+        nil
+    end
+  end
+
+  defp every(:weekly, date), do: "#{all(date)} #{weekday_name(date)}"
+  defp every(:biweekly, date), do: "#{weekday_name(date)}, a cada 2 semanas"
+
+  defp every(:monthly, date) do
+    {feminine, last} = if all(date) == "toda", do: {"ª", "última"}, else: {"º", "último"}
+    week = Meeting.week_of_month(date)
+    position = if week == 5, do: last, else: "#{week}#{feminine}"
+    "#{all(date)} #{position} #{weekday_name(date)} do mês"
+  end
+
+  # sábado e domingo são masculinos
+  defp all(date), do: if(Date.day_of_week(date) > 5, do: "todo", else: "toda")
 
   defp close(socket, kind, message) do
     socket |> put_flash(kind, message) |> push_patch(to: list_path(socket.assigns.filter))
@@ -176,6 +242,13 @@ defmodule UfvisionWeb.ReunioesLive do
     |> Enum.map(&{format_hours(&1 / 60), &1})
   end
 
+  defp repeat_options, do: [{"Não se repete", ""} | Enum.map(@repeats, fn {k, v} -> {v, k} end)]
+
+  defp repeat_label(meeting, ends) do
+    label = @repeats[meeting.repeats]
+    if last = ends[meeting.series_id], do: "#{label}, até #{format_date(last)}", else: label
+  end
+
   defp checked?(field), do: Phoenix.HTML.Form.normalize_value("checkbox", field.value)
 
   attr :id, :string, required: true
@@ -183,6 +256,7 @@ defmodule UfvisionWeb.ReunioesLive do
   attr :sectors, :map, required: true
   attr :filter, :string, required: true
   attr :empty, :string, required: true
+  attr :series_ends, :map, default: %{}, doc: "série => último dia; sem ela, não diz que repete"
 
   defp lista(assigns) do
     ~H"""
@@ -196,6 +270,9 @@ defmodule UfvisionWeb.ReunioesLive do
           </.link>
           <p class="texto-secundario" style="margin: 0;">
             {format_period(meeting.starts_at, meeting.duration_minutes)} · {place(meeting)}
+          </p>
+          <p :if={@series_ends[meeting.series_id]} class="reuniao__repete">
+            ↻ {repeat_label(meeting, @series_ends)}
           </p>
           <div class="reuniao__setores"><.convidados meeting={meeting} sectors={@sectors} /></div>
         </div>

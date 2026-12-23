@@ -73,7 +73,9 @@ Contas de demonstração (somente dev; senha `12345678`):
   média da equipe no mesmo período. A tarefa conta no dia em que chegou a "Concluído" (`completed_at`), para quem é o
   responsável; voltar a tarefa apaga a entrega.
 - **Reuniões:** os capitães marcam e convidam qualquer combinação de setores; quem marcou e o capitão geral
-  editam e cancelam. Todos veem todas.
+  editam e cancelam. Todos veem todas. Ao marcar, dá para repetir toda semana, a cada 2 semanas ou todo mês (no mesmo
+  dia da semana, ex.: toda 2ª quarta) até uma data. Cada data vira uma reunião própria, com a sua pauta e as suas
+  faltas; editar e cancelar vale só para ela ou também para as próximas.
 - **Setores:** ficam na tabela `sectors` (nome e cor). Não há tela para criar setor.
 - **Processo Seletivo:** só o capitão geral publica, edita e exclui editais (`/processo-seletivo/editais`).
   A situação
