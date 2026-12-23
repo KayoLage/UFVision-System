@@ -532,12 +532,18 @@
 /* Login ------------------------------------------------------------ */
 
 .login {
-  max-width: 440px;
+  max-width: 640px;
   margin: 56px auto;
 }
 
 .login .card {
   padding: 36px;
+}
+
+@media (min-width: 761px) {
+  .login:not(.conta) .card {
+    padding: 48px;
+  }
 }
 
 /* Minha conta: dados e senha lado a lado; um embaixo do outro onde não couber */
