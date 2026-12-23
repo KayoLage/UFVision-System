@@ -538,6 +538,12 @@
   border-radius: 8px;
 }
 
+/* Fundo branco nos dois temas: os leitores precisam do contraste e da margem */
+.pix__qrcode {
+  flex: none;
+  border-radius: 8px;
+}
+
 .pix code {
   font-size: 1.05rem;
   color: var(--texto);

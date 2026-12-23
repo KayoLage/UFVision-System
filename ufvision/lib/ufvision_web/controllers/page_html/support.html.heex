@@ -41,8 +41,18 @@
         <h2>Como contribuir</h2>
 
         <h3>Pix</h3>
-        <p>As doações são feitas por Pix. Transfira qualquer valor usando nossa chave:</p>
+        <p>
+          As doações são feitas por Pix. Transfira qualquer valor lendo o QR Code no aplicativo do seu banco ou usando nossa chave:
+        </p>
         <div class="pix">
+          <%!-- Pix estático (sem valor nem validade) para a chave abaixo. Se ela mudar, gere outro. --%>
+          <img
+            src={~p"/images/pix-qrcode.svg"}
+            alt="QR Code do Pix da UFVision"
+            class="pix__qrcode"
+            width="212"
+            height="212"
+          />
           <code id="chave-pix">fly.vision@ufv.br</code>
           <button type="button" class="btn btn--contorno" id="btn-copiar-pix">
             Copiar chave

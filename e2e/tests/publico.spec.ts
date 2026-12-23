@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import jsQR from "jsqr";
 import { CONTAS, entrar, lerAreaDeTransferencia } from "./helpers";
 
 test.describe("Páginas públicas", () => {
@@ -171,6 +172,27 @@ test.describe("Páginas públicas", () => {
 
     await expect(page.locator("#pix-feedback")).toHaveText("Chave copiada!");
     expect(await lerAreaDeTransferencia(page)).toBe("fly.vision@ufv.br");
+  });
+
+  test("apoie: o QR Code do Pix é lido e leva à mesma chave escrita na página", async ({ page }) => {
+    await page.goto("/apoie");
+    // no tema escuro e do tamanho em que aparece, que é como a pessoa lê
+    await page.emulateMedia({ colorScheme: "dark" });
+    const imagem = await page.getByAltText("QR Code do Pix da UFVision").screenshot();
+    const { dados, largura, altura } = await page.evaluate(async (base64) => {
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const foto = await createImageBitmap(new Blob([bytes]));
+      const tela = new OffscreenCanvas(foto.width, foto.height).getContext("2d")!;
+      tela.drawImage(foto, 0, 0);
+      const { data } = tela.getImageData(0, 0, foto.width, foto.height);
+      return { dados: [...data], largura: foto.width, altura: foto.height };
+    }, imagem.toString("base64"));
+
+    const chave = await page.locator("#chave-pix").textContent();
+    // formato do Banco Central: sem valor (campo 54), sem validade, e a chave no campo 26
+    expect(jsQR(new Uint8ClampedArray(dados), largura, altura)?.data).toBe(
+      `00020126390014br.gov.bcb.pix0117${chave}5204000053039865802BR5908UFVISION6006VICOSA62070503***63041E65`,
+    );
   });
 
   test("menu: navega entre as páginas públicas", async ({ page }) => {
