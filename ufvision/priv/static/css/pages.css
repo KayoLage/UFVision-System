@@ -1232,7 +1232,7 @@
 }
 
 .radar__serie {
-  transform-origin: 210px 185px;
+  transform-origin: 210px 200px;
   animation: radar-abre 0.5s ease-out backwards;
 }
 
@@ -1251,7 +1251,7 @@
 
 .radar__marca {
   fill: var(--texto-suave);
-  font-size: 10.5px;
+  font-size: 12px;
   /* contorno da cor do cartão, para ler por cima do desenho */
   stroke: var(--superficie);
   stroke-width: 3px;
@@ -1260,11 +1260,18 @@
 
 .radar__eixo {
   fill: var(--texto-suave);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .radar__eixo text:first-child {
   fill: var(--texto);
+  font-weight: 700;
+}
+
+/* No da pessoa, a segunda linha é o valor dela. */
+.radar__eixo--pessoa text:nth-child(2) {
+  fill: var(--titulo);
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -1486,10 +1493,6 @@
 
   .radar {
     margin-block: 16px;
-  }
-
-  .radar__eixo {
-    font-size: 16px;
   }
 
   .radar__marca {

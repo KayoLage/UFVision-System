@@ -84,7 +84,7 @@ defmodule UfvisionWeb.DesempenhoLiveTest do
     {:ok, view, _} = ctx.conn |> login(ctx.member) |> live(~p"/desempenho")
     # duas pessoas, duas entregas de uma só: o dobro da média, na borda de cima
     assert has_element?(view, "#radar-perfil svg[aria-label*='Tarefas entregues: 2, média 1,0']")
-    assert has_element?(view, "#radar-perfil .radar__serie circle[cx='210.0'][cy='65.0']")
+    assert has_element?(view, "#radar-perfil .radar__serie circle[cx='210.0'][cy='90.0']")
     # sem prazo nas tarefas, esse eixo não aparece
     refute has_element?(view, "#radar-perfil .radar__eixo", "No prazo")
   end

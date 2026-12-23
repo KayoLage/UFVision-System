@@ -269,9 +269,9 @@ defmodule UfvisionWeb.DesempenhoLive do
     """
   end
 
-  # Desenho do radar, na escala do viewBox (420 x 370).
-  @center {210, 185}
-  @radius 120
+  # Desenho do radar, na escala do viewBox (420 x 400).
+  @center {210, 200}
+  @radius 110
 
   attr :id, :string, required: true
   attr :title, :string, required: true
@@ -279,7 +279,11 @@ defmodule UfvisionWeb.DesempenhoLive do
   attr :axes, :list, required: true, doc: "%{name: _, details: [_], values: [0 a 1 por série]}"
   attr :rings, :list, required: true, doc: "lista de {posição de 0 a 1, rótulo ou nil}"
   attr :series, :list, required: true, doc: "lista de {nome, classe}, na ordem dos valores"
-  attr :average, :boolean, default: false, doc: "desenha a média da equipe no meio do caminho"
+
+  attr :average, :boolean,
+    default: false,
+    doc: "desenha a média no meio do caminho e destaca o valor da pessoa"
+
   attr :class, :string, default: nil
 
   defp radar(assigns) do
@@ -291,7 +295,7 @@ defmodule UfvisionWeb.DesempenhoLive do
         <h2 class="grafico__titulo">{@title}</h2>
         <span class="texto-secundario">{@note}</span>
       </figcaption>
-      <svg class="radar" viewBox="0 0 420 370" role="img" aria-label={radar_text(@axes)}>
+      <svg class="radar" viewBox="0 0 420 400" role="img" aria-label={radar_text(@axes)}>
         <g class="radar__grade">
           <polygon :for={{at, _label} <- @rings} points={ring(@count, at)} />
           <line
@@ -323,14 +327,13 @@ defmodule UfvisionWeb.DesempenhoLive do
         </text>
         <g
           :for={{axis, index} <- Enum.with_index(@axes)}
-          class="radar__eixo"
+          class={["radar__eixo", @average && "radar__eixo--pessoa"]}
           text-anchor={anchor(index, @count)}
         >
           <text
             :for={{line, row} <- Enum.with_index([axis.name | axis.details])}
             x={x(index, @count, 1.14)}
-            y={y(index, @count, 1.14)}
-            dy={"#{first_line(index, @count, axis) + 1.25 * row}em"}
+            y={line_y(index, @count, axis, row)}
           >
             {line}
           </text>
@@ -401,10 +404,14 @@ defmodule UfvisionWeb.DesempenhoLive do
     end
   end
 
-  # Em `em`: acima do desenho o texto cresce para cima; embaixo, para baixo.
-  defp first_line(index, count, axis) do
-    height = 1.25 * (1 + length(axis.details))
-    Float.round(0.9 + (:math.sin(angle(index, count)) - 1) / 2 * height, 2)
+  # Acima do desenho o texto cresce para cima; embaixo, para baixo. A distância é na
+  # escala do desenho, e não em `em`: quando a pessoa amplia só o texto da página, o
+  # Firefox encolhe o `em` dentro do SVG e as linhas ficam uma sobre a outra.
+  @line 22
+  defp line_y(index, count, axis, row) do
+    height = @line * (1 + length(axis.details))
+    first = y(index, count, 1.14) + 16 + (:math.sin(angle(index, count)) - 1) / 2 * height
+    Float.round(first + @line * row, 1)
   end
 
   defp radar_text(axes),
