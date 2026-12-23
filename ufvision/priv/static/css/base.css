@@ -133,6 +133,14 @@ main {
   flex: 1;
 }
 
+/* As telas LiveView ficam dentro de um bloco próprio: ele repete o layout do
+   body para o rodapé também descer até o fim da janela em página curta. */
+body > [data-phx-session] {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 img {
   max-width: 100%;
   display: block;

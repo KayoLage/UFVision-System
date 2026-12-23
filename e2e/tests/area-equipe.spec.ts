@@ -2,6 +2,16 @@ import { expect, test } from "@playwright/test";
 import { CONTAS, entrar, preencherLogin, sair } from "./helpers";
 
 test.describe("Área da equipe", () => {
+  test("o rodapé fica no fim da janela mesmo em página curta", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1400 });
+    await entrar(page, CONTAS.capitao);
+    for (const caminho of ["/mensagens", "/reunioes", "/conta/senha"]) {
+      await page.goto(caminho);
+      const rodape = (await page.locator(".footer").boundingBox())!;
+      expect(Math.round(rodape.y + rodape.height), caminho).toBe(1400);
+    }
+  });
+
   test("capitão cria um membro, que troca a senha provisória no 1º acesso", async ({ page }) => {
     // E-mail único: o teste pode rodar de novo sem recriar o banco (ex.: retry no CI).
     const email = `novo.membro.${Date.now()}@ufvision.com`;
