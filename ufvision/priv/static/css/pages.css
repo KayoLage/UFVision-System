@@ -397,12 +397,6 @@
   grid-column: 1 / -1;
 }
 
-/* Asterisco vermelho nos campos obrigatórios */
-.contato form .campo:has(:required) label::after {
-  content: " *";
-  color: var(--erro);
-}
-
 .contato form .campo textarea {
   min-height: 80px;
   resize: vertical;
@@ -1391,16 +1385,24 @@ main:has(> .login-fundo) {
 
 .setor {
   position: relative;
+  isolation: isolate;
   padding: 24px 22px;
   border-top: 4px solid var(--cor-setor);
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
-.setor:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--sombra-forte);
+/* A cor do setor, escondida atrás do ícone: com o mouse em cima, cobre o card. */
+.setor::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -4px -1px -1px; /* por cima da borda */
+  border-radius: var(--raio);
+  background: var(--cor-setor);
+  clip-path: circle(0 at 47px 52px);
+  transition: clip-path 0.5s ease;
 }
 
 .setor__icone {
@@ -1412,6 +1414,7 @@ main:has(> .login-fundo) {
   border-radius: 12px;
   background: var(--cor-setor);
   color: #fff;
+  transition: background 0.5s ease;
 }
 
 .setor__icone svg {
@@ -1421,16 +1424,119 @@ main:has(> .login-fundo) {
 
 .setor h3 {
   margin-bottom: 6px;
+  transition: color 0.3s ease;
 }
 
 .setor p {
   margin: 0;
   color: var(--texto-suave);
   font-size: 0.95rem;
+  transition: color 0.3s ease;
+}
+
+/* Só com mouse: no toque, o efeito ficaria preso depois de encostar. */
+@media (hover: hover) {
+  .setor:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--sombra-forte);
+  }
+
+  .setor:hover .setor__icone {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  /* O card sobe: sem isto, o mouse na borda de baixo ficaria fora dele e o efeito piscaria. */
+  .setor:hover::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 8px;
+  }
+
+  .setor:hover::before {
+    clip-path: circle(150% at 47px 52px);
+  }
+
+  .setor:hover :is(h3, p) {
+    color: #fff;
+  }
+}
+
+/* Cada ícone se mexe do seu jeito, uma vez, quando o mouse chega. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .setor:hover [data-icone="software"] polyline {
+    animation: icone-abre 0.7s ease;
+  }
+
+  .setor:hover [data-icone="software"] polyline:last-child {
+    --lado: -1;
+  }
+
+  .setor:hover [data-icone="capitania"] path:last-child {
+    transform-origin: 4px 4px;
+    animation: icone-balanca 0.9s ease;
+  }
+
+  .setor:hover [data-icone="gestao"] path:last-child {
+    stroke-dasharray: 18;
+    animation: icone-desenha 0.9s ease;
+  }
+
+  .setor:hover [data-icone="mecanica"] svg {
+    animation: icone-gira 0.9s ease;
+  }
+
+  .setor:hover [data-icone="hardware"] path {
+    animation: icone-pisca 0.9s ease;
+  }
+}
+
+@keyframes icone-abre {
+  50% {
+    transform: translateX(calc(var(--lado, 1) * 2px));
+  }
+}
+
+@keyframes icone-balanca {
+  25% {
+    transform: skewY(-9deg);
+  }
+
+  60% {
+    transform: skewY(7deg);
+  }
+}
+
+@keyframes icone-desenha {
+  from {
+    stroke-dashoffset: 18;
+  }
+}
+
+@keyframes icone-gira {
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes icone-pisca {
+  25%,
+  75% {
+    opacity: 0.2;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .setor {
+  .setor,
+  .setor::before,
+  .setor__icone,
+  .setor :is(h3, p) {
     transition: none;
   }
 

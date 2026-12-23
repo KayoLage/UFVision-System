@@ -144,7 +144,7 @@ defmodule UfvisionWeb.PageHTML do
   def setor_cartao(assigns) do
     ~H"""
     <article class="card setor" style={"--cor-setor: #{@setor.cor}"}>
-      <div class="setor__icone"><.setor_icone nome={@setor.icone} /></div>
+      <div class="setor__icone" data-icone={@setor.icone}><.setor_icone nome={@setor.icone} /></div>
       <h3>{@setor.nome}</h3>
       <p>{@setor.descricao}</p>
     </article>
