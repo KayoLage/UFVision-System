@@ -533,3 +533,24 @@
   width: auto;
   accent-color: var(--cor-setor);
 }
+
+/* Mensagens de contato (live/mensagens_live.ex) --------------------- */
+
+.mensagem {
+  margin-bottom: 16px;
+}
+
+.mensagem__nome {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.mensagem .texto-secundario {
+  margin: 0;
+}
+
+.mensagem__texto {
+  margin: 14px 0 18px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

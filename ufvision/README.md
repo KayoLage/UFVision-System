@@ -58,14 +58,14 @@ Contas de demonstração (somente dev; senha `12345678`):
 - **Reuniões:** capitão e chefes de setor marcam e convidam qualquer combinação de setores; quem marcou e o capitão
   editam e cancelam. Todos veem todas.
 - **Setores:** ficam na tabela `sectors` (nome e cor). Não há tela para criar setor.
-- **Contato:** sem formulário; a página inicial mostra o e-mail da equipe com botão de copiar. A tabela
-  `contact_messages` (da versão antiga com formulário) continua no banco, sem uso pelo código.
+- **Contato:** o formulário da página inicial grava em `contact_messages` (até 5 envios por IP a cada 10 minutos). Só o
+  capitão lê e apaga, em Mensagens. Não há aviso por e-mail quando chega mensagem.
 
 ## Estrutura
 
 ```
 lib/ufvision/            regras de negócio: Accounts, Attendance (+ EntryForm, EntryEdit), Absences, Tasks, Meetings,
-                         Clock, RateLimiter
+                         Contact, Clock, RateLimiter
 lib/ufvision_web/        camada web: router, Auth (plugs), controllers, templates HEEx, layouts,
                          Pagination
 priv/repo/               migrations e seeds
@@ -84,7 +84,7 @@ test/                    testes de contexto, de controller e de acesso/seguranç
 - CSRF em todos os formulários; HTML sempre escapado nos templates.
 - Permissões checadas no servidor (contextos), não só escondidas na interface.
 - Limite de tentativas, em memória (`RateLimiter`): login (5 por e-mail / 10 min), troca de senha
-  (5 por usuário / 10 min).
+  (5 por usuário / 10 min) e contato (5 por IP / 10 min; atrás de proxy, pode virar um limite geral).
 - Página da senha provisória enviada com `Cache-Control: no-store`.
 - Produção: `force_ssl` (redireciona para HTTPS, ativa HSTS e marca cookies como `Secure`).
 

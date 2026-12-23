@@ -1,14 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { lerAreaDeTransferencia } from "./helpers";
+import { CONTAS, entrar, lerAreaDeTransferencia } from "./helpers";
 
 test.describe("Páginas públicas", () => {
   test("contato: copia o e-mail da equipe", async ({ page }) => {
     await page.goto("/");
 
     const contato = page.locator("#contato");
-    await expect(contato.getByRole("heading", { name: "Entre em contato conosco" })).toBeVisible();
-    await expect(contato.locator("#form-contato")).toHaveCount(0);
-
     const copiar = contato.getByRole("button", { name: "Copiar o e-mail fly.vision@ufv.br" });
     await copiar.click();
 
@@ -16,6 +13,27 @@ test.describe("Páginas públicas", () => {
     expect(await lerAreaDeTransferencia(page)).toBe("fly.vision@ufv.br");
     // Depois de 2 s o rótulo volta ao normal.
     await expect(copiar).toHaveText("Copiar", { timeout: 5_000 });
+  });
+
+  test("contato: a mensagem enviada chega ao capitão, que pode apagá-la", async ({ page }) => {
+    const nome = `Visitante ${Date.now()}`;
+    await page.goto("/");
+    const form = page.locator("#form-contato");
+    await form.getByLabel("Nome").fill(nome);
+    await form.getByLabel("E-mail").fill("visitante@exemplo.com");
+    await form.getByLabel("Mensagem").fill("Quero patrocinar a equipe.");
+    await form.getByRole("button", { name: "Enviar" }).click();
+    await expect(page.getByText("Mensagem recebida!")).toBeInViewport();
+
+    await entrar(page, CONTAS.capitao);
+    await page.goto("/mensagens");
+    await expect(page.locator(".phx-connected")).toBeVisible();
+    const mensagem = page.locator(".mensagem", { hasText: nome });
+    await expect(mensagem).toContainText("Quero patrocinar a equipe.");
+
+    page.once("dialog", (dialogo) => dialogo.accept());
+    await mensagem.getByRole("button", { name: "Apagar" }).click();
+    await expect(mensagem).toHaveCount(0);
   });
 
   test("carrossel de fotos: setas e bolinhas trocam a foto", async ({ page }) => {

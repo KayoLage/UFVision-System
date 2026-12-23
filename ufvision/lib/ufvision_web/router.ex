@@ -22,6 +22,7 @@ defmodule UfvisionWeb.Router do
     get "/", PageController, :home
     get "/sobre", PageController, :about
     get "/apoie", PageController, :support
+    post "/contato", ContactController, :create
     resources "/sessions", SessionController, only: [:new, :create, :delete]
 
     # Ponto na sede: links assinados, sem login (ver UfvisionWeb.CheckinQr)
@@ -70,6 +71,8 @@ defmodule UfvisionWeb.Router do
       live "/reunioes", ReunioesLive, :index
       live "/reunioes/nova", ReunioesLive, :new
       live "/reunioes/:id", ReunioesLive, :show
+
+      live "/mensagens", MensagensLive
     end
   end
 

@@ -16,7 +16,7 @@ defmodule UfvisionWeb.Layouts do
   """
   use UfvisionWeb, :html
 
-  alias Ufvision.Accounts
+  alias Ufvision.{Accounts, Contact}
 
   embed_templates "layouts/*"
 
@@ -78,6 +78,13 @@ defmodule UfvisionWeb.Layouts do
               class={nav_class(@active == :usuarios)}
             >
               Membros
+            </.link>
+            <.link
+              :if={Contact.can_read?(@current_user)}
+              href={~p"/mensagens"}
+              class={nav_class(@active == :mensagens)}
+            >
+              Mensagens
             </.link>
             <.link href={~p"/conta/senha"} class={nav_class(@active == :conta)}>Trocar senha</.link>
             <span class="nav__usuario">
