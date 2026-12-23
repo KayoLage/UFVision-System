@@ -115,14 +115,14 @@
 }
 
 .hero .btn--contorno,
-.secao--predio .btn--contorno {
+.secao--campus .btn--contorno {
   border-color: rgba(255, 255, 255, 0.75);
   background: transparent;
   color: #fff;
 }
 
 .hero .btn--contorno:hover,
-.secao--predio .btn--contorno:hover {
+.secao--campus .btn--contorno:hover {
   background: #fff;
   color: var(--verde-jacare);
 }
@@ -1216,8 +1216,12 @@
     linear-gradient(rgba(8, 26, 9, 0.72), rgba(8, 26, 9, 0.35));
 }
 
-.secao--predio::before {
+.secao--campus::before {
   background: rgba(8, 26, 9, 0.62);
+}
+
+.secao--campus .secao__fundo {
+  object-position: center 25%;
 }
 
 /* Login: o prédio ocupa todo o espaço entre o menu e o rodapé. O texto fica no
