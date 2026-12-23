@@ -69,6 +69,10 @@
             />
           </div>
           <div class="campo">
+            <label for="perfil_email">E-mail</label>
+            <input type="email" id="perfil_email" value={@current_user.email} disabled />
+          </div>
+          <div class="campo">
             <label for={f[:registration_number].id}>Matrícula UFV (opcional)</label>
             <input
               type="text"

@@ -57,6 +57,19 @@ defmodule UfvisionWeb.ContaPerfilTest do
     end
   end
 
+  test "o e-mail aparece travado, e enviá-lo por fora do formulário não o muda", ctx do
+    conn = login(ctx.conn, ctx.user)
+    page = conn |> get(~p"/conta") |> html_response(200) |> LazyHTML.from_document()
+    field = LazyHTML.query(page, "input[type=email]")
+    assert LazyHTML.attribute(field, "value") == [ctx.user.email]
+    assert [_] = LazyHTML.attribute(field, "disabled")
+
+    save(conn, %{"display_name" => "Duda", "email" => "outro@ufv.br"})
+    saved = Repo.reload!(ctx.user)
+    assert saved.display_name == "Duda"
+    assert saved.email == ctx.user.email
+  end
+
   describe "foto" do
     test "quem está logado vê; visitante e senha provisória, não", ctx do
       ctx.conn |> login(ctx.user) |> save(%{"photo" => upload(@png)})

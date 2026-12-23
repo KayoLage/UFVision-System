@@ -780,6 +780,14 @@ p {
   border-color: var(--link);
 }
 
+/* Só para consulta: apagado, para não parecer que dá para mudar */
+.campo input:disabled {
+  background: var(--fundo);
+  border-color: var(--borda);
+  color: var(--texto-suave);
+  cursor: not-allowed;
+}
+
 /* Data: campo de texto com um botão que abre o calendário do navegador */
 .campo-data {
   position: relative;
