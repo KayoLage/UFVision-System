@@ -326,5 +326,19 @@ defmodule Ufvision.AccountsManagementTest do
       assert {:error, cs} = Accounts.change_password(member, "cafe-com-pao", @novo)
       assert %{password: ["a nova senha deve ser diferente da atual"]} = errors_on(cs)
     end
+
+    test "quem repete uma senha atual fácil vê só um aviso; se trocar por outra fácil, o motivo" do
+      # do banco, como no site: a conta recém-criada ainda teria a senha em memória
+      user = Repo.reload!(user_fixture(%{password: "12345678"}))
+
+      change =
+        &Accounts.change_password(user, "12345678", %{password: &1, password_confirmation: &1})
+
+      assert {:error, repeated} = change.("12345678")
+      assert errors_on(repeated) == %{password: ["a nova senha deve ser diferente da atual"]}
+
+      assert {:error, easy} = change.("87654321")
+      assert %{password: ["é fácil de adivinhar" <> _]} = errors_on(easy)
+    end
   end
 end

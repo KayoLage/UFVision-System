@@ -427,6 +427,8 @@ defmodule Ufvision.Accounts do
         {:error, fail(changeset, :current_password, "senha atual incorreta")}
 
       Ecto.Changeset.get_field(changeset, :password) == current_password ->
+        # Só este aviso: outro defeito da mesma senha não importa, ela já não serve.
+        changeset = %{changeset | errors: Keyword.delete(changeset.errors, :password)}
         {:error, fail(changeset, :password, "a nova senha deve ser diferente da atual")}
 
       not changeset.valid? ->
