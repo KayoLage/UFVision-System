@@ -40,6 +40,17 @@ test.describe("Login e acesso à área da equipe", () => {
     await expect(page).toHaveURL(/\/sessions\/new$/);
   });
 
+  test("depois de sair, o botão Voltar não mostra os dados da equipe", async ({ page }) => {
+    await entrar(page, CONTAS.capitao);
+    await page.goto("/usuarios");
+    await expect(page.getByRole("heading", { level: 1, name: "Membros" })).toBeVisible();
+    await sair(page);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/sessions\/new$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Membros" })).toHaveCount(0);
+  });
+
   test("membro comum não acessa a gestão de membros", async ({ page }) => {
     await entrar(page, CONTAS.membro);
 

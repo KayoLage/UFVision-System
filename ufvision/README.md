@@ -117,7 +117,9 @@ test/                    testes de contexto, de controller e de acesso/seguranç
 - Pedidos forjados: parâmetros fora do formato são recusados na entrada (`UfvisionWeb.Plugs.SafeParams`), e as telas
   ignoram eventos que não conhecem. Ao criar rota, formulário ou tela, inclua em `forged_requests_test.exs`.
 - Política de conteúdo (CSP): o navegador só executa os scripts do próprio site (`UfvisionWeb.Plugs.SecurityHeaders`).
-- Página da senha provisória enviada com `Cache-Control: no-store`.
+- Páginas da equipe enviadas com `Cache-Control: no-store`: depois de sair, o botão Voltar não as mostra.
+- Dados pessoais: e-mail e matrícula só para quem administra a conta; motivo de falta, para capitães e orientador;
+  mensagens do site, só para o Capitão Geral. `privacy_test.exs` confere todas as rotas do router, inclusive as novas.
 - Produção: `force_ssl` (redireciona para HTTPS, ativa HSTS e marca cookies como `Secure`).
 
 ## Produção (checklist)

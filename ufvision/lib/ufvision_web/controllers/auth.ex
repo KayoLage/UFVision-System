@@ -139,10 +139,14 @@ defmodule UfvisionWeb.Auth do
     end
   end
 
-  @doc "Function plug: barra quem não está logado e manda para o login."
+  @doc """
+  Function plug: barra quem não está logado e manda para o login. O navegador não guarda
+  as páginas da equipe: em um computador compartilhado, o botão Voltar as mostraria
+  mesmo depois de "Sair".
+  """
   def authenticate_user(conn, _opts) do
     if conn.assigns.current_user do
-      conn
+      put_resp_header(conn, "cache-control", "no-store")
     else
       conn
       |> put_flash(:error, "Faça login para acessar a área da equipe.")
