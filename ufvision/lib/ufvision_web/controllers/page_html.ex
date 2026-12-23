@@ -106,6 +106,18 @@ defmodule UfvisionWeb.PageHTML do
     ]
   end
 
+  attr :setor, :map, required: true
+
+  def setor_cartao(assigns) do
+    ~H"""
+    <article class="card setor" style={"--cor-setor: #{@setor.cor}"}>
+      <div class="setor__icone"><.setor_icone nome={@setor.icone} /></div>
+      <h3>{@setor.nome}</h3>
+      <p>{@setor.descricao}</p>
+    </article>
+    """
+  end
+
   # Ícones simples em SVG (traço = currentColor, então seguem o tema).
   attr :nome, :atom, required: true
 

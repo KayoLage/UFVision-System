@@ -64,11 +64,8 @@
       </article>
 
       <h2 style="margin-top: 48px;">Onde você pode atuar</h2>
-      <div class="grade">
-        <div :for={setor <- setores()} :if={setor.nome != "Capitania"} class="card">
-          <h3>{setor.nome}</h3>
-          <p style="margin: 0;">{setor.descricao}</p>
-        </div>
+      <div class="setores">
+        <.setor_cartao :for={setor <- setores()} :if={setor.nome != "Capitania"} setor={setor} />
       </div>
 
       <div :if={@past != []} id="editais-anteriores" style="margin-top: 48px;">

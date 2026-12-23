@@ -108,13 +108,25 @@
     </div>
   </section>
 
-  <section class="secao secao--suave">
-    <div class="container" style="text-align: center;">
-      <h2>Quer fazer parte dessa história?</h2>
-      <p>Apoie a equipe ou entre em contato conosco.</p>
-      <div class="parte-historia">
-        <.link href={~p"/apoie"} class="btn btn--destaque">Quero apoiar a UFVision</.link>
-        <.link href={~p"/" <> "#contato"} class="btn btn--contorno">Falar com a equipe</.link>
+  <section class="secao--foto secao--predio" id="participe">
+    <img
+      class="secao__fundo"
+      src={~p"/images/fotos/predio-ufv.webp"}
+      alt="Prédios da UFV no fim da tarde"
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="secao--predio__texto">
+      <div class="container">
+        <h2>Quer fazer parte dessa história?</h2>
+        <p>Entre para a equipe, apoie o projeto ou fale com a gente.</p>
+        <div class="parte-historia">
+          <.link href={~p"/processo-seletivo"} class="btn btn--destaque">
+            Ver o processo seletivo
+          </.link>
+          <.link href={~p"/apoie"} class="btn btn--contorno">Quero apoiar a UFVision</.link>
+          <.link href={~p"/" <> "#contato"} class="btn btn--contorno">Falar com a equipe</.link>
+        </div>
       </div>
     </div>
   </section>

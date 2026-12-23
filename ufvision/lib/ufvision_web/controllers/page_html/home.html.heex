@@ -191,11 +191,7 @@
         Cada setor cuida de uma parte do projeto, e o drone só voa quando todos trabalham juntos.
       </p>
       <div class="setores">
-        <article :for={setor <- setores()} class="card setor" style={"--cor-setor: #{setor.cor}"}>
-          <div class="setor__icone"><.setor_icone nome={setor.icone} /></div>
-          <h3>{setor.nome}</h3>
-          <p>{setor.descricao}</p>
-        </article>
+        <.setor_cartao :for={setor <- setores()} setor={setor} />
       </div>
     </div>
   </section>
