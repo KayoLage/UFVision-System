@@ -61,7 +61,11 @@
           />
           <div class="campo">
             <label for={@form[:duration_minutes].id}>Duração</label>
-            <select id={@form[:duration_minutes].id} name={@form[:duration_minutes].name}>
+            <select
+              id={@form[:duration_minutes].id}
+              name={@form[:duration_minutes].name}
+              required
+            >
               {Phoenix.HTML.Form.options_for_select(
                 duration_options(@meeting.duration_minutes),
                 @form[:duration_minutes].value
@@ -70,7 +74,7 @@
           </div>
         </div>
         <p :if={@period} id="reuniao-periodo" class="texto-secundario">{@period}</p>
-        <fieldset class="campo escolha-setores">
+        <fieldset class="campo campo--obrigatorio escolha-setores">
           <legend>Setores convidados</legend>
           <input type="hidden" name={@form[:sector_names].name <> "[]"} value="" />
           <label :for={{name, sector} <- @sectors} style={"--cor-setor: #{sector.color}"}>
@@ -86,7 +90,10 @@
             Convidar todos
           </button>
         </fieldset>
-        <fieldset class="campo escolha-setores" style="--cor-setor: var(--verde-azulado)">
+        <fieldset
+          class="campo campo--obrigatorio escolha-setores"
+          style="--cor-setor: var(--verde-azulado)"
+        >
           <legend>Formato (pode marcar os dois)</legend>
           <label :for={{field, label} <- [in_person: "Presencial", online: "Online"]}>
             <input type="hidden" name={@form[field].name} value="false" />
@@ -101,7 +108,7 @@
           </label>
         </fieldset>
         <div :if={checked?(@form[:in_person])} class="campo">
-          <label for={@form[:location].id}>Local (opcional)</label>
+          <label for={@form[:location].id}>Local</label>
           <input
             type="text"
             id={@form[:location].id}
@@ -111,7 +118,7 @@
           />
         </div>
         <div :if={checked?(@form[:online])} class="campo">
-          <label for={@form[:link].id}>Link da chamada (opcional)</label>
+          <label for={@form[:link].id}>Link da chamada</label>
           <input
             type="text"
             inputmode="url"
@@ -126,7 +133,7 @@
           </a>
         </div>
         <div class="campo">
-          <label for={@form[:agenda].id}>Pauta (opcional)</label>
+          <label for={@form[:agenda].id}>Pauta</label>
           <textarea
             id={@form[:agenda].id}
             name={@form[:agenda].name}
@@ -134,7 +141,7 @@
           >{Phoenix.HTML.Form.normalize_value("textarea", @form[:agenda].value)}</textarea>
         </div>
         <div class="campo">
-          <label for={@form[:notes].id}>Observações (opcional)</label>
+          <label for={@form[:notes].id}>Observações</label>
           <textarea
             id={@form[:notes].id}
             name={@form[:notes].name}

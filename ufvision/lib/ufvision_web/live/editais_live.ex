@@ -182,11 +182,11 @@ defmodule UfvisionWeb.EditaisLive do
           />
           <.campo
             field={@form[:apply_url]}
-            label="Link do formulário de inscrição (opcional)"
+            label="Link do formulário de inscrição"
             maxlength="500"
           />
           <div class="campo">
-            <label for={@form[:description].id}>Descrição (opcional)</label>
+            <label for={@form[:description].id}>Descrição</label>
             <textarea
               id={@form[:description].id}
               name={@form[:description].name}

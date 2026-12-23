@@ -106,7 +106,7 @@
           <% options = Enum.filter(Map.keys(@sectors), &Tasks.can_contribute?(@current_user, &1)) %>
           <div :if={length(options) > 1} class="campo">
             <label for={@form[:sector].id}>Setor</label>
-            <select id={@form[:sector].id} name={@form[:sector].name}>
+            <select id={@form[:sector].id} name={@form[:sector].name} required>
               {Phoenix.HTML.Form.options_for_select(options, @form[:sector].value)}
             </select>
           </div>

@@ -40,7 +40,7 @@ test("chefe marca reunião de dois setores, que aparece só para os convidados",
   await expect(janela.getByLabel("Software")).toBeChecked();
   await janela.getByLabel("Hardware").check();
   await janela.getByLabel("Online").check();
-  await janela.getByLabel("Local (opcional)").fill("Sala 3");
+  await janela.getByLabel("Local", { exact: true }).fill("Sala 3");
   await janela.getByLabel("Link da chamada").fill("meet.google.com/abc");
   await janela.getByLabel("Observações").fill("A Ana participa de casa.");
   await janela.getByRole("button", { name: "Marcar reunião" }).click();

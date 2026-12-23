@@ -23,7 +23,7 @@
               </span>
             </span>
             <div class="campo">
-              <label for={f[:photo].id}>Foto (opcional)</label>
+              <label for={f[:photo].id}>Foto</label>
               <input
                 type="file"
                 id={f[:photo].id}
@@ -45,7 +45,7 @@
             Não deu para abrir essa imagem. Escolha uma foto JPG, PNG ou WebP.
           </p>
           <div class="campo">
-            <label for={f[:display_name].id}>Nome de usuário exibido (opcional)</label>
+            <label for={f[:display_name].id}>Nome de usuário exibido</label>
             <input
               type="text"
               autocomplete="nickname"
@@ -73,7 +73,7 @@
             <input type="email" id="perfil_email" value={@current_user.email} disabled />
           </div>
           <div class="campo">
-            <label for={f[:registration_number].id}>Matrícula UFV (opcional)</label>
+            <label for={f[:registration_number].id}>Matrícula UFV</label>
             <input
               type="text"
               inputmode="numeric"

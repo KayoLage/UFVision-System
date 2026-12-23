@@ -16,6 +16,7 @@
           for={to_form(%{"email" => @email}, as: :session)}
           action={~p"/sessions"}
           id="form-login"
+          class="sem-asterisco"
         >
           <div class="campo">
             <label for={f[:email].id}>E-mail</label>

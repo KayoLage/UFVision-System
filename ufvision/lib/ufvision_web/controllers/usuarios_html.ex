@@ -39,7 +39,7 @@ defmodule UfvisionWeb.UsuariosHTML do
       </select>
     </div>
     <%!-- Só aparece com a Capitania escolhida (pages.css). --%>
-    <div class="campo campo--capitania">
+    <div class="campo campo--capitania campo--obrigatorio">
       <label for="usuario_captaincy">Cargo na Capitania</label>
       <select id="usuario_captaincy" name="usuario[captaincy]">
         <option value="">Escolha o cargo</option>

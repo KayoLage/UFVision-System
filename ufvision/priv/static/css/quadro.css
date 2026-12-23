@@ -555,6 +555,7 @@ button.setor-card__resumo:focus-visible {
 }
 
 .modal__dupla {
+  align-items: end; /* rótulo de duas linhas não desce o campo dos outros */
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 0 16px;

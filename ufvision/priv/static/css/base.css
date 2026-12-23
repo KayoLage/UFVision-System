@@ -795,6 +795,15 @@ p {
   margin-bottom: 6px;
 }
 
+/* Asterisco vermelho nos campos obrigatórios. `campo--obrigatorio` é para o que o
+   navegador não confere: caixas de marcar e campos que só aparecem em alguns casos. */
+form:not(.sem-asterisco) .campo:has(:required) > label::after,
+div.campo--obrigatorio > label::after,
+.campo--obrigatorio > legend::after {
+  content: "\a0*"; /* com espaço que não quebra a linha */
+  color: var(--erro);
+}
+
 .campo input,
 .campo textarea,
 .campo select {

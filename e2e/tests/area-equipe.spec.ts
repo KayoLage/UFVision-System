@@ -88,19 +88,62 @@ test.describe("Área da equipe", () => {
     expect(await page.locator(".tabela-wrap").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   });
 
+  test("o asterisco vermelho marca só os campos obrigatórios", async ({ page }) => {
+    const marcados = () =>
+      page.locator("main form :is(label, legend)").evaluateAll((els) =>
+        els
+          .filter((el) => el.checkVisibility() && getComputedStyle(el, "::after").content.includes("*"))
+          .map((el) => el.textContent!.trim()),
+      );
+
+    await page.goto("/sessions/new");
+    expect(await marcados()).toEqual([]);
+    await entrar(page, CONTAS.capitao);
+
+    const formularios = {
+      "/conta": ["Nome completo"],
+      "/conta/senha": ["Nova senha (mínimo 8 caracteres)", "Repita a nova senha"],
+      "/usuarios/novo": ["Nome completo", "E-mail", "Setor"],
+      "/tarefas/nova": ["Título", "Setor"],
+      "/reunioes/nova": [
+        "Título",
+        "Data",
+        "Horário Início (Brasília)",
+        "Duração",
+        "Setores convidados",
+        "Formato (pode marcar os dois)",
+      ],
+      "/processo-seletivo/editais/novo": [
+        "Título",
+        "Abertura das inscrições",
+        "Último dia de inscrição",
+        "Link do edital",
+      ],
+    };
+    for (const [caminho, campos] of Object.entries(formularios)) {
+      await page.goto(caminho);
+      expect(await marcados(), caminho).toEqual(campos);
+      await expect(page.getByText("(opcional)")).toHaveCount(0);
+    }
+
+    await page.goto("/usuarios/novo");
+    await page.getByLabel("Setor").selectOption("Capitania");
+    expect(await marcados()).toContain("Cargo na Capitania");
+  });
+
   test("a foto é recortada e reduzida antes de enviar, e pode ser removida", async ({ page }) => {
     await entrar(page, CONTAS.chefeMecanica);
     await page.getByRole("link", { name: "Minha conta" }).click();
 
     // o que não é imagem é recusado ali mesmo, sem enviar
-    const campo = page.getByLabel("Foto (opcional)");
+    const campo = page.getByLabel("Foto", { exact: true });
     await campo.setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: Buffer.from("oi") });
     await expect(page.getByText("Não deu para abrir essa imagem.")).toBeVisible();
 
     await campo.setInputFiles("../ufvision/priv/static/images/fotos/competicao.jpg"); // 229 KB, retangular
     await expect(page.getByAltText("Nova foto")).toBeVisible();
     await expect(page.getByText("Não deu para abrir essa imagem.")).toBeHidden();
-    await page.getByLabel("Nome de usuário exibido (opcional)").fill("Léo");
+    await page.getByLabel("Nome de usuário exibido").fill("Léo");
     await page.getByRole("button", { name: "Salvar dados" }).click();
     await expect(page.getByText("Dados salvos.")).toBeVisible();
 
@@ -174,7 +217,7 @@ test.describe("Área da equipe", () => {
     await form.getByLabel("Nome completo").fill("Membro Novo E2E");
     await form.getByLabel("E-mail").fill(email);
     // A matrícula só aceita de 0 a 9: o resto nem aparece no campo.
-    const matricula = form.getByLabel("Matrícula UFV (opcional)");
+    const matricula = form.getByLabel("Matrícula UFV");
     await matricula.pressSequentially("a9-8.b7 6");
     await expect(matricula).toHaveValue("9876");
     // O cargo só é perguntado para a Capitania.
