@@ -2,6 +2,18 @@ import { expect, test } from "@playwright/test";
 import { CONTAS, entrar, lerAreaDeTransferencia } from "./helpers";
 
 test.describe("Páginas públicas", () => {
+  test("o site pode ser instalado como aplicativo no celular", async ({ page, request }) => {
+    await page.goto("/");
+    const cdp = await page.context().newCDPSession(page);
+    const { data, errors } = await cdp.send("Page.getAppManifest");
+    expect(errors).toEqual([]);
+    for (const { src } of JSON.parse(data!).icons) expect((await request.get(src)).ok()).toBe(true);
+
+    // O Playwright usa janela anônima, onde nada pode ser instalado: esse aviso é esperado.
+    const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
+    expect(installabilityErrors.filter((e) => e.errorId !== "in-incognito")).toEqual([]);
+  });
+
   test("contato: copia o e-mail da equipe", async ({ page }) => {
     await page.goto("/");
 

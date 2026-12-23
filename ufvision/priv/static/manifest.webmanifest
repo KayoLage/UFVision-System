@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "UFVision",
+  "short_name": "UFVision",
+  "description": "Ponto, tarefas e reuniões da equipe de drones autônomos da UFV.",
+  "lang": "pt-BR",
+  "start_url": "/ponto",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#19410b",
+  "theme_color": "#19410b",
+  "icons": [
+    { "src": "/images/icons/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/images/icons/app-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/images/icons/app-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Bater ponto", "url": "/ponto" },
+    { "name": "Tarefas", "url": "/tarefas" },
+    { "name": "Reuniões", "url": "/reunioes" }
+  ]
+}
