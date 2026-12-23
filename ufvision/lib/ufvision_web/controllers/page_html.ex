@@ -77,7 +77,7 @@ defmodule UfvisionWeb.PageHTML do
         nome: "Software",
         cor: "#2f6fb0",
         icone: :software,
-        descricao: "Programa o voo autônomo: visão computacional, navegação e controle."
+        descricao: "Programa o voo autônomo: visão computacional, controle e simulação."
       },
       %{
         nome: "Capitania",
