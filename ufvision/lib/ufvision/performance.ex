@@ -3,8 +3,9 @@ defmodule Ufvision.Performance do
   Entregas ao longo do tempo: tarefas concluídas e horas na sede, de uma pessoa ou da
   equipe toda.
 
-    * Todos veem o total da equipe e o próprio; o de outra pessoa, só os capitães
-      (mesma regra das horas, `Accounts.can_view_all?/1`).
+    * Todos veem o total da equipe e o próprio. O de outra pessoa, só o capitão geral
+      (qualquer uma) e o capitão de setor (os membros do setor que comanda). É mais
+      restrito que a tela de horas, que segue `Accounts.can_view_all?/1`.
     * A tarefa conta no dia em que foi concluída, para quem é o responsável.
       Sem responsável, conta só para a equipe e o setor.
     * A visita à sede conta no dia da entrada. Os dias são os de Brasília, e a semana
@@ -24,6 +25,14 @@ defmodule Ufvision.Performance do
 
   def periods, do: @periods
 
+  @doc "Pessoas que `viewer` pode ver uma a uma, incluindo ele, em ordem alfabética."
+  def list_people(%User{} = viewer),
+    do: Enum.filter(Accounts.list_users(), &can_view?(viewer, &1))
+
+  # Quem gerencia a pessoa também vê as entregas dela: a regra de setor é a mesma.
+  defp can_view?(%User{id: id}, %User{id: id}), do: true
+  defp can_view?(viewer, person), do: Accounts.can_manage_user?(viewer, person)
+
   @doc """
   `scope` é `:team` ou o id de uma pessoa. `period`:
 
@@ -35,25 +44,35 @@ defmodule Ufvision.Performance do
   Retorna `{:error, :forbidden}` ou `{:ok, report}`, com `unit` (`:day`, `:week`,
   `:month` ou `:year`), `buckets` (`%{start: _, finish: _, tasks: _, hours: _}`, do
   mais antigo para o atual), os totais `tasks` e `hours`, `with_deadline`/`on_time`
-  (tarefas com prazo e as entregues dentro dele) e `sectors`, só para a equipe. As
-  horas por setor vêm `nil` para quem não vê as horas dos outros: num setor de uma
-  pessoa só, seriam as dela.
+  (tarefas com prazo e as entregues dentro dele), `sectors`, só para a equipe, e
+  `profile`, só para uma pessoa (`nil` na equipe).
+
+  As horas por setor vêm `nil` para quem não é o capitão geral: a Capitania só tem
+  ele, e as horas do setor seriam as dele.
+
+  `profile` compara a pessoa com a média da equipe no mesmo período, em pares
+  `{pessoa, média}`: `tasks`, `hours`, `days` (dias diferentes em que foi à sede) e
+  `on_time` (% das tarefas com prazo entregues nele; `nil` se a pessoa não entregou
+  nenhuma com prazo). A média divide por todos da equipe, até quem não entregou nada.
   """
   def report(%User{} = viewer, scope, period, now \\ DateTime.utc_now())
       when period in @periods do
-    if scope in [:team, viewer.id] or Accounts.can_view_all?(viewer) do
+    if scope in [:team, viewer.id] or Enum.any?(list_people(viewer), &(&1.id == scope)) do
       Attendance.close_stale_entries(now)
       today = Clock.today(now)
       {unit, from, to} = range(period, today, scope)
       since = Clock.local_to_utc(NaiveDateTime.new!(from, ~T[00:00:00]))
-      tasks = tasks(scope, since)
-      entries = entries(scope, since, now)
+      team_tasks = tasks(since)
+      team_entries = entries(since, now)
+      tasks = only(team_tasks, scope)
+      entries = only(team_entries, scope)
 
       {:ok,
        Map.merge(totals(tasks, entries), %{
          unit: unit,
          buckets: buckets(tasks, entries, unit, from, to),
-         sectors: if(scope == :team, do: sectors(tasks, entries, viewer), else: [])
+         sectors: if(scope == :team, do: sectors(tasks, entries, viewer), else: []),
+         profile: if(scope != :team, do: profile(tasks, entries, team_tasks, team_entries))
        })}
     else
       {:error, :forbidden}
@@ -136,10 +155,30 @@ defmodule Ufvision.Performance do
       %{
         name: name,
         tasks: Map.get(tasks_by_sector, name, 0),
-        hours: if(Accounts.can_view_all?(viewer), do: Map.get(hours_by_sector, name, 0.0))
+        hours: if(viewer.role == :captain, do: Map.get(hours_by_sector, name, 0.0))
       }
     end
   end
+
+  # ----------------------------------------------------- Pessoa x média da equipe
+
+  defp profile(tasks, entries, team_tasks, team_entries) do
+    own = totals(tasks, entries)
+    team = totals(team_tasks, team_entries)
+    people = Repo.aggregate(User, :count)
+
+    %{
+      tasks: {own.tasks, team.tasks / people},
+      on_time: if(own.with_deadline > 0, do: {on_time_percent(own), on_time_percent(team)}),
+      hours: {own.hours, team.hours / people},
+      days: {count_days(entries), count_days(team_entries) / people}
+    }
+  end
+
+  defp on_time_percent(totals), do: totals.on_time * 100 / totals.with_deadline
+
+  # Sair e voltar no mesmo dia conta uma vez só, por pessoa.
+  defp count_days(entries), do: entries |> Enum.uniq_by(&{&1.user_id, &1.day}) |> length()
 
   # -------------------------------------------------------------------- Consulta
 
@@ -149,23 +188,37 @@ defmodule Ufvision.Performance do
   defp visits(:team), do: TimeEntry
   defp visits(user_id), do: where(TimeEntry, user_id: ^user_id)
 
-  defp tasks(scope, since) do
-    for task <- Repo.all(from t in done_tasks(scope), where: t.completed_at >= ^since),
-        do: %{day: Clock.today(task.completed_at), due_on: task.due_on, sector: task.sector}
+  # A equipe toda de uma vez: a pessoa sai do mesmo resultado, em `only/2`.
+  defp tasks(since) do
+    for task <- Repo.all(from t in done_tasks(:team), where: t.completed_at >= ^since) do
+      %{
+        user_id: task.assignee_id,
+        day: Clock.today(task.completed_at),
+        due_on: task.due_on,
+        sector: task.sector
+      }
+    end
   end
 
-  defp entries(scope, since, now) do
+  defp entries(since, now) do
     query =
-      from e in visits(scope),
+      from e in visits(:team),
         join: u in assoc(e, :user),
         where: e.clock_in_at >= ^since,
         select: {e, u.sector}
 
     for {entry, sector} <- Repo.all(query) do
-      hours = Attendance.duration_hours(entry, now)
-      %{day: Clock.today(entry.clock_in_at), sector: sector, hours: hours}
+      %{
+        user_id: entry.user_id,
+        day: Clock.today(entry.clock_in_at),
+        sector: sector,
+        hours: Attendance.duration_hours(entry, now)
+      }
     end
   end
+
+  defp only(rows, :team), do: rows
+  defp only(rows, user_id), do: Enum.filter(rows, &(&1.user_id == user_id))
 
   defp sum_hours(entries, key) do
     Enum.reduce(entries, %{}, fn e, acc -> Map.update(acc, key.(e), e.hours, &(&1 + e.hours)) end)

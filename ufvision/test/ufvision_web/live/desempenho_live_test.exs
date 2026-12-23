@@ -40,13 +40,53 @@ defmodule UfvisionWeb.DesempenhoLiveTest do
     assert has_element?(view, ".filtros [aria-current]", "Semestre")
   end
 
-  test "o capitão escolhe uma pessoa", ctx do
-    {:ok, view, _} = ctx.conn |> login(ctx.head) |> live(~p"/desempenho?ver=equipe")
-    assert has_element?(view, "#grafico-setores-horas")
+  test "o capitão de setor escolhe só gente do próprio setor", ctx do
+    other = user_fixture(%{name: "Davi Mecânica", role: :member, sector: "Mecânica"})
+    conn = login(ctx.conn, ctx.head)
+    {:ok, view, _} = live(conn, ~p"/desempenho?ver=equipe")
+    assert has_element?(view, "#radar-setores")
+    refute has_element?(view, "#grafico-setores-horas")
+    refute has_element?(view, "#ver option", "Davi Mecânica")
 
     view |> form("#form-pessoa", ver: ctx.member.id) |> render_change()
     assert_patch(view, ~p"/desempenho?periodo=semestre&ver=#{ctx.member.id}")
     assert has_element?(view, "#ver option[selected]", "Ana Membro")
+    assert has_element?(view, "#radar-perfil .grafico__legenda", "Ana Membro")
+
+    # trocar o id no endereço não adianta
+    {:ok, view, _} = live(conn, ~p"/desempenho?ver=#{other.id}")
+    assert has_element?(view, ".filtros [aria-current]", "Eu")
+  end
+
+  test "o capitão geral vê qualquer pessoa e as horas de cada setor", ctx do
+    captain = user_fixture(%{role: :captain, sector: "Capitania"})
+    {:ok, view, _} = ctx.conn |> login(captain) |> live(~p"/desempenho?ver=equipe")
+    assert has_element?(view, "#grafico-setores-horas")
+    assert has_element?(view, "#radar-setores .grafico__legenda", "Horas na sede")
+    for user <- [ctx.head, ctx.member], do: assert(has_element?(view, "#ver option", user.name))
+  end
+
+  test "a pessoa sai do setor com o gráfico dela aberto: volta para o próprio", ctx do
+    {:ok, view, _} = ctx.conn |> login(ctx.head) |> live(~p"/desempenho?ver=#{ctx.member.id}")
+    ctx.member |> Ecto.Changeset.change(sector: "Hardware") |> Ufvision.Repo.update!()
+
+    send(view.pid, :tasks_changed)
+    assert has_element?(view, "#radar-perfil .grafico__legenda", "Você")
+  end
+
+  test "o radar compara a pessoa com a média da equipe", ctx do
+    for title <- ["Voo", "Pouso"] do
+      attrs = %{"title" => title, "assignee_id" => ctx.member.id}
+      {:ok, task} = Tasks.create_task(ctx.member, attrs)
+      {:ok, _} = Tasks.move_task(ctx.member, task.id, :done)
+    end
+
+    {:ok, view, _} = ctx.conn |> login(ctx.member) |> live(~p"/desempenho")
+    # duas pessoas, duas entregas de uma só: o dobro da média, na borda de cima
+    assert has_element?(view, "#radar-perfil svg[aria-label*='Tarefas entregues: 2, média 1,0']")
+    assert has_element?(view, "#radar-perfil .radar__serie circle[cx='210.0'][cy='65.0']")
+    # sem prazo nas tarefas, esse eixo não aparece
+    refute has_element?(view, "#radar-perfil .radar__eixo", "No prazo")
   end
 
   test "cada período abre, com ou sem dados", %{conn: conn, member: member} do

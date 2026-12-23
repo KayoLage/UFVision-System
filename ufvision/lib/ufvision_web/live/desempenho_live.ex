@@ -1,8 +1,9 @@
 defmodule UfvisionWeb.DesempenhoLive do
   @moduledoc """
   Gráficos de entregas (tarefas e horas na sede), da pessoa ou da
-  equipe. Quem pode ver o quê vive em `Ufvision.Performance`. Os gráficos são HTML
-  e CSS, sem biblioteca.
+  equipe. Quem pode ver o quê vive em `Ufvision.Performance`. Os gráficos são HTML,
+  CSS e SVG, sem biblioteca: colunas para a evolução no tempo e radar para o perfil
+  da pessoa diante da média, ou para o peso de cada setor na equipe.
 
   `?ver=` é `eu`, `equipe` ou o id de uma pessoa; `?periodo=`, o período.
   """
@@ -11,7 +12,7 @@ defmodule UfvisionWeb.DesempenhoLive do
   import UfvisionWeb.Formatters, only: [format_hours: 1, month_abbr: 1, weekday_abbr: 1]
   import UfvisionWeb.TeamComponents, only: [parse_id: 1]
 
-  alias Ufvision.{Accounts, Performance, Tasks}
+  alias Ufvision.{Performance, Tasks}
 
   @periods [
     {:week, "semana", "Semana"},
@@ -26,13 +27,12 @@ defmodule UfvisionWeb.DesempenhoLive do
   def mount(_params, _session, socket) do
     if connected?(socket), do: Tasks.subscribe()
     user = socket.assigns.current_user
-    people = if Accounts.can_view_all?(user), do: Accounts.list_users(), else: []
 
     {:ok,
      assign(socket,
        page_title: "Desempenho",
        periods: @periods,
-       people: Enum.reject(people, &(&1.id == user.id))
+       people: Enum.reject(Performance.list_people(user), &(&1.id == user.id))
      )}
   end
 
@@ -65,8 +65,12 @@ defmodule UfvisionWeb.DesempenhoLive do
 
   defp load(socket) do
     %{current_user: user, scope: scope, period: period} = socket.assigns
-    {:ok, report} = Performance.report(user, scope, period)
-    assign(socket, report: report, unit: @units[report.unit])
+
+    case Performance.report(user, scope, period) do
+      {:ok, report} -> assign(socket, report: report, unit: @units[report.unit])
+      # a pessoa mudou de setor com a tela aberta
+      {:error, :forbidden} -> socket |> assign(scope: user.id) |> load()
+    end
   end
 
   # ------------------------------------------------------------- Para o template
@@ -80,6 +84,9 @@ defmodule UfvisionWeb.DesempenhoLive do
   defp scope_param(id, %{id: id}), do: "eu"
   defp scope_param(id, _user), do: id
 
+  defp person_name(id, %{id: id}, _people), do: "Você"
+  defp person_name(id, _user, people), do: Enum.find(people, &(&1.id == id)).name
+
   defp short_date(date), do: Calendar.strftime(date, "%d/%m")
 
   # Rótulo curto, embaixo da coluna.
@@ -91,7 +98,7 @@ defmodule UfvisionWeb.DesempenhoLive do
     if whole_year?(bucket), do: "#{bucket.start.year}", else: month_label(bucket.start)
   end
 
-  # Rótulo completo, na dica e na tabela.
+  # Rótulo completo, na dica.
   defp bucket_label(%{start: date, finish: date}, _period),
     do: "#{weekday_abbr(date)}, #{short_date(date)}"
 
@@ -120,6 +127,58 @@ defmodule UfvisionWeb.DesempenhoLive do
   defp percent(_value, max) when max == 0, do: 0
   defp percent(value, max), do: Float.round(value * 100 / max, 2)
 
+  defp ratio(_value, max) when max == 0, do: 0.0
+  defp ratio(value, max), do: min(value / max, 1.0)
+
+  defp decimal(number),
+    do: number |> :erlang.float_to_binary(decimals: 1) |> String.replace(".", ",")
+
+  # Radar da pessoa: o meio do caminho é a média da equipe, e a borda, o dobro ou mais.
+  defp profile_axes(profile) do
+    [
+      {"Tarefas entregues", profile.tasks, &to_string/1, &"média #{decimal(&1 / 1)}"},
+      {"No prazo", profile.on_time, &"#{round(&1)}%", &"equipe #{round(&1)}%"},
+      {"Horas na sede", profile.hours, &format_hours/1, &"média #{format_hours(&1)}"},
+      {"Dias na sede", profile.days, &to_string/1, &"média #{decimal(&1 / 1)}"}
+    ]
+    # "No prazo" some quando nenhuma entrega da pessoa tinha prazo
+    |> Enum.filter(&elem(&1, 1))
+    |> Enum.map(fn {name, {value, average}, format, format_average} ->
+      %{
+        name: name,
+        details: [format.(value), format_average.(average)],
+        values: [ratio(value, 2 * average)]
+      }
+    end)
+  end
+
+  # Radar da equipe: a parte de cada setor no total. As horas só vêm para quem as pode ver.
+  defp sector_axes(report) do
+    shares =
+      for sector <- report.sectors do
+        hours = if sector.hours, do: [percent(sector.hours, report.hours)], else: []
+        {sector.name, [percent(sector.tasks, report.tasks) | hours]}
+      end
+
+    ticks = shares |> Enum.flat_map(&elem(&1, 1)) |> Enum.max() |> ticks()
+    top = List.last(ticks)
+
+    axes =
+      for {name, values} <- shares do
+        details =
+          case Enum.map(values, &"#{round(&1)}%") do
+            [tasks] -> [tasks]
+            [tasks, hours] -> [tasks <> " tarefas", hours <> " horas"]
+          end
+
+        %{name: name, details: details, values: Enum.map(values, &ratio(&1, top))}
+      end
+
+    {axes, for(tick <- tl(ticks), do: {tick / top, "#{tick}%"})}
+  end
+
+  defp sector_hours?(report), do: Enum.any?(report.sectors, & &1.hours)
+
   # --------------------------------------------------------------------- Gráficos
 
   attr :id, :string, required: true
@@ -129,6 +188,7 @@ defmodule UfvisionWeb.DesempenhoLive do
   attr :field, :atom, required: true
   attr :format, :any, required: true, doc: "valor -> texto"
   attr :unit, :string, required: true
+  attr :class, :string, default: nil
 
   defp colunas(assigns) do
     max = assigns.buckets |> Enum.map(& &1[assigns.field]) |> Enum.max()
@@ -145,7 +205,7 @@ defmodule UfvisionWeb.DesempenhoLive do
       )
 
     ~H"""
-    <figure class="card grafico" id={@id}>
+    <figure class={["card grafico", @class]} id={@id}>
       <figcaption>
         <h2 class="grafico__titulo">{@title}</h2>
         <span class="texto-secundario">{@unit}</span>
@@ -183,14 +243,16 @@ defmodule UfvisionWeb.DesempenhoLive do
   attr :id, :string, required: true
   attr :title, :string, required: true
   attr :rows, :list, required: true, doc: "lista de {nome, valor}"
+  attr :total, :any, required: true, doc: "total da equipe, para a porcentagem"
   attr :format, :any, required: true
+  attr :class, :string, default: nil
 
   defp barras(assigns) do
     rows = Enum.sort_by(assigns.rows, fn {name, value} -> {-value, name} end)
     assigns = assign(assigns, rows: rows, max: rows |> Enum.map(&elem(&1, 1)) |> Enum.max())
 
     ~H"""
-    <figure class="card grafico" id={@id}>
+    <figure class={["card grafico", @class]} id={@id}>
       <figcaption>
         <h2 class="grafico__titulo">{@title}</h2>
       </figcaption>
@@ -200,12 +262,153 @@ defmodule UfvisionWeb.DesempenhoLive do
           <span class="grafico__trilho">
             <span class="grafico__barra" style={"width: #{percent(value, @max)}%"}></span>
           </span>
-          <strong>{@format.(value)}</strong>
+          <span><strong>{@format.(value)}</strong> {round(percent(value, @total))}%</span>
         </li>
       </ol>
     </figure>
     """
   end
+
+  # Desenho do radar, na escala do viewBox (420 x 370).
+  @center {210, 185}
+  @radius 120
+
+  attr :id, :string, required: true
+  attr :title, :string, required: true
+  attr :note, :string, required: true
+  attr :axes, :list, required: true, doc: "%{name: _, details: [_], values: [0 a 1 por série]}"
+  attr :rings, :list, required: true, doc: "lista de {posição de 0 a 1, rótulo ou nil}"
+  attr :series, :list, required: true, doc: "lista de {nome, classe}, na ordem dos valores"
+  attr :average, :boolean, default: false, doc: "desenha a média da equipe no meio do caminho"
+  attr :class, :string, default: nil
+
+  defp radar(assigns) do
+    assigns = assign(assigns, count: length(assigns.axes))
+
+    ~H"""
+    <figure class={["card grafico grafico--radar", @class]} id={@id}>
+      <figcaption>
+        <h2 class="grafico__titulo">{@title}</h2>
+        <span class="texto-secundario">{@note}</span>
+      </figcaption>
+      <svg class="radar" viewBox="0 0 420 370" role="img" aria-label={radar_text(@axes)}>
+        <g class="radar__grade">
+          <polygon :for={{at, _label} <- @rings} points={ring(@count, at)} />
+          <line
+            :for={index <- 0..(@count - 1)}
+            x1={x(0, 1, 0)}
+            y1={y(0, 1, 0)}
+            x2={x(index, @count, 1)}
+            y2={y(index, @count, 1)}
+          />
+        </g>
+        <polygon :if={@average} class="radar__media" points={ring(@count, 0.5)} />
+        <g :for={{{_name, class}, series} <- Enum.with_index(@series)} class={["radar__serie", class]}>
+          <polygon points={shape(@axes, series)} />
+          <circle
+            :for={{axis, index} <- Enum.with_index(@axes)}
+            cx={x(index, @count, Enum.at(axis.values, series))}
+            cy={y(index, @count, Enum.at(axis.values, series))}
+            r="4.5"
+          />
+        </g>
+        <text
+          :for={{at, label} <- @rings}
+          :if={label}
+          class="radar__marca"
+          x={x(0, 1, 0) + 5}
+          y={y(0, 1, at) + 4}
+        >
+          {label}
+        </text>
+        <g
+          :for={{axis, index} <- Enum.with_index(@axes)}
+          class="radar__eixo"
+          text-anchor={anchor(index, @count)}
+        >
+          <text
+            :for={{line, row} <- Enum.with_index([axis.name | axis.details])}
+            x={x(index, @count, 1.14)}
+            y={y(index, @count, 1.14)}
+            dy={"#{first_line(index, @count, axis) + 1.25 * row}em"}
+          >
+            {line}
+          </text>
+        </g>
+      </svg>
+      <ul :if={length(@series) > 1 or @average} class="grafico__legenda">
+        <li :for={{name, class} <- @series} class={class}>{name}</li>
+        <li :if={@average} class="grafico__legenda-media">Média da equipe</li>
+      </ul>
+    </figure>
+    """
+  end
+
+  attr :report, :map, required: true
+
+  defp radar_setores(assigns) do
+    {axes, rings} = sector_axes(assigns.report)
+    assigns = assign(assigns, axes: axes, rings: rings, hours?: sector_hours?(assigns.report))
+
+    ~H"""
+    <.radar
+      id="radar-setores"
+      title="Contribuição de cada setor"
+      note={
+        if @hours?, do: "parte das tarefas e das horas da equipe", else: "parte das tarefas da equipe"
+      }
+      class={@hours? && "grafico--alto"}
+      axes={@axes}
+      rings={@rings}
+      series={
+        [{"Tarefas entregues", nil}] ++
+          if(@hours?, do: [{"Horas na sede", "grafico--horas"}], else: [])
+      }
+    />
+    """
+  end
+
+  # O primeiro eixo aponta para cima, e os outros seguem no sentido do relógio.
+  defp angle(index, count), do: 2 * :math.pi() * index / count - :math.pi() / 2
+
+  defp x(index, count, at),
+    do: Float.round(elem(@center, 0) + @radius * at * :math.cos(angle(index, count)), 1)
+
+  defp y(index, count, at),
+    do: Float.round(elem(@center, 1) + @radius * at * :math.sin(angle(index, count)), 1)
+
+  defp ring(count, at),
+    do: Enum.map_join(0..(count - 1), " ", &"#{x(&1, count, at)},#{y(&1, count, at)}")
+
+  defp shape(axes, series) do
+    count = length(axes)
+
+    axes
+    |> Enum.with_index()
+    |> Enum.map_join(" ", fn {axis, index} ->
+      at = Enum.at(axis.values, series)
+      "#{x(index, count, at)},#{y(index, count, at)}"
+    end)
+  end
+
+  defp anchor(index, count) do
+    cos = :math.cos(angle(index, count))
+
+    cond do
+      cos > 0.3 -> "start"
+      cos < -0.3 -> "end"
+      true -> "middle"
+    end
+  end
+
+  # Em `em`: acima do desenho o texto cresce para cima; embaixo, para baixo.
+  defp first_line(index, count, axis) do
+    height = 1.25 * (1 + length(axis.details))
+    Float.round(0.9 + (:math.sin(angle(index, count)) - 1) / 2 * height, 2)
+  end
+
+  defp radar_text(axes),
+    do: Enum.map_join(axes, "; ", &"#{&1.name}: #{Enum.join(&1.details, ", ")}")
 
   @impl true
   def render(assigns) do
@@ -271,6 +474,17 @@ defmodule UfvisionWeb.DesempenhoLive do
           </dl>
 
           <div class="desempenho__graficos">
+            <.radar
+              :if={@report.profile}
+              id="radar-perfil"
+              title="Contribuição na equipe"
+              note="O meio do caminho é a média da equipe; a borda, o dobro dela ou mais."
+              class="grafico--alto"
+              axes={profile_axes(@report.profile)}
+              rings={[{0.25, nil}, {0.5, nil}, {0.75, nil}, {1.0, nil}]}
+              series={[{person_name(@scope, @current_user, @people), nil}]}
+              average
+            />
             <.colunas
               id="grafico-tarefas"
               title={"Tarefas entregues por #{@unit}"}
@@ -288,44 +502,27 @@ defmodule UfvisionWeb.DesempenhoLive do
               period={@period}
               field={:hours}
               format={&format_hours/1}
+              class="grafico--horas"
             />
+            <.radar_setores :if={@scope == :team} report={@report} />
             <.barras
               :if={@scope == :team}
               id="grafico-setores-tarefas"
               title="Tarefas entregues por setor"
               rows={Enum.map(@report.sectors, &{&1.name, &1.tasks})}
+              total={@report.tasks}
               format={&to_string/1}
             />
             <.barras
-              :if={@scope == :team && Accounts.can_view_all?(@current_user)}
+              :if={sector_hours?(@report)}
               id="grafico-setores-horas"
               title="Horas na sede por setor"
               rows={Enum.map(@report.sectors, &{&1.name, &1.hours})}
+              total={@report.hours}
               format={&format_hours/1}
+              class="grafico--horas"
             />
           </div>
-
-          <details class="desempenho__tabela">
-            <summary>Ver os números em tabela</summary>
-            <div class="tabela-wrap">
-              <table class="tabela">
-                <thead>
-                  <tr>
-                    <th>Período</th>
-                    <th>Tarefas entregues</th>
-                    <th>Horas na sede</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr :for={bucket <- Enum.reverse(@report.buckets)}>
-                    <td>{bucket_label(bucket, @period)}</td>
-                    <td>{bucket.tasks}</td>
-                    <td>{format_hours(bucket.hours)}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </details>
         </div>
       </section>
     </Layouts.app>

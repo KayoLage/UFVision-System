@@ -1119,10 +1119,12 @@
 
 :root {
   --grafico: #2f7d3f;
+  --grafico-horas: #3b6fd4;
 }
 
 :root[data-tema="escuro"] {
   --grafico: #5aa653;
+  --grafico-horas: #4f86d8;
 }
 
 .desempenho__filtros {
@@ -1188,9 +1190,124 @@
   padding: 20px 22px;
 }
 
+/* Tarefas em verde e horas em azul, em todos os gráficos. */
+.grafico--horas {
+  --grafico: var(--grafico-horas);
+}
+
 .grafico__titulo {
   margin: 0;
   font-size: 1.05rem;
+}
+
+/* Radar: ao lado de dois gráficos empilhados, ocupa a altura dos dois. */
+.grafico--alto {
+  grid-row: span 2;
+}
+
+.grafico--radar {
+  display: flex;
+  flex-direction: column;
+}
+
+.radar {
+  width: 100%;
+  max-width: 560px;
+  margin: auto;
+  padding-top: 14px;
+  overflow: visible; /* no celular a letra cresce e passa um pouco da borda */
+}
+
+.radar__grade {
+  fill: none;
+  stroke: var(--borda-forte);
+  stroke-width: 1;
+}
+
+.radar__media {
+  fill: none;
+  stroke: var(--texto-suave);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.radar__serie {
+  transform-origin: 210px 185px;
+  animation: radar-abre 0.5s ease-out backwards;
+}
+
+.radar__serie polygon {
+  fill: color-mix(in srgb, var(--grafico) 20%, transparent);
+  stroke: var(--grafico);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.radar__serie circle {
+  fill: var(--grafico);
+  stroke: var(--superficie);
+  stroke-width: 2;
+}
+
+.radar__marca {
+  fill: var(--texto-suave);
+  font-size: 10.5px;
+  /* contorno da cor do cartão, para ler por cima do desenho */
+  stroke: var(--superficie);
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+
+.radar__eixo {
+  fill: var(--texto-suave);
+  font-size: 13px;
+}
+
+.radar__eixo text:first-child {
+  fill: var(--texto);
+  font-weight: 700;
+}
+
+.grafico__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 20px;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--texto-suave);
+  font-size: 0.88rem;
+  list-style: none;
+}
+
+.grafico__legenda li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grafico__legenda li::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--grafico);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--grafico) 20%, transparent);
+}
+
+.grafico__legenda .grafico__legenda-media::before {
+  height: 0;
+  border: 0;
+  border-top: 2px dashed var(--texto-suave);
+  border-radius: 0;
+  background: none;
+}
+
+@keyframes radar-abre {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
 }
 
 /* Área do desenho: a esquerda guarda os números do eixo, e embaixo, as semanas. */
@@ -1260,6 +1377,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .grafico__coluna .grafico__barra,
+  .radar__serie,
   .status-ponto__luz.dentro {
     animation: none;
   }
@@ -1341,24 +1459,40 @@
   align-items: center;
 }
 
+.grafico__setores li > span:last-child {
+  color: var(--texto-suave);
+  font-size: 0.88rem;
+}
+
+.grafico__setores strong {
+  margin-right: 4px;
+  color: var(--texto);
+  font-size: 1rem;
+}
+
 .grafico__trilho .grafico__barra {
   height: 16px;
   border-radius: 0 4px 4px 0;
 }
 
-.desempenho__tabela {
-  margin-top: 18px;
-}
-
-.desempenho__tabela summary {
-  margin-bottom: 12px;
-  color: var(--link);
-  font-weight: 600;
-  cursor: pointer;
-}
-
 @media (max-width: 760px) {
   .desempenho__graficos {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grafico--alto {
+    grid-row: auto;
+  }
+
+  .radar {
+    margin-block: 16px;
+  }
+
+  .radar__eixo {
+    font-size: 16px;
+  }
+
+  .radar__marca {
+    font-size: 14px;
   }
 }

@@ -28,9 +28,11 @@ defmodule Ufvision.PerformanceTest do
 
   setup do
     %{
-      head: user_fixture(%{role: :sector_head, sector: "Software"}),
-      member: user_fixture(%{role: :member, sector: "Software"}),
-      other: user_fixture(%{role: :member, sector: "Mecânica"})
+      captain: user_fixture(%{name: "Ana", role: :captain, sector: "Capitania"}),
+      head: user_fixture(%{name: "Davi", role: :sector_head, sector: "Software"}),
+      other_head: user_fixture(%{name: "Bia", role: :sector_head, sector: "Mecânica"}),
+      member: user_fixture(%{name: "Caio", role: :member, sector: "Software"}),
+      other: user_fixture(%{name: "Eva", role: :member, sector: "Mecânica"})
     }
   end
 
@@ -87,20 +89,107 @@ defmodule Ufvision.PerformanceTest do
     assert {report.on_time, report.with_deadline, report.tasks} == {1, 2, 3}
   end
 
-  test "todos veem a equipe; as horas de outra pessoa, só os capitães", ctx do
+  test "o capitão geral vê qualquer pessoa", ctx do
+    delivered(ctx.other, @now)
+    visit(ctx.other, ~U[2026-12-15 12:00:00Z], 4)
+
+    assert {:ok, %{tasks: 1, hours: 4.0}} =
+             Performance.report(ctx.captain, ctx.other.id, :week, @now)
+
+    for person <- [ctx.captain, ctx.head, ctx.other_head, ctx.member],
+        do: assert({:ok, _} = Performance.report(ctx.captain, person.id, :week, @now))
+  end
+
+  test "o capitão de setor vê os membros do seu setor e a si mesmo, e mais ninguém", ctx do
+    delivered(ctx.member, @now)
+
+    assert {:ok, %{tasks: 1}} = Performance.report(ctx.head, ctx.member.id, :week, @now)
+    assert {:ok, %{tasks: 0}} = Performance.report(ctx.head, ctx.head.id, :week, @now)
+
+    for person <- [ctx.other, ctx.captain, ctx.other_head],
+        do: assert({:error, :forbidden} = Performance.report(ctx.head, person.id, :week, @now))
+  end
+
+  test "o membro só vê a si mesmo", ctx do
+    colleague = user_fixture(%{role: :member, sector: "Software"})
+    assert {:ok, _} = Performance.report(ctx.member, ctx.member.id, :week, @now)
+
+    for person <- [colleague, ctx.other, ctx.head, ctx.captain],
+        do: assert({:error, :forbidden} = Performance.report(ctx.member, person.id, :week, @now))
+  end
+
+  test "pessoa que não existe dá a mesma resposta de pessoa proibida", ctx do
+    for viewer <- [ctx.captain, ctx.head, ctx.member],
+        do: assert({:error, :forbidden} = Performance.report(viewer, 0, :week, @now))
+  end
+
+  test "list_people traz quem cada cargo pode abrir, em ordem alfabética", ctx do
+    names = fn viewer -> Enum.map(Performance.list_people(viewer), & &1.name) end
+
+    assert names.(ctx.captain) == ~w(Ana Bia Caio Davi Eva)
+    assert names.(ctx.head) == ~w(Caio Davi)
+    assert names.(ctx.member) == ~w(Caio)
+  end
+
+  test "todos veem o total da equipe; as horas por setor, só o capitão geral", ctx do
     delivered(ctx.member, @now)
     delivered(ctx.other, @now)
     visit(ctx.other, ~U[2026-12-15 12:00:00Z], 4)
 
-    {:ok, team} = Performance.report(ctx.member, :team, :week, @now)
-    assert team.tasks == 2 and team.hours == 4.0
-    assert %{tasks: 1, hours: nil} = Enum.find(team.sectors, &(&1.name == "Mecânica"))
-    assert {:error, :forbidden} = Performance.report(ctx.member, ctx.other.id, :week, @now)
+    for viewer <- [ctx.head, ctx.member] do
+      {:ok, team} = Performance.report(viewer, :team, :week, @now)
+      assert team.tasks == 2 and team.hours == 4.0
+      assert %{tasks: 1} = Enum.find(team.sectors, &(&1.name == "Mecânica"))
+      assert Enum.all?(team.sectors, &(&1.hours == nil))
+    end
 
-    {:ok, team} = Performance.report(ctx.head, :team, :week, @now)
-    assert %{hours: 4.0} = Enum.find(team.sectors, &(&1.name == "Mecânica"))
+    {:ok, team} = Performance.report(ctx.captain, :team, :week, @now)
+    assert %{tasks: 1, hours: 4.0} = Enum.find(team.sectors, &(&1.name == "Mecânica"))
+    assert Enum.find(team.sectors, &(&1.name == "Capitania")).hours == 0.0
+  end
 
-    assert {:ok, %{tasks: 1, hours: 4.0}} =
-             Performance.report(ctx.head, ctx.other.id, :week, @now)
+  test "o perfil compara a pessoa com a média de toda a equipe, no mesmo período", ctx do
+    delivered(ctx.member, @now, ~D[2026-12-16])
+    delivered(ctx.member, @now, ~D[2026-12-15])
+    delivered(ctx.member, @now)
+    delivered(ctx.other, @now, ~D[2026-12-20])
+    delivered(ctx.other, @now, ~D[2026-12-20])
+    # fora da semana: não entra nem na pessoa nem na média
+    delivered(ctx.member, ~U[2026-12-01 12:00:00Z], ~D[2026-12-01])
+    delivered(ctx.other, ~U[2026-12-01 12:00:00Z], ~D[2026-12-01])
+    visit(ctx.member, ~U[2026-12-01 12:00:00Z], 8)
+
+    visit(ctx.member, ~U[2026-12-14 12:00:00Z], 2)
+    visit(ctx.other, ~U[2026-12-15 12:00:00Z], 3)
+
+    # são 5 pessoas na equipe; no prazo, 1 de 2 da pessoa e 3 de 4 da equipe
+    assert report(ctx.member, :week).profile == %{
+             tasks: {3, 1.0},
+             on_time: {50.0, 75.0},
+             hours: {2.0, 1.0},
+             days: {1, 0.4}
+           }
+
+    assert {:ok, %{profile: nil}} = Performance.report(ctx.member, :team, :week, @now)
+  end
+
+  test "os dias do perfil são dias diferentes, no horário de Brasília", ctx do
+    visit(ctx.member, ~U[2026-12-14 12:00:00Z], 1)
+    visit(ctx.member, ~U[2026-12-14 18:00:00Z], 1)
+    # 22h30 do dia 14 em Brasília, já dia 15 em UTC
+    visit(ctx.member, ~U[2026-12-15 01:30:00Z], 1)
+    visit(ctx.member, ~U[2026-12-15 12:00:00Z], 1)
+    # mesmo dia de outra pessoa: conta para ela também
+    visit(ctx.other, ~U[2026-12-14 12:00:00Z], 1)
+
+    assert report(ctx.member, :week).profile.days == {2, 0.6}
+  end
+
+  test "sem tarefa com prazo, o perfil não tem o eixo do prazo", ctx do
+    delivered(ctx.member, @now)
+    delivered(ctx.other, @now, ~D[2026-12-16])
+
+    assert report(ctx.member, :week).profile.on_time == nil
+    assert report(ctx.other, :week).profile.on_time == {100.0, 100.0}
   end
 end
