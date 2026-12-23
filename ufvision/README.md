@@ -18,6 +18,9 @@ mix precommit        # compila sem avisos, formata e roda os testes (usar antes 
 
 Depois de um `git pull`, rode `mix ecto.migrate` se houver migrations novas.
 
+Para ver o site cheio (pessoas fictícias, pontos, tarefas e reuniões dos últimos meses), rode
+`mix run priv/repo/demo.exs`. Só para desenvolvimento.
+
 Contas de demonstração (somente dev; senha `12345678`):
 
 | E-mail | Cargo |
@@ -75,7 +78,7 @@ lib/ufvision/            regras de negócio: Accounts, Attendance (+ EntryForm, 
                          Contact, Clock, RateLimiter
 lib/ufvision_web/        camada web: router, Auth (plugs), controllers, templates HEEx, layouts,
                          Pagination
-priv/repo/               migrations e seeds
+priv/repo/               migrations, seeds e dados de exemplo (demo.exs)
 priv/static/css/         estilos (base.css: tokens de cor dos temas claro/escuro e componentes;
                          pages.css: páginas)
 priv/static/images/      logo, fotos da equipe (fotos/) e logos de patrocinadores (patrocinadores/)
