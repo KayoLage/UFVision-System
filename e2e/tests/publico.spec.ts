@@ -301,12 +301,16 @@ test("o jacaré e o olho da marca piscam no mesmo instante", async ({ page }) =>
 });
 
 test("o jacaré olha para um lado e para o outro", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
+  const pupila = () => page.evaluate(() => document.querySelector(".hero__pupila")!.getBoundingClientRect().x);
 
-  // Para a animação em um instante e mede onde está a pupila, sem o jacaré flutuar.
-  const pupila = (instante: number) =>
-    page.evaluate((instante) => {
+  // Os testes rodam com as animações desligadas: a pupila fica parada no meio.
+  const centro = await pupila();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+
+  // Para a animação em um instante, sem o jacaré flutuar, e mede onde está a pupila.
+  const em = async (instante: number) => {
+    await page.evaluate((instante) => {
       for (const a of document.getAnimations() as CSSAnimation[]) {
         if (a.animationName === "hero-paira") a.cancel();
         if (a.animationName === "jacare-olha") {
@@ -314,11 +318,11 @@ test("o jacaré olha para um lado e para o outro", async ({ page }) => {
           a.currentTime = instante;
         }
       }
-      return document.querySelector(".hero__pupila")!.getBoundingClientRect().x;
     }, instante);
+    return pupila();
+  };
 
-  const centro = await pupila(0);
-  expect(await pupila(3_800)).toBeLessThan(centro - 5);
-  expect(await pupila(5_700)).toBeGreaterThan(centro + 5);
-  expect(await pupila(9_000)).toBe(centro);
+  expect(await em(200)).toBeLessThan(centro - 5);
+  expect(await em(1_400)).toBeGreaterThan(centro + 5);
+  expect(await em(2_600)).toBeLessThan(centro - 5);
 });

@@ -146,25 +146,20 @@
   animation-name: palpebra-pisca;
 }
 
-/* Entre uma piscada e outra, o jacaré olha para um lado e para o outro. */
+/* O jacaré olha para um lado e para o outro o tempo todo. */
 .hero__pupila {
-  animation: jacare-olha 12s 2s ease-in-out infinite;
+  animation: jacare-olha 2.4s ease-in-out infinite;
 }
 
 /* Desliza pela borda de baixo do olho, que é inclinada (medidas na escala do SVG). */
 @keyframes jacare-olha {
   0%,
-  6%,
-  40%,
+  20%,
   100% {
-    transform: none;
-  }
-  10%,
-  20% {
     transform: translate(-61px, 25px);
   }
-  26%,
-  36% {
+  50%,
+  70% {
     transform: translate(83px, -34px);
   }
 }
