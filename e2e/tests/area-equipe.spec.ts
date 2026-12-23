@@ -54,6 +54,10 @@ test.describe("Área da equipe", () => {
     const form = page.locator("#form-usuario");
     await form.getByLabel("Nome").fill("Membro Novo E2E");
     await form.getByLabel("E-mail").fill(email);
+    // A matrícula só aceita de 0 a 9: o resto nem aparece no campo.
+    const matricula = form.getByLabel("Matrícula UFV (opcional)");
+    await matricula.pressSequentially("a9-8.b7 6");
+    await expect(matricula).toHaveValue("9876");
     // O cargo só é perguntado para a Capitania.
     await form.getByLabel("Setor").selectOption("Capitania");
     await expect(form.getByLabel("Cargo na Capitania")).toBeVisible();

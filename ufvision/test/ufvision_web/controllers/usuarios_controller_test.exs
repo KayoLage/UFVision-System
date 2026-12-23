@@ -317,6 +317,11 @@ defmodule UfvisionWeb.UsuariosControllerTest do
 
       for {typed, error} <- [
             {"ES4321", "use só os números"},
+            {"4321a", "use só os números"},
+            {"43.21", "use só os números"},
+            {"43 21", "use só os números"},
+            {"-4321", "use só os números"},
+            {"４３２１", "use só os números"},
             {"12", "use só os números"},
             {"4321", "já está em outra conta"}
           ] do

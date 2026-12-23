@@ -350,6 +350,17 @@ function iniciarPiscada() {
     .catch(() => {}) // animação cancelada: não há o que acertar
 }
 
+// Campos só de números (matrícula): o que não for de 0 a 9 nem aparece. O servidor
+// confere de novo.
+function iniciarSoNumeros() {
+  document.querySelectorAll("[data-so-numeros]").forEach((campo) => {
+    campo.addEventListener("input", () => {
+      const numeros = campo.value.replace(/[^0-9]/g, "")
+      if (numeros !== campo.value) campo.value = numeros
+    })
+  })
+}
+
 function iniciar() {
   iniciarTema()
   iniciarMenu()
@@ -361,6 +372,7 @@ function iniciar() {
   iniciarHorarios()
   iniciarDatas()
   iniciarPiscada()
+  iniciarSoNumeros()
 }
 
 if (document.readyState === "loading") {
