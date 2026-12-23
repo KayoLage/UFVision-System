@@ -1034,19 +1034,38 @@ a.evento:hover .evento__titulo {
 .calendario__legenda {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin: 18px 0 0;
 }
 
 .calendario__legenda .evento {
   margin: 0;
+  padding: 6px 12px;
+  font-size: 1rem;
 }
 
-/* Tablet: colunas estreitas, o setor desce para baixo da foto em vez de vazar */
-@media (max-width: 1000px) {
-  .calendario-semana .evento__detalhe {
-    flex-wrap: wrap;
+/* Com espaço, a legenda fica ao lado do calendário e acompanha a rolagem. */
+@media (min-width: 1100px) {
+  .calendario {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: start;
   }
+
+  .calendario__legenda {
+    position: sticky;
+    top: 90px;
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0;
+  }
+}
+
+/* Colunas estreitas: o que não cabe ao lado da foto desce para baixo dela */
+.calendario-semana .evento__detalhe {
+  flex-wrap: wrap;
 }
 
 /* Celular: no mês, cada item vira um ponto e tocar no dia abre a lista dele;
