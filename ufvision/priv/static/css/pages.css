@@ -100,14 +100,16 @@
 
 /* O botão principal usa o amarelo do olho. */
 .hero .btn--destaque,
-.secao--foto .btn--destaque {
+.secao--foto .btn--destaque,
+.topo-foto .btn--destaque {
   background: #f8b616;
   border-color: #f8b616;
   color: #15120e;
 }
 
 .hero .btn--destaque:hover,
-.secao--foto .btn--destaque:hover {
+.secao--foto .btn--destaque:hover,
+.topo-foto .btn--destaque:hover {
   background: #ffcb45;
   border-color: #ffcb45;
 }
@@ -1144,6 +1146,68 @@
   }
 }
 
+/* Topo de página com foto: o texto à esquerda, sobre o verde, e a foto à direita */
+
+.topo-foto {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: 440px;
+  overflow: hidden;
+  background: linear-gradient(100deg, #0b1c0c, #12331a 60%);
+  color: #fff;
+}
+
+.topo-foto__imagem {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: 60%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  mask-image: linear-gradient(90deg, transparent, #000 28%);
+}
+
+.topo-foto__texto {
+  max-width: min(440px, 42%);
+  padding: 48px 0;
+}
+
+.topo-foto h1 {
+  margin-bottom: 8px;
+  color: #fff;
+}
+
+.topo-foto p {
+  margin: 0;
+  color: #dcebd6;
+  font-size: 1.1rem;
+}
+
+.topo-foto .btn {
+  margin-top: 24px;
+}
+
+@media (max-width: 760px) {
+  .topo-foto {
+    min-height: 0;
+  }
+
+  .topo-foto__imagem {
+    position: static;
+    width: 100%;
+    height: auto;
+    mask-image: linear-gradient(#000 75%, transparent);
+  }
+
+  .topo-foto__texto {
+    max-width: none;
+    padding: 4px 0 36px;
+  }
+}
+
 /* Home: setores ------------------------------------------------------ */
 
 .setores {
@@ -1302,6 +1366,12 @@
 .edital__texto {
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.edital__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .edital__anteriores {
