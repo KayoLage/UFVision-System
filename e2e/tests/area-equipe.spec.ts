@@ -12,6 +12,34 @@ test.describe("Área da equipe", () => {
     }
   });
 
+  test("nome comprido termina em … e não quebra a barra de cima", async ({ page }) => {
+    await entrar(page, CONTAS.capitao);
+    // página sem LiveView: ele redesenharia a barra e apagaria o nome posto abaixo
+    await page.goto("/horas");
+    const usuario = page.locator(".nav__usuario");
+    await expect(usuario).toHaveAttribute("title", "Kayo Lage · Capitão Geral");
+
+    const nome = usuario.locator("strong");
+    await nome.evaluate((el) => {
+      el.textContent =
+        "Maximiliano Bartolomeu de Albuquerque Cavalcanti Figueiredo dos Santos Vasconcelos";
+    });
+
+    // 160%: quem aumenta só o tamanho do texto no navegador
+    for (const [largura, letra] of [[1500, "100%"], [1920, "160%"]] as const) {
+      await page.setViewportSize({ width: largura, height: 700 });
+      await page.evaluate((tamanho) => (document.documentElement.style.fontSize = tamanho), letra);
+
+      const meio = async (texto: string) => {
+        const caixa = (await page.locator("#nav").getByText(texto, { exact: true }).boundingBox())!;
+        return Math.round(caixa.y + caixa.height / 2);
+      };
+      expect(await meio("Sair"), `${largura} ${letra}`).toBe(await meio("Bater ponto"));
+      expect(await nome.evaluate((el) => el.scrollWidth > el.clientWidth), "cortado").toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(largura);
+    }
+  });
+
   test("capitão cria um membro, que troca a senha provisória no 1º acesso", async ({ page }) => {
     // E-mail único: o teste pode rodar de novo sem recriar o banco (ex.: retry no CI).
     const email = `novo.membro.${Date.now()}@ufvision.com`;

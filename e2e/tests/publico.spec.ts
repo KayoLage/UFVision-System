@@ -154,14 +154,26 @@ test.describe("Páginas públicas", () => {
 test("o jacaré e o olho da marca piscam no mesmo instante", async ({ page }) => {
   // os testes rodam com as animações desligadas (playwright.config.ts)
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  const inicios = () =>
-    page.evaluate(() =>
-      document
+  // Imita o navegador que começa a pálpebra meio segundo depois: no computador
+  // rápido o atraso às vezes não acontece, e o teste passaria sem provar nada.
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const palpebra = document
         .getAnimations()
-        .filter((a) => /-pisca$/.test((a as CSSAnimation).animationName))
-        .map((a) => a.startTime),
+        .find((a) => (a as CSSAnimation).animationName === "palpebra-pisca");
+      palpebra?.ready.then(() => (palpebra.startTime = Number(palpebra.startTime) + 500));
+    });
+  });
+  await page.goto("/");
+  // Antes de começar, as duas têm início nulo: comparar cedo daria sempre "iguais".
+  const [olho, palpebra] = await page.evaluate(async () => {
+    const piscadas = ["olho-pisca", "palpebra-pisca"].map((nome) =>
+      document.getAnimations().find((a) => (a as CSSAnimation).animationName === nome)!,
     );
-  await expect.poll(async () => new Set(await inicios()).size).toBe(1);
-  expect(await inicios()).toHaveLength(2);
+    await Promise.all(piscadas.map((a) => a.ready));
+    await new Promise((pronto) => setTimeout(pronto, 100));
+    return piscadas.map((a) => a.startTime);
+  });
+  expect(olho).toEqual(expect.any(Number));
+  expect(palpebra).toBe(olho);
 });

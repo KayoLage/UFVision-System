@@ -310,7 +310,9 @@ p {
   display: flex;
   align-items: center;
   gap: 8px; /* espaço igual entre todos os itens (links, tema, Entrar/Sair) */
+  flex: 1;
   flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .nav a,
@@ -380,9 +382,15 @@ p {
   display: block;
 }
 
-/* Nome e cargo de quem está logado: no fluxo do menu (antes era centralizado
-   com position: absolute e passou a encobrir os links quando o menu cresceu). */
+/* Nome e cargo de quem está logado, um sobre o outro. Reserva 7em e cresce até o
+   tamanho do texto só com o espaço que sobra dos links: nome comprido termina em
+   "…" em vez de empurrar o "Sair" para outra linha. */
 .nav__usuario {
+  display: grid;
+  flex: 1 1 7em;
+  min-width: 0;
+  max-width: max-content;
+  box-sizing: border-box;
   color: var(--verde-claro);
   font-size: 0.85rem;
   line-height: 1.25;
@@ -397,6 +405,11 @@ p {
   .nav__usuario {
     display: none;
   }
+}
+
+.nav__usuario > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav__usuario strong {
@@ -501,6 +514,7 @@ p {
 
   .nav {
     display: none;
+    flex: none;
     width: 100%;
     flex-direction: column;
     align-items: stretch;
@@ -516,9 +530,12 @@ p {
   }
 
   .nav__usuario {
+    flex: none;
+    max-width: none;
     border-left: none;
     margin: 4px 0;
     white-space: normal;
+    overflow-wrap: anywhere;
     text-align: center;
   }
 
