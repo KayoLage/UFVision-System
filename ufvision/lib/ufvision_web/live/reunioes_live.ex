@@ -178,13 +178,6 @@ defmodule UfvisionWeb.ReunioesLive do
 
   defp checked?(field), do: Phoenix.HTML.Form.normalize_value("checkbox", field.value)
 
-  # "Sala 3 · Online"
-  defp place(meeting) do
-    [meeting.in_person && (meeting.location || "Presencial"), meeting.online && "Online"]
-    |> Enum.filter(& &1)
-    |> Enum.join(" · ")
-  end
-
   attr :id, :string, required: true
   attr :meetings, :list, required: true
   attr :sectors, :map, required: true

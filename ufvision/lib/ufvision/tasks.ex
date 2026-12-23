@@ -38,10 +38,20 @@ defmodule Ufvision.Tasks do
 
   @doc "Tarefas na ordem do quadro. `sector` nil traz as de todos os setores."
   def list_tasks(sector \\ nil) do
-    query = from t in Task, order_by: [t.position, t.id], preload: :assignee
-    query = if sector, do: where(query, sector: ^sector), else: query
-    Repo.all(query)
+    from(t in for_sector(sector), order_by: [t.position, t.id]) |> Repo.all()
   end
+
+  @doc "Tarefas com prazo de `first` a `last`, na ordem dos prazos. `sector` nil: todas."
+  def list_due(sector, %Date{} = first, %Date{} = last) do
+    from(t in for_sector(sector),
+      where: t.due_on >= ^first and t.due_on <= ^last,
+      order_by: [t.due_on, t.id]
+    )
+    |> Repo.all()
+  end
+
+  defp for_sector(nil), do: from(t in Task, preload: :assignee)
+  defp for_sector(sector), do: from(t in for_sector(nil), where: t.sector == ^sector)
 
   @doc "Tarefa por id (com responsável e criador), ou `nil`."
   def get_task(id) do

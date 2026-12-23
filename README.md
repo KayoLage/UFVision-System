@@ -29,6 +29,7 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 - Quadro de tarefas (Kanban) por setor: um card por setor, com resumo e progresso, que abre e mostra o quadro dele; cartões com responsável e prazo, arrastar entre "A fazer", "Em andamento" e "Concluído", com atualização ao vivo para quem está com o quadro aberto
 - Desempenho: gráficos de tarefas entregues e horas na sede (semana, mês, semestre, ano ou tudo), individuais e da equipe toda, para todos os membros; o capitão geral também vê os de cada pessoa, e o capitão de setor, os dos membros do seu setor
 - Reuniões: os capitães marcam para um, alguns ou todos os setores, presencial, online ou os dois, com pauta e observações; aparecem na página Reuniões, com filtro por setor
+- Calendário: prazos das tarefas e reuniões por mês, semana ou dia, com filtro por setor
 - Aplicativo no celular: o site pode ser instalado pelo navegador ("Adicionar à tela inicial"); precisa de internet
 - Justificativa de faltas em reuniões, ligada à reunião marcada ou só a uma data
 - Editais do Processo Seletivo: publicados pelo Capitão Geral; abrem e encerram sozinhos pelas datas

@@ -1,0 +1,124 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:calendario}>
+  <section class="secao">
+    <div class="container container--tabela">
+      <h1>Calendário</h1>
+      <p class="texto-secundario">Prazos das tarefas e reuniões da equipe.</p>
+
+      <.filtro_setores
+        path={~p"/calendario"}
+        params={query(@view, @date)}
+        filter={@filter}
+        sectors={@sectors}
+      />
+
+      <div class="calendario__topo">
+        <% {_, _, _, previous, next} = List.keyfind(@views, @view, 0) %>
+        <.link
+          patch={calendar_path(@view, step(@date, @view, -1), @filter)}
+          class="calendario__seta"
+          aria-label={previous}
+          title={previous}
+        >
+          ‹
+        </.link>
+        <.link
+          patch={calendar_path(@view, step(@date, @view, 1), @filter)}
+          class="calendario__seta"
+          aria-label={next}
+          title={next}
+        >
+          ›
+        </.link>
+        <h2 id="periodo" aria-live="polite">{title(@view, @date)}</h2>
+
+        <nav class="filtros" aria-label="Visualização">
+          <.link :if={@date != @today} patch={calendar_path(@view, @today, @filter)}>
+            Hoje
+          </.link>
+          <.link
+            :for={{view, _param, label, _, _} <- @views}
+            patch={calendar_path(view, @date, @filter)}
+            aria-current={@view == view && "true"}
+          >
+            {label}
+          </.link>
+        </nav>
+      </div>
+
+      <table :if={@view == :month} class="calendario-mes">
+        <caption class="sr-only">{title(@view, @date)}</caption>
+        <thead>
+          <tr>
+            <th :for={day <- Enum.take(@days, 7)} scope="col">{weekday_abbr(day)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :for={week <- Enum.chunk_every(@days, 7)}>
+            <td
+              :for={day <- week}
+              id={"dia-#{day}"}
+              class={[day.month != @date.month && "fora", day == @today && "hoje"]}
+            >
+              <% items = @items[day] || [] %>
+              <.link
+                patch={calendar_path(:day, day, @filter)}
+                class="calendario__numero"
+                aria-label={day_label(day, items)}
+                aria-current={day == @today && "date"}
+              >
+                {day.day}
+              </.link>
+              <ul :if={items != []}>
+                <li :for={item <- Enum.take(items, @per_cell)}>
+                  <.evento item={item} sectors={@sectors} today={@today} filter={@filter} />
+                </li>
+              </ul>
+              <.link
+                :if={length(items) > @per_cell}
+                patch={calendar_path(:day, day, @filter)}
+                class="calendario__mais"
+              >
+                mais {length(items) - @per_cell}
+              </.link>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <ol :if={@view == :week} class="calendario-semana">
+        <li :for={day <- @days} id={"dia-#{day}"} class={day == @today && "hoje"}>
+          <% items = @items[day] || [] %>
+          <.link
+            patch={calendar_path(:day, day, @filter)}
+            class="calendario-semana__dia"
+            aria-label={day_label(day, items)}
+            aria-current={day == @today && "date"}
+          >
+            {weekday_abbr(day)} <strong>{day.day}</strong>
+          </.link>
+          <ul :if={items != []}>
+            <li :for={item <- items}>
+              <.evento item={item} sectors={@sectors} today={@today} filter={@filter} details />
+            </li>
+          </ul>
+        </li>
+      </ol>
+
+      <div :if={@view == :day} id={"dia-#{@date}"} class="calendario-dia">
+        <p :if={@items == %{}} class="texto-secundario">Nada marcado para este dia.</p>
+        <ul :if={@items != %{}}>
+          <li :for={item <- @items[@date]}>
+            <.evento item={item} sectors={@sectors} today={@today} filter={@filter} details />
+          </li>
+        </ul>
+      </div>
+
+      <p class="calendario__legenda" aria-hidden="true">
+        <span class="evento evento--reuniao">Reunião</span>
+        <span class="evento evento--tarefa">Prazo de tarefa</span>
+        <span class="evento evento--tarefa evento--atrasada">Atrasada</span>
+        <span class="evento evento--tarefa evento--feita">Entregue</span>
+      </p>
+    </div>
+  </section>
+</Layouts.app>

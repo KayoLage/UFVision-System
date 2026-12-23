@@ -70,6 +70,9 @@ defmodule UfvisionWeb.Layouts do
             <.link href={~p"/ponto"} class={nav_class(@active == :ponto)}>Bater ponto</.link>
             <.link href={~p"/tarefas"} class={nav_class(@active == :tarefas)}>Tarefas</.link>
             <.link href={~p"/reunioes"} class={nav_class(@active == :reunioes)}>Reuniões</.link>
+            <.link href={~p"/calendario"} class={nav_class(@active == :calendario)}>
+              Calendário
+            </.link>
             <.link href={~p"/horas"} class={nav_class(@active == :horas)}>Horas</.link>
             <.link href={~p"/faltas"} class={nav_class(@active == :faltas)}>Faltas</.link>
             <.link href={~p"/desempenho"} class={nav_class(@active == :desempenho)}>

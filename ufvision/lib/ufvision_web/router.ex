@@ -74,6 +74,8 @@ defmodule UfvisionWeb.Router do
       live "/reunioes/nova", ReunioesLive, :new
       live "/reunioes/:id", ReunioesLive, :show
 
+      live "/calendario", CalendarioLive
+
       live "/desempenho", DesempenhoLive
       live "/mensagens", MensagensLive
 

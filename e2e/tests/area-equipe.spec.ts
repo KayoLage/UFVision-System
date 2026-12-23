@@ -46,12 +46,19 @@ test.describe("Área da equipe", () => {
     await nome.evaluate((el) => {
       el.textContent =
         "Maximiliano Bartolomeu de Albuquerque Cavalcanti Figueiredo dos Santos Vasconcelos";
+      // com foto sobra ainda menos espaço
+      const foto = new Image();
+      foto.className = "nav__foto";
+      el.before(foto);
     });
 
     // 160%: quem aumenta só o tamanho do texto no navegador
-    for (const [largura, letra] of [[1500, "100%"], [1920, "160%"]] as const) {
+    for (const [largura, letra] of [[1500, "100%"], [1900, "160%"]] as const) {
       await page.setViewportSize({ width: largura, height: 700 });
-      await page.evaluate((tamanho) => (document.documentElement.style.fontSize = tamanho), letra);
+      await page.evaluate((tamanho) => {
+        document.documentElement.style.fontSize = tamanho;
+        document.body.style.fontSize = "1rem"; // o corpo tem tamanho próprio
+      }, letra);
 
       const meio = async (texto: string) => {
         const caixa = (await page.locator("#nav").getByText(texto, { exact: true }).boundingBox())!;

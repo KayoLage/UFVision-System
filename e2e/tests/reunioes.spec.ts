@@ -54,3 +54,16 @@ test("chefe marca reunião de dois setores, que aparece só para os convidados",
     await expect(page.locator(".reunioes").getByText(titulo)).toHaveCount(aparece);
   }
 });
+
+test("no celular, tocar em qualquer ponto do dia abre a lista dele", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await entrar(page, CONTAS.capitao);
+  await page.goto("/calendario?ver=mes&dia=2027-03-17");
+  await expect(page.locator(".phx-connected").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  const dia = page.locator("#dia-2027-03-10");
+  const { width, height } = (await dia.boundingBox())!;
+  await dia.click({ position: { x: width - 6, y: height - 6 } });
+  await expect(page.getByRole("heading", { name: "Quarta-feira, 10 de março de 2027" })).toBeVisible();
+});

@@ -53,6 +53,17 @@ defmodule Ufvision.Meetings do
     |> Repo.all()
   end
 
+  @doc "Reuniões que começam de `first` a `last` (dias de Brasília). `sector` nil: todas."
+  def list_between(sector, %Date{} = first, %Date{} = last) do
+    from(m in for_sector(sector),
+      where: m.starts_at >= ^midnight(first) and m.starts_at < ^midnight(Date.add(last, 1)),
+      order_by: [m.starts_at, m.id]
+    )
+    |> Repo.all()
+  end
+
+  defp midnight(date), do: date |> NaiveDateTime.new!(~T[00:00:00]) |> Clock.local_to_utc()
+
   @doc """
   Reuniões em que `user` pode justificar falta: convidaram um setor dele e são de
   hoje ou dos últimos #{@justifiable_days} dias.

@@ -75,6 +75,7 @@ defmodule UfvisionWeb.TeamComponents do
   def parse_filter(_other, _sectors, _captain), do: nil
 
   attr :path, :string, required: true, doc: "caminho da tela, sem query"
+  attr :params, :list, default: [], doc: "o que mais vai na query, para não se perder ao filtrar"
   attr :filter, :string, default: nil
   attr :sectors, :map, required: true
 
@@ -83,10 +84,15 @@ defmodule UfvisionWeb.TeamComponents do
 
     ~H"""
     <nav class="setores-filtro" aria-label="Filtrar por setor">
-      <.link patch={"#{@path}?setor=#{@all}"} aria-current={is_nil(@filter) && "true"}>Todos</.link>
+      <.link
+        patch={"#{@path}?#{URI.encode_query([setor: @all] ++ @params)}"}
+        aria-current={is_nil(@filter) && "true"}
+      >
+        Todos
+      </.link>
       <.link
         :for={{name, sector} <- @sectors}
-        patch={"#{@path}?#{URI.encode_query(setor: name)}"}
+        patch={"#{@path}?#{URI.encode_query([setor: name] ++ @params)}"}
         aria-current={@filter == name && "true"}
         style={"--cor-setor: #{sector.color}"}
       >
@@ -150,6 +156,13 @@ defmodule UfvisionWeb.TeamComponents do
       <strong>{@date.day}</strong>{UfvisionWeb.Formatters.month_abbr(@date)}
     </time>
     """
+  end
+
+  @doc ~S|"Sala 3 · Online"|
+  def place(meeting) do
+    [meeting.in_person && (meeting.location || "Presencial"), meeting.online && "Online"]
+    |> Enum.filter(& &1)
+    |> Enum.join(" · ")
   end
 
   @doc ~S|Setores convidados, ou "Geral" quando são todos.|

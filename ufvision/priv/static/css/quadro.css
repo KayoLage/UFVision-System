@@ -792,3 +792,296 @@ button.setor-card__resumo:focus-visible {
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+/* Calendário (live/calendario_live.ex) ------------------------------ */
+
+.calendario__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.calendario__topo h2 {
+  flex: 1 1 8em;
+  margin: 0 0 0 6px;
+}
+
+.calendario__topo .filtros {
+  margin: 0;
+}
+
+.calendario__seta {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 50%;
+  background: var(--superficie);
+  color: var(--texto);
+  font-size: 1.5rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.calendario__seta:hover {
+  background: var(--superficie-suave);
+}
+
+.calendario-mes ul,
+.calendario-semana,
+.calendario-semana ul,
+.calendario-dia ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendario-mes {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+}
+
+.calendario-mes th {
+  padding: 10px 4px;
+  background: var(--superficie-suave);
+  color: var(--titulo);
+  font-size: 0.9rem;
+}
+
+.calendario-mes td {
+  position: relative;
+  height: 7.6em;
+  padding: 6px;
+  border: 1px solid var(--borda);
+  vertical-align: top;
+}
+
+.calendario-mes td.fora {
+  background: var(--fundo);
+}
+
+.calendario-mes td.fora > * {
+  opacity: 0.6;
+}
+
+.calendario__numero {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.9em;
+  height: 1.9em;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  color: var(--texto);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.calendario__numero:hover {
+  background: var(--superficie-suave);
+}
+
+.hoje .calendario__numero,
+.hoje .calendario-semana__dia strong {
+  background: var(--primaria);
+  color: #fff;
+}
+
+.calendario__mais {
+  font-size: 0.8rem;
+}
+
+/* Reunião: cheia, na cor do setor. Prazo: só a borda da esquerda. */
+.evento {
+  --cor-setor: var(--primaria);
+  display: block;
+  margin-bottom: 4px;
+  padding: 3px 7px;
+  border-left: 4px solid var(--cor-setor);
+  border-radius: 5px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.evento--reuniao {
+  background: var(--cor-setor);
+  color: #fff;
+}
+
+.evento--tarefa {
+  background: var(--superficie-suave);
+  color: var(--texto);
+}
+
+.evento--atrasada {
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.evento--feita {
+  color: var(--texto-suave);
+}
+
+.evento--feita .evento__titulo,
+.calendario__legenda .evento--feita {
+  text-decoration: line-through;
+}
+
+a.evento:hover .evento__titulo {
+  text-decoration: underline;
+}
+
+.evento__titulo {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.evento time {
+  font-weight: 700;
+}
+
+.calendario-mes .evento__titulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evento__detalhe {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calendario-semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+}
+
+.calendario-semana > li {
+  min-height: 18em;
+  padding: 8px;
+  border: 1px solid var(--borda);
+}
+
+.calendario-semana__dia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.calendario-semana__dia strong {
+  display: grid;
+  place-items: center;
+  min-width: 2em;
+  height: 2em;
+  border-radius: 999px;
+}
+
+.calendario-semana__dia:hover strong {
+  outline: 1px solid var(--borda-forte);
+}
+
+.calendario-semana .evento,
+.calendario-dia .evento {
+  padding: 7px 9px;
+}
+
+.calendario-semana .evento__titulo,
+.calendario-dia .evento__titulo {
+  font-weight: 600;
+}
+
+.calendario-dia .evento {
+  margin-bottom: 10px;
+  padding: 12px 16px;
+  font-size: 1rem;
+}
+
+.calendario__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+}
+
+.calendario__legenda .evento {
+  margin: 0;
+}
+
+/* Celular: no mês, cada item vira um ponto e tocar no dia abre a lista dele;
+   na semana, um dia embaixo do outro. */
+@media (max-width: 760px) {
+  .calendario__topo h2 {
+    font-size: 1.2rem;
+  }
+
+  .calendario-mes td {
+    height: 60px;
+    padding: 3px;
+    text-align: center;
+  }
+
+  .calendario__numero {
+    margin: 0;
+  }
+
+  .calendario__numero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .calendario-mes ul {
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .calendario-mes .evento {
+    width: 8px;
+    height: 8px;
+    margin: 2px 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 50%;
+    background: var(--cor-setor);
+    color: transparent;
+  }
+
+  .calendario-mes .evento--tarefa {
+    box-sizing: border-box;
+    border: 2px solid var(--cor-setor);
+    background: none;
+  }
+
+  .calendario__mais {
+    display: none;
+  }
+
+  .calendario-semana {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calendario-semana > li {
+    min-height: 0;
+  }
+
+  .calendario-semana__dia {
+    justify-content: flex-start;
+    margin-bottom: 2px;
+  }
+}
