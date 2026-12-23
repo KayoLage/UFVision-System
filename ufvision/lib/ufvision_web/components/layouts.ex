@@ -49,8 +49,7 @@ defmodule UfvisionWeb.Layouts do
       <div class="header__inner">
         <%!-- Logado, o logo leva ao início da área da equipe (não às páginas públicas). --%>
         <.link href={if @current_user, do: ~p"/ponto", else: ~p"/"} class="header__marca">
-          <img src={~p"/images/LogoLight.png"} alt="" />
-          <.marca id="cabecalho" />
+          <img src={~p"/images/LogoLight.png"} alt="UFVision" />
         </.link>
 
         <button

@@ -1,4 +1,4 @@
-/* Fonte da marca "UFVISION" (cabeçalho e topo da Home). Orbitron (SIL Open
+/* Fonte da marca "UFVISION" (topo da Home e rodapé). Orbitron (SIL Open
    Font License, ver fonts/OFL-Orbitron.txt), só o peso 800 e o subconjunto
    latino (6,7 KB), servida pelo próprio site: sem depender do Google Fonts. */
 @font-face {
@@ -252,16 +252,10 @@ p {
 .header__marca {
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: #fff;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: 0.02em;
 }
 
 .header__marca img {
-  height: 40px;
+  height: 48px;
   width: auto;
 }
 
