@@ -65,4 +65,25 @@ test.describe("Quadro de tarefas", () => {
     await page.keyboard.press("Escape");
     await expect(janela).toHaveCount(0);
   });
+
+  test("a tarefa concluída aparece no gráfico de quem é o responsável", async ({ page }) => {
+    await entrar(page, CONTAS.membro);
+    await page.goto("/tarefas/nova");
+    await esperarConexao(page);
+    await page.getByLabel("Título").fill(`Entrega ${Date.now()}`);
+    await page.getByLabel("Responsável").selectOption({ label: "Matheus Souza" });
+    await page.getByRole("button", { name: "Criar tarefa" }).click();
+    const cartao = page.locator(".tarefa", { hasText: "Entrega" });
+    await cartao.getByText("→").click();
+    await expect(page.locator("#coluna-Hardware-doing").getByText("Entrega")).toBeVisible();
+    await cartao.getByText("→").click();
+    await expect(page.locator("#coluna-Hardware-done").getByText("Entrega")).toBeVisible();
+
+    await page.locator("#nav").getByRole("link", { name: "Desempenho" }).click();
+    await esperarConexao(page);
+    const semana = page.locator("#grafico-tarefas .grafico__coluna").last();
+    await semana.hover();
+    await expect(semana.locator(".grafico__dica")).toHaveCSS("opacity", "1");
+    await expect(semana.locator(".grafico__dica")).toContainText("1 tarefa");
+  });
 });

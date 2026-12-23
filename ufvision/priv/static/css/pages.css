@@ -501,7 +501,8 @@
   margin-bottom: 18px;
 }
 
-.filtros button {
+.filtros button,
+.filtros a {
   background: var(--superficie);
   border: 1px solid var(--borda-forte);
   border-radius: 999px;
@@ -509,9 +510,11 @@
   font: inherit;
   cursor: pointer;
   color: var(--texto);
+  text-decoration: none;
 }
 
-.filtros button.ativo {
+.filtros button.ativo,
+.filtros a[aria-current="true"] {
   background: var(--primaria);
   border-color: var(--primaria);
   color: #fff;
@@ -959,4 +962,237 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* Desempenho: gráficos em HTML e CSS -------------------------------- */
+
+:root {
+  --grafico: #2f7d3f;
+}
+
+:root[data-tema="escuro"] {
+  --grafico: #5aa653;
+}
+
+.desempenho__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  margin: 20px 0;
+}
+
+.desempenho__filtros .filtros {
+  margin: 0;
+}
+
+.desempenho__pessoa select {
+  max-width: 240px;
+  padding: 7px 14px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+}
+
+.desempenho__numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  margin: 0 0 18px;
+}
+
+.desempenho__numeros .card {
+  padding: 18px 22px;
+}
+
+.desempenho__numeros dt {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.desempenho__numeros dd {
+  margin: 4px 0 0;
+  color: var(--titulo);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.desempenho__numeros small {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.desempenho__graficos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.grafico {
+  margin: 0;
+  padding: 20px 22px;
+}
+
+.grafico__titulo {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+/* Área do desenho: a esquerda guarda os números do eixo, e embaixo, as semanas. */
+.grafico__area {
+  position: relative;
+  height: 200px;
+  margin: 18px 0 26px 34px;
+}
+
+.grafico__linha {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--borda);
+}
+
+.grafico__linha > span {
+  position: absolute;
+  right: 100%;
+  margin-right: 8px;
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.grafico__colunas {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A coluna inteira responde ao mouse, não só a barra. */
+.grafico__coluna {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1px;
+  outline: none;
+}
+
+.grafico__barra {
+  display: block;
+  background: var(--grafico);
+}
+
+.grafico__coluna .grafico__barra {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.3s ease-out;
+}
+
+.grafico__coluna:hover,
+.grafico__coluna:focus-visible {
+  background: color-mix(in srgb, var(--grafico) 14%, transparent);
+}
+
+.grafico__semana {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.grafico__dica {
+  position: absolute;
+  bottom: calc(100% - 30px);
+  left: 100%;
+  z-index: 2;
+  padding: 7px 11px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 8px;
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+  color: var(--texto-suave);
+  font-size: 0.82rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.grafico__dica--esquerda {
+  right: 100%;
+  left: auto;
+}
+
+.grafico__dica strong {
+  display: block;
+  color: var(--texto);
+  font-size: 0.95rem;
+}
+
+.grafico__coluna:hover .grafico__dica,
+.grafico__coluna:focus-visible .grafico__dica {
+  opacity: 1;
+}
+
+.grafico__vazio {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--texto-suave);
+  pointer-events: none;
+}
+
+.grafico__setores {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grafico__setores li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.grafico__trilho .grafico__barra {
+  height: 16px;
+  border-radius: 0 4px 4px 0;
+}
+
+.desempenho__tabela {
+  margin-top: 18px;
+}
+
+.desempenho__tabela summary {
+  margin-bottom: 12px;
+  color: var(--link);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .desempenho__graficos {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

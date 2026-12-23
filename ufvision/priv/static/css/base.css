@@ -383,7 +383,7 @@ p {
 }
 
 /* Telas médias: o menu completo não cabe com o nome; ele volta no menu mobile. */
-@media (min-width: 1200px) and (max-width: 1419px) {
+@media (min-width: 1200px) and (max-width: 1499px) {
   .nav__usuario {
     display: none;
   }
@@ -391,6 +391,14 @@ p {
 
 .nav__usuario strong {
   color: #fff;
+}
+
+/* No limite antes do ☰, os links ficam mais juntos para caber numa linha. */
+@media (min-width: 1200px) and (max-width: 1279px) {
+  .nav a,
+  .nav summary {
+    padding-inline: 8px;
+  }
 }
 
 /* Submenu "Equipe" (<details>) */

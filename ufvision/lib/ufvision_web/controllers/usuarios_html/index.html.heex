@@ -42,27 +42,29 @@
               <td>{user.email}</td>
               <td>{Accounts.role_label(user)}</td>
               <td>{Accounts.sector_label(user)}</td>
-              <td class="tabela__acoes">
-                <a
-                  :if={Accounts.can_change_position?(@current_user, user)}
-                  href={~p"/usuarios/#{user}/cargo"}
-                  class="btn btn--contorno btn--pequeno"
-                >
-                  Alterar cargo
-                </a>
-                <.form
-                  :if={Accounts.can_manage_user?(@current_user, user)}
-                  for={%{}}
-                  action={~p"/usuarios/#{user.id}/senha"}
-                >
-                  <button
-                    type="submit"
+              <td>
+                <div class="tabela__acoes">
+                  <a
+                    :if={Accounts.can_change_position?(@current_user, user)}
+                    href={~p"/usuarios/#{user}/cargo"}
                     class="btn btn--contorno btn--pequeno"
-                    data-confirm={"Redefinir a senha de #{user.name}? A senha atual deixa de funcionar e uma provisória será gerada."}
                   >
-                    Redefinir senha
-                  </button>
-                </.form>
+                    Alterar cargo
+                  </a>
+                  <.form
+                    :if={Accounts.can_manage_user?(@current_user, user)}
+                    for={%{}}
+                    action={~p"/usuarios/#{user.id}/senha"}
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn--contorno btn--pequeno"
+                      data-confirm={"Redefinir a senha de #{user.name}? A senha atual deixa de funcionar e uma provisória será gerada."}
+                    >
+                      Redefinir senha
+                    </button>
+                  </.form>
+                </div>
               </td>
             </tr>
           </tbody>

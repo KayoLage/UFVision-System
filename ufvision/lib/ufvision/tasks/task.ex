@@ -12,6 +12,8 @@ defmodule Ufvision.Tasks.Task do
     # definida só pelo servidor (ver Ufvision.Tasks.move_task/4)
     field :position, :integer
     field :due_on, :date
+    # definido só pelo servidor, ao chegar em "Concluído" (e apagado se sair de lá)
+    field :completed_at, :utc_datetime
     field :sector, :string
 
     belongs_to :assignee, Ufvision.Accounts.User

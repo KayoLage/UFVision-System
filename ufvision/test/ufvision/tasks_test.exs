@@ -130,6 +130,19 @@ defmodule Ufvision.TasksTest do
       assert column(:doing) == ~w(CCC AAA BBB)
     end
 
+    test "guarda quando foi concluída, e apaga se voltar", %{member: member, a: a, b: b} do
+      {:ok, _} = Tasks.move_task(member, b.id, :done)
+      {:ok, done} = Tasks.move_task(member, a.id, :done)
+      assert %DateTime{} = done.completed_at
+
+      Repo.update!(Ecto.Changeset.change(done, completed_at: ~U[2026-01-01 12:00:00Z]))
+      {:ok, reordered} = Tasks.move_task(member, a.id, :done, b.id)
+      assert reordered.completed_at == ~U[2026-01-01 12:00:00Z]
+
+      {:ok, back} = Tasks.move_task(member, a.id, :doing)
+      assert back.completed_at == nil
+    end
+
     test "recusa outro setor, tarefa inexistente e coluna inválida", ctx do
       assert {:error, :forbidden} = Tasks.move_task(ctx.outsider, ctx.a.id, :done)
       assert {:error, :not_found} = Tasks.move_task(ctx.member, 0, :done)

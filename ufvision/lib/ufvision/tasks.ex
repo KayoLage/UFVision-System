@@ -132,8 +132,19 @@ defmodule Ufvision.Tasks do
       end
     end)
 
-    task |> Ecto.Changeset.change(status: status, position: index) |> Repo.update!()
+    task
+    |> Ecto.Changeset.change(
+      status: status,
+      position: index,
+      completed_at: completed_at(task, status)
+    )
+    |> Repo.update!()
   end
+
+  # Reordenar dentro de "Concluído" não muda a data da entrega.
+  defp completed_at(%Task{status: :done, completed_at: completed_at}, :done), do: completed_at
+  defp completed_at(_task, :done), do: DateTime.utc_now(:second)
+  defp completed_at(_task, _status), do: nil
 
   # ---------------------------------------------------------------- Auxiliares
 

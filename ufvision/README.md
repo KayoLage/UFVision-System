@@ -54,6 +54,9 @@ Contas de demonstração (somente dev; senha `12345678`):
   justificativa por reunião) ou só para uma data. A data da reunião não pode ser futura (pelo dia de Brasília) e o motivo exige 10+ caracteres.
 - **Tarefas:** todos veem o quadro de todos os setores. O membro cria e move tarefas do próprio setor; o capitão de setor
   também edita e exclui as do seu, e participa das da Capitania; o capitão geral faz tudo em qualquer setor. O responsável é sempre alguém do setor da tarefa.
+- **Desempenho:** todos veem o próprio e o da equipe; o de outra pessoa (e as horas por setor), só os capitães, como nas
+  horas. A tarefa conta na semana em que chegou a "Concluído" (`completed_at`), para quem é o responsável; voltar a
+  tarefa apaga a entrega.
 - **Reuniões:** os capitães marcam e convidam qualquer combinação de setores; quem marcou e o capitão geral
   editam e cancelam. Todos veem todas.
 - **Setores:** ficam na tabela `sectors` (nome e cor). Não há tela para criar setor.
