@@ -32,6 +32,25 @@ defmodule UfvisionWeb.EditaisLiveTest do
     refute conn |> get(~p"/") |> html_response(200) =~ "Processo seletivo aberto!"
   end
 
+  test "no menu, só quem gerencia editais cai na gestão; os outros, na página pública", ctx do
+    head = user_fixture(%{role: :sector_head, sector: "Software"})
+
+    for {user, path} <- [
+          {ctx.captain, "/processo-seletivo/editais"},
+          {head, "/processo-seletivo"},
+          {user_fixture(), "/processo-seletivo"}
+        ] do
+      html = build_conn() |> login(user) |> get(~p"/ponto") |> html_response(200)
+
+      links =
+        for link <- html |> LazyHTML.from_document() |> LazyHTML.query("#nav a"),
+            LazyHTML.text(link) =~ "Processo Seletivo",
+            do: link |> LazyHTML.attribute("href") |> hd()
+
+      assert {user.role, links} == {user.role, [path]}
+    end
+  end
+
   test "o capitão publica, e o visitante vê o edital e o aviso na home", ctx do
     conn = login(ctx.conn, ctx.captain)
     assert conn |> get(~p"/processo-seletivo") |> html_response(200) =~ "Gerenciar editais"
