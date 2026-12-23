@@ -41,7 +41,7 @@ test.describe("Páginas públicas", () => {
 
     await page.goto("/");
     for (const [rede, endereco] of Object.entries(redes)) await abre(`Logo do ${rede}`, endereco);
-    const mapa = "https://www.google.com/maps/search/?api=1&query=-20.765253747523502%2C-42.86829557764488";
+    const mapa = "https://www.google.com/maps/place/labenge+ufv/data=!4m2!3m1!1s0xa367c5f1c602ed:0xfc0b093116e516bb";
     await abre("Ícone de localização", mapa);
 
     for (const caminho of ["/sobre", "/processo-seletivo", "/apoie", "/sessions/new"]) {
