@@ -24,14 +24,14 @@ test.describe("Páginas públicas", () => {
     }
   });
 
-  test("os ícones das redes abrem no contato e no rodapé, centralizados", async ({ page, context }) => {
+  test("os ícones das redes e do local abrem no contato e no rodapé, centralizados", async ({ page, context }) => {
     const redes = {
       Instagram: "https://www.instagram.com/ufvision.team/",
       LinkedIn: "https://www.linkedin.com/company/ufvision-eletroquad/?originalSubdomain=br",
       YouTube: "https://www.youtube.com/@UFVsion",
     };
     // o teste confere o endereço aberto, sem sair para a internet
-    await context.route(/instagram|linkedin|youtube\.com/, (rota) => rota.fulfill({ body: "ok" }));
+    await context.route(/instagram|linkedin|youtube\.com|google\.com/, (rota) => rota.fulfill({ body: "ok" }));
     const abre = async (icone: string, endereco: string) => {
       const aba = page.waitForEvent("popup", { timeout: 5_000 });
       await page.getByAltText(icone).click({ force: true }); // no ponto do ícone, seja o que for que o cubra
@@ -41,6 +41,8 @@ test.describe("Páginas públicas", () => {
 
     await page.goto("/");
     for (const [rede, endereco] of Object.entries(redes)) await abre(`Logo do ${rede}`, endereco);
+    const mapa = "https://www.google.com/maps/search/?api=1&query=-20.765253747523502%2C-42.86829557764488";
+    await abre("Ícone de localização", mapa);
 
     for (const caminho of ["/sobre", "/processo-seletivo", "/apoie", "/sessions/new"]) {
       await page.goto(caminho);

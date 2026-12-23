@@ -4,7 +4,7 @@ defmodule UfvisionWeb.PageHTML do
 
   import UfvisionWeb.Formatters, only: [format_date: 1]
 
-  alias Ufvision.Recruitment
+  alias Ufvision.{Headquarters, Recruitment}
 
   embed_templates "page_html/*"
 

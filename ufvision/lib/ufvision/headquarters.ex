@@ -36,6 +36,12 @@ defmodule Ufvision.Headquarters do
 
   def check(_location), do: {:error, :no_location}
 
+  @doc "Endereço que abre a sede no Google Maps."
+  def maps_url do
+    query = URI.encode_query(api: 1, query: "#{config(:latitude)},#{config(:longitude)}")
+    "https://www.google.com/maps/search/?" <> query
+  end
+
   @doc "Distância em metros entre dois pontos `{latitude, longitude}` (haversine)."
   def distance_m({lat1, lon1}, {lat2, lon2}) do
     [lat1, lon1, lat2, lon2] = Enum.map([lat1, lon1, lat2, lon2], &(&1 * :math.pi() / 180))
