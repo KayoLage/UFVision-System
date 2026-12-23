@@ -77,12 +77,15 @@ defmodule Ufvision.Tasks do
     end
   end
 
-  def delete_task(%User{} = actor, %Task{} = task) do
-    if can_manage?(actor, task.sector) do
-      # allow_stale: outra pessoa pode ter excluído antes; o resultado é o mesmo
-      task |> Repo.delete(allow_stale: true) |> notify()
-    else
-      {:error, :forbidden}
+  def delete_task(%User{} = actor, %Task{id: id} = task) do
+    # Busca de novo: a tarefa pode ter mudado de setor com a tela aberta.
+    current = Repo.get(Task, id)
+
+    cond do
+      # outra pessoa excluiu antes; o resultado é o mesmo
+      is_nil(current) -> {:ok, task}
+      can_manage?(actor, current.sector) -> current |> Repo.delete(allow_stale: true) |> notify()
+      true -> {:error, :forbidden}
     end
   end
 
@@ -156,9 +159,11 @@ defmodule Ufvision.Tasks do
       else: Map.put(attrs, "sector", actor.sector)
   end
 
+  # Só confere o que mudou: quem saiu do setor continua responsável pelo que já era seu.
   defp validate_assignee(changeset) do
+    changed? = Enum.any?([:assignee_id, :sector], &is_map_key(changeset.changes, &1))
     assignee_id = Ecto.Changeset.get_field(changeset, :assignee_id)
-    assignee = assignee_id && Accounts.get_user(assignee_id)
+    assignee = if(changed? && assignee_id, do: Accounts.get_user(assignee_id))
 
     sector = Ecto.Changeset.get_field(changeset, :sector)
 

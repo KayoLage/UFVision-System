@@ -87,6 +87,24 @@ defmodule Ufvision.TasksTest do
       assert task.sector == "Mecânica"
     end
 
+    test "não exclui a tarefa que mudou de setor com a tela aberta", ctx do
+      old = task_fixture(ctx.member)
+      {:ok, _} = Tasks.update_task(ctx.captain, old, %{"sector" => "Mecânica"})
+
+      assert {:error, :forbidden} = Tasks.delete_task(ctx.head, old)
+      assert Tasks.get_task(old.id)
+    end
+
+    test "quem saiu do setor continua responsável até alguém trocar", ctx do
+      task = task_fixture(ctx.head, %{"assignee_id" => ctx.member.id})
+      ctx.member |> Ecto.Changeset.change(sector: "Hardware") |> Repo.update!()
+
+      {:ok, task} = Tasks.update_task(ctx.head, task, %{"title" => "Outro nome"})
+      assert task.assignee_id == ctx.member.id
+
+      assert {:error, _} = Tasks.update_task(ctx.captain, task, %{"sector" => "Mecânica"})
+    end
+
     test "tarefa excluída por outra pessoa não estoura erro", ctx do
       task = task_fixture(ctx.member)
       {:ok, _} = Tasks.delete_task(ctx.head, task)

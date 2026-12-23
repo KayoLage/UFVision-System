@@ -166,9 +166,18 @@ defmodule UfvisionWeb.TarefasLive do
       form: to_form(changeset, as: :tarefa),
       errors:
         if(changeset.action, do: UfvisionWeb.FormErrors.messages(changeset, @labels), else: []),
-      people: if(sector, do: Accounts.list_users_in(sector), else: [])
+      people: people(sector, changeset.data)
     )
   end
+
+  defp people(nil, _task), do: []
+
+  # O responsável atual entra na lista mesmo se já saiu do setor: sem ele, salvar
+  # qualquer outra mudança deixaria a tarefa sem responsável.
+  defp people(sector, %Task{sector: sector, assignee: %Accounts.User{} = assignee}),
+    do: Enum.uniq_by(Accounts.list_users_in(sector) ++ [assignee], & &1.id)
+
+  defp people(sector, _task), do: Accounts.list_users_in(sector)
 
   defp close(socket, kind, message) do
     socket |> put_flash(kind, message) |> push_patch(to: board_path(socket.assigns.filter))

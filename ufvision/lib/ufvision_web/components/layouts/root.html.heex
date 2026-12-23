@@ -8,8 +8,9 @@
       {assigns[:page_title]}
     </.live_title>
     <link rel="icon" href={~p"/images/favicon.png"} type="image/png" />
-    <%!-- Permite instalar o site como aplicativo no celular. --%>
-    <link rel="manifest" href={~p"/manifest.webmanifest"} />
+    <%!-- Permite instalar o site como aplicativo no celular. Sem ~p: em produção ele
+         poria o hash no nome, e o Plug.Static recusa nomes com hash na raiz. --%>
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href={~p"/images/icons/app-apple-180.png"} />
     <meta name="theme-color" content="#19410b" />
     <%!-- Tema claro/escuro: decidido ANTES do CSS pintar a página, para não

@@ -162,6 +162,17 @@ defmodule UfvisionWeb.TarefasLiveTest do
       assert has_element?(view, "#coluna-Hardware-todo", "Soldar ESC")
     end
 
+    test "editar não tira o responsável que mudou de setor", ctx do
+      attrs = %{"title" => "Voo", "assignee_id" => ctx.member.id}
+      {:ok, task} = Tasks.create_task(ctx.member, attrs)
+      ctx.member |> Ecto.Changeset.change(sector: "Hardware") |> Ufvision.Repo.update!()
+
+      {:ok, view, _} = ctx.conn |> login(ctx.head) |> live(~p"/tarefas/#{task}")
+      view |> form("#form-tarefa", tarefa: %{title: "Voo longo"}) |> render_submit()
+      assert %{title: "Voo longo", assignee_id: id} = Tasks.get_task(task.id)
+      assert id == ctx.member.id
+    end
+
     test "o prazo é digitado e mostrado em dd/mm/aaaa", ctx do
       {:ok, view, _} = ctx.conn |> login(ctx.head) |> live(~p"/tarefas/nova")
       wrong = %{title: "Voo", due_on: "31/02/2027"}

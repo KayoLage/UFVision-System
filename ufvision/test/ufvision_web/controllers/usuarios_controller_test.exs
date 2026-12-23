@@ -198,7 +198,7 @@ defmodule UfvisionWeb.UsuariosControllerTest do
       conn = login(ctx.conn, ctx.head)
       refute conn |> get(~p"/usuarios") |> html_response(200) =~ "Alterar cargo"
 
-      for id <- [ctx.member.id, ctx.head.id, 0, "abc"] do
+      for id <- [ctx.member.id, ctx.head.id, 0, "abc", "99999999999999999999"] do
         choice = %{"sector" => "Capitania", "captaincy" => "Capitania"}
         assert conn |> get(~p"/usuarios/#{id}/cargo") |> redirected_to() == "/ponto"
 
@@ -224,7 +224,7 @@ defmodule UfvisionWeb.UsuariosControllerTest do
     test "ids inválidos têm a mesma resposta", %{conn: conn, head: head} do
       conn = login(conn, head)
 
-      for id <- ["abc", "0", "-1", "999999999"] do
+      for id <- ["abc", "0", "-1", "999999999", "99999999999999999999"] do
         assert redirected_to(post(conn, "/usuarios/#{id}/senha")) == "/ponto"
       end
     end

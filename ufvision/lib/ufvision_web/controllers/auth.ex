@@ -27,7 +27,14 @@ defmodule UfvisionWeb.Auth do
   def call(conn, _opts) do
     user_id = get_session(conn, :user_id)
     user = user_id && Accounts.get_user(user_id)
-    assign(conn, :current_user, user)
+    conn |> assign(:current_user, user) |> ensure_live_socket_id(user)
+  end
+
+  # Sessões de antes de existir a chave: sem ela, `disconnect_live/1` não as alcança.
+  defp ensure_live_socket_id(conn, user) do
+    if user && !get_session(conn, :live_socket_id),
+      do: put_session(conn, :live_socket_id, live_socket_id(user)),
+      else: conn
   end
 
   @doc "Guarda o usuário na sessão. `renew: true` previne session fixation."

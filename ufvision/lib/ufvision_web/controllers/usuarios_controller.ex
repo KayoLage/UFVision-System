@@ -10,6 +10,8 @@ defmodule UfvisionWeb.UsuariosController do
   """
   use UfvisionWeb, :controller
 
+  import UfvisionWeb.TeamComponents, only: [parse_id: 1]
+
   alias Ufvision.Accounts
 
   plug :require_manager when action in [:index, :new, :create]
@@ -42,7 +44,7 @@ defmodule UfvisionWeb.UsuariosController do
   def reset_password(conn, %{"id" => raw_id}) do
     actor = conn.assigns.current_user
 
-    with {id, ""} <- Integer.parse(raw_id),
+    with id when is_integer(id) <- parse_id(raw_id),
          %Accounts.User{} = target <- Accounts.get_user(id),
          {:ok, user, temp_password} <- Accounts.reset_password_by(actor, target) do
       UfvisionWeb.Auth.disconnect_live(user)
@@ -91,7 +93,7 @@ defmodule UfvisionWeb.UsuariosController do
 
   # `nil` para id inválido, inexistente ou de quem não pode ter o cargo trocado.
   defp position_target(conn, raw_id) do
-    with {id, ""} <- Integer.parse(raw_id),
+    with id when is_integer(id) <- parse_id(raw_id),
          %Accounts.User{} = target <- Accounts.get_user(id),
          true <- Accounts.can_change_position?(conn.assigns.current_user, target) do
       target
