@@ -57,7 +57,7 @@ defmodule Ufvision.Accounts do
   """
   def authenticate_by_email_and_pass(email, given_pass)
       when is_binary(email) and is_binary(given_pass) do
-    user = get_user_by(email: normalize_email(email))
+    user = get_user_by_email(email)
 
     cond do
       user && Pbkdf2.verify_pass(given_pass, user.password_hash) ->
@@ -77,6 +77,16 @@ defmodule Ufvision.Accounts do
     Pbkdf2.no_user_verify()
     {:error, :unauthorized}
   end
+
+  @doc "Conta com esse e-mail, digitado de qualquer jeito, ou `nil`."
+  def get_user_by_email(email), do: get_user_by(email: normalize_email(email))
+
+  @doc """
+  Marca da senha atual: muda junto com ela e não revela nada, porque o hash já tem um
+  sal aleatório. Serve para o que só vale enquanto a senha for a mesma.
+  """
+  def password_stamp(%User{} = user),
+    do: :sha256 |> :crypto.hash(user.password_hash) |> Base.url_encode64(padding: false)
 
   # ------------------------------------------------------ Cargos e permissões
   # Equivalente ao UFV.CARGOS do front-end original, agora no servidor.
@@ -382,7 +392,7 @@ defmodule Ufvision.Accounts do
 
   @doc """
   Redefine a senha de `target` para uma nova senha provisória (membro que
-  esqueceu a senha; não há e-mail de recuperação). A senha antiga deixa de valer
+  esqueceu a senha e não consegue usar o link por e-mail). A senha antiga deixa de valer
   e a pessoa precisa trocar no próximo acesso.
   """
   def reset_password_by(%User{} = actor, %User{} = target) do

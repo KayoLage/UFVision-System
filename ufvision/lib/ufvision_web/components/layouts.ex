@@ -116,7 +116,7 @@ defmodule UfvisionWeb.Layouts do
             >
               Processo Seletivo
             </.link>
-            <.link href={~p"/conta/senha"} class={nav_class(@active == :conta)}>Minha conta</.link>
+            <.link href={~p"/conta"} class={nav_class(@active == :conta)}>Minha conta</.link>
             <%!-- Nome comprido termina em "…"; o title mostra inteiro. --%>
             <span
               class="nav__usuario"

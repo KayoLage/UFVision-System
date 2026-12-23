@@ -1,6 +1,7 @@
 defmodule UfvisionWeb.ContaController do
   @moduledoc """
-  Minha conta: a pessoa edita os PRÓPRIOS dados (nomes, matrícula e foto) e a senha.
+  Minha conta: a pessoa edita os PRÓPRIOS dados (nomes, matrícula e foto) e, em
+  outra página, a senha.
 
   A troca de senha fica fora do bloqueio de senha provisória (é para cá
   que quem acabou de receber uma senha provisória é mandado).
@@ -18,23 +19,24 @@ defmodule UfvisionWeb.ContaController do
   @limit 5
   @window :timer.minutes(10)
 
-  def edit(conn, _params), do: render_form(conn, [])
+  def edit(conn, _params),
+    do: render_profile(conn, Accounts.change_profile(conn.assigns.current_user))
 
   def update_profile(conn, %{"perfil" => params}) when is_map(params) do
     case Accounts.update_profile(conn.assigns.current_user, params, uploaded(params["photo"])) do
       {:ok, _user} ->
-        conn |> put_flash(:info, "Dados salvos.") |> redirect(to: ~p"/conta/senha")
+        conn |> put_flash(:info, "Dados salvos.") |> redirect(to: ~p"/conta")
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render_form(conn, [], changeset)
+        render_profile(conn, changeset)
     end
   end
 
-  def update_profile(conn, _params), do: redirect(conn, to: ~p"/conta/senha")
+  def update_profile(conn, _params), do: redirect(conn, to: ~p"/conta")
 
   def delete_photo(conn, _params) do
     {:ok, _user} = Accounts.remove_photo(conn.assigns.current_user)
-    conn |> put_flash(:info, "Foto removida.") |> redirect(to: ~p"/conta/senha")
+    conn |> put_flash(:info, "Foto removida.") |> redirect(to: ~p"/conta")
   end
 
   @doc "Foto de um membro, só para quem está logado (ver o router)."
@@ -54,7 +56,9 @@ defmodule UfvisionWeb.ContaController do
   defp uploaded(%Plug.Upload{path: path}), do: File.read!(path)
   defp uploaded(_none), do: nil
 
-  def update(conn, %{"conta" => %{"current_password" => current} = params})
+  def edit_password(conn, _params), do: render_password(conn, [])
+
+  def update_password(conn, %{"conta" => %{"current_password" => current} = params})
       when is_map(params) and is_binary(current) do
     user = conn.assigns.current_user
     key = {:change_password, user.id}
@@ -71,35 +75,38 @@ defmodule UfvisionWeb.ContaController do
             conn
             |> Auth.login(updated)
             |> put_flash(:info, "Senha alterada.")
-            |> redirect(to: ~p"/ponto")
+            |> redirect(to: if(user.must_change_password, do: ~p"/ponto", else: ~p"/conta"))
 
           {:error, %Ecto.Changeset{} = changeset} ->
-            render_form(conn, UfvisionWeb.FormErrors.messages(changeset, labels()))
+            render_password(conn, UfvisionWeb.FormErrors.messages(changeset, labels()))
         end
 
       {:error, retry_ms} ->
         conn
         |> put_status(:too_many_requests)
-        |> render_form([
+        |> render_password([
           "Muitas tentativas. Tente novamente em #{max(ceil(retry_ms / 60_000), 1)} min."
         ])
     end
   end
 
-  def update(conn, _params), do: render_form(conn, ["Preencha todos os campos."])
+  def update_password(conn, _params), do: render_password(conn, ["Preencha todos os campos."])
 
-  defp render_form(conn, errors, profile \\ nil) do
-    user = conn.assigns.current_user
-    profile = profile || Accounts.change_profile(user)
-
-    render(conn, :edit,
-      page_title: if(user.must_change_password, do: "Trocar senha", else: "Minha conta"),
+  defp render_password(conn, errors) do
+    render(conn, :password,
+      page_title: "Trocar senha",
       errors: errors,
-      forced: user.must_change_password,
-      profile: profile,
-      profile_errors:
-        if(profile.action,
-          do: UfvisionWeb.FormErrors.messages(profile, profile_labels()),
+      forced: conn.assigns.current_user.must_change_password
+    )
+  end
+
+  defp render_profile(conn, changeset) do
+    render(conn, :edit,
+      page_title: "Minha conta",
+      profile: changeset,
+      errors:
+        if(changeset.action,
+          do: UfvisionWeb.FormErrors.messages(changeset, profile_labels()),
           else: []
         )
     )

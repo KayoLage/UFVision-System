@@ -54,6 +54,8 @@ Contas de demonstração (somente dev; senha `12345678`):
   um só capitão geral e um só capitão por setor: pôr alguém num cargo ocupado é uma substituição, e quem sai vira
   membro. Ao passar o cargo de capitão geral, ele escolhe em que setor vai ficar. O sistema gera uma senha provisória, mostrada uma única vez, e o membro é obrigado a trocá-la no
   primeiro acesso (`must_change_password`). Quem gerencia o membro pode redefinir a senha dele (gera nova provisória).
+  Quem esqueceu a senha também pode pedir um link por e-mail, que vale por 1 hora e uma vez só (`PasswordReset`; as
+  variáveis de ambiente estão no README da raiz).
   Senhas novas têm no mínimo 8 caracteres e não podem ser óbvias (nome, "ufvision", palavras comuns, só números).
   A matrícula UFV (`registration_number`) é opcional: entra no cadastro ou em **Minha conta**, onde cada um corrige a
   própria; só os capitães a veem, na lista de membros.

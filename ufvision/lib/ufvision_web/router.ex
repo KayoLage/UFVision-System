@@ -25,6 +25,12 @@ defmodule UfvisionWeb.Router do
     get "/processo-seletivo", PageController, :selection
     post "/contato", ContactController, :create
     resources "/sessions", SessionController, only: [:new, :create, :delete]
+
+    # Esqueci a senha: pedir o link por e-mail e criar a nova por ele
+    get "/senha/esqueci", SenhaController, :new
+    post "/senha/esqueci", SenhaController, :create
+    get "/senha/nova/:token", SenhaController, :edit
+    put "/senha/nova/:token", SenhaController, :update
   end
 
   # Trocar a própria senha: precisa estar logado, mas fica FORA do bloqueio de
@@ -32,14 +38,15 @@ defmodule UfvisionWeb.Router do
   scope "/", UfvisionWeb do
     pipe_through [:browser, :authenticate_user]
 
-    get "/conta/senha", ContaController, :edit
-    put "/conta/senha", ContaController, :update
+    get "/conta/senha", ContaController, :edit_password
+    put "/conta/senha", ContaController, :update_password
   end
 
   # Área da equipe: só entra quem estiver logado e já com senha definitiva
   scope "/", UfvisionWeb do
     pipe_through [:browser, :authenticate_user, :require_password_change]
 
+    get "/conta", ContaController, :edit
     put "/conta/perfil", ContaController, :update_profile
     delete "/conta/foto", ContaController, :delete_photo
     get "/membros/:id/foto", ContaController, :photo

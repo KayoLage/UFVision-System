@@ -324,7 +324,7 @@ defmodule UfvisionWeb.UsuariosControllerTest do
       conn = login(conn, member)
 
       for {typed, saved} <- [{"4321", "4321"}, {"98765", "98765"}, {"", nil}] do
-        assert redirected_to(save_own(conn, typed)) == "/conta/senha"
+        assert redirected_to(save_own(conn, typed)) == "/conta"
         assert Repo.reload!(member).registration_number == saved
       end
     end

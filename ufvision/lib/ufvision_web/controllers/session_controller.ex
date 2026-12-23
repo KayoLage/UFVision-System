@@ -24,7 +24,7 @@ defmodule UfvisionWeb.SessionController do
 
   def create(conn, %{"session" => %{"email" => email, "password" => password}})
       when is_binary(email) and is_binary(password) do
-    key = {:login, limiter_key(email)}
+    key = login_key(email)
 
     case RateLimiter.check(key, @login_limit, @login_window) do
       :ok ->
@@ -66,9 +66,16 @@ defmodule UfvisionWeb.SessionController do
     end
   end
 
-  defp limiter_key(email), do: email |> String.trim() |> String.downcase() |> String.slice(0, 160)
+  @doc "Libera o login de quem errou a senha demais e acabou de criar outra por e-mail."
+  def reset_limit(email), do: RateLimiter.reset(login_key(email))
 
-  defp minutes(ms), do: max(ceil(ms / 60_000), 1)
+  defp login_key(email), do: {:login, limiter_key(email)}
+
+  @doc "E-mail digitado, no formato usado para contar tentativas."
+  def limiter_key(email), do: email |> String.trim() |> String.downcase() |> String.slice(0, 160)
+
+  @doc "Milissegundos em minutos, para as mensagens de espera."
+  def minutes(ms), do: max(ceil(ms / 60_000), 1)
 
   defp render_login(conn, email, error) do
     render(conn, :new,

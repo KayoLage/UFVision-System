@@ -13,6 +13,7 @@ defmodule Ufvision.Application do
       Ufvision.RateLimiter,
       {DNSCluster, query: Application.get_env(:ufvision, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Ufvision.PubSub},
+      {Task.Supervisor, name: Ufvision.TaskSupervisor},
       # Start a worker by calling: Ufvision.Worker.start_link(arg)
       # {Ufvision.Worker, arg},
       # Start to serve requests, typically the last entry

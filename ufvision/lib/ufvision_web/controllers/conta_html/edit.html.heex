@@ -1,7 +1,7 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:conta}>
   <section class="secao">
-    <div class={["container login", !@forced && "conta"]}>
-      <div :if={!@forced} class="card">
+    <div class="container login conta">
+      <div class="card">
         <h1>Minha conta</h1>
         <.form
           :let={f}
@@ -81,70 +81,17 @@
               value={f[:registration_number].value}
             />
           </div>
-          <div :if={@profile_errors != []} class="aviso aviso--erro" role="alert">
-            <p :for={message <- @profile_errors} style="margin: 0;">{message}</p>
+          <div :if={@errors != []} class="aviso aviso--erro" role="alert">
+            <p :for={message <- @errors} style="margin: 0;">{message}</p>
           </div>
           <button type="submit" class="btn">Salvar dados</button>
         </.form>
         <.form for={%{}} action={~p"/conta/foto"} method="delete" id="form-remover-foto"></.form>
-      </div>
 
-      <div class="card">
-        <h1 :if={@forced}>Trocar senha</h1>
-        <h2 :if={!@forced}>Trocar senha</h2>
-        <p :if={@forced} class="aviso aviso--info">
-          Sua senha é provisória. Crie uma senha nova para liberar a área da equipe.
-        </p>
-        <p :if={!@forced} class="texto-secundario">
-          Informe sua senha atual e escolha uma nova.
-        </p>
-
-        <.form
-          :let={f}
-          for={to_form(%{}, as: :conta)}
-          action={~p"/conta/senha"}
-          method="put"
-          id="form-senha"
-        >
-          <div class="campo">
-            <label for={f[:current_password].id}>Senha atual</label>
-            <input
-              type="password"
-              id={f[:current_password].id}
-              name={f[:current_password].name}
-              autocomplete="current-password"
-              required
-            />
-          </div>
-          <div class="campo">
-            <label for={f[:password].id}>Nova senha (mínimo 8 caracteres)</label>
-            <input
-              type="password"
-              id={f[:password].id}
-              name={f[:password].name}
-              autocomplete="new-password"
-              minlength="8"
-              required
-            />
-          </div>
-          <div class="campo">
-            <label for={f[:password_confirmation].id}>Repita a nova senha</label>
-            <input
-              type="password"
-              id={f[:password_confirmation].id}
-              name={f[:password_confirmation].name}
-              autocomplete="new-password"
-              minlength="8"
-              required
-            />
-          </div>
-
-          <div :if={@errors != []} class="aviso aviso--erro" role="alert">
-            <p :for={message <- @errors} style="margin: 0;">{message}</p>
-          </div>
-
-          <button type="submit" class="btn">Salvar nova senha</button>
-        </.form>
+        <div class="conta__senha">
+          <h2>Senha</h2>
+          <.link href={~p"/conta/senha"} class="btn btn--contorno">Trocar senha</.link>
+        </div>
       </div>
     </div>
   </section>

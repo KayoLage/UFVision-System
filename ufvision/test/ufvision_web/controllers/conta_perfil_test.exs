@@ -29,7 +29,7 @@ defmodule UfvisionWeb.ContaPerfilTest do
     test "o exibido aparece no dia a dia, e o completo, nas listas oficiais", ctx do
       conn = login(ctx.conn, ctx.user)
       {:ok, _} = Tasks.create_task(ctx.user, %{"title" => "Voo", "assignee_id" => ctx.user.id})
-      assert redirected_to(save(conn, %{"display_name" => "  Duda   Souza "})) == "/conta/senha"
+      assert redirected_to(save(conn, %{"display_name" => "  Duda   Souza "})) == "/conta"
 
       board = conn |> get(~p"/tarefas") |> html_response(200) |> LazyHTML.from_document()
       assert board |> LazyHTML.query(".nav__usuario strong") |> LazyHTML.text() == "Duda Souza"

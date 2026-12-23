@@ -35,6 +35,8 @@ config :phoenix_live_view,
 # For production it's recommended to configure a different adapter
 # at the `config/runtime.exs`.
 config :ufvision, Ufvision.Mailer, adapter: Swoosh.Adapters.Local
+# Remetente dos e-mails; `nil` quando o servidor não envia (ver runtime.exs)
+config :ufvision, :mail_from, "nao-responda@ufvision.com"
 
 # Configure esbuild (the version is required)
 config :esbuild,

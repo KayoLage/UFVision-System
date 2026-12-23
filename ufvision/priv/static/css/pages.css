@@ -548,13 +548,31 @@
   }
 }
 
-/* Minha conta: dados e senha lado a lado; um embaixo do outro onde não couber */
-.conta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: 24px;
-  align-items: start;
-  max-width: 60rem;
+/* Minha conta */
+.conta__senha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--borda);
+}
+
+.conta__senha h2 {
+  margin: 0;
+}
+
+.login__link {
+  margin: 18px 0 0;
+  text-align: center;
+}
+
+.campo__link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.9rem;
 }
 
 .login.conta h1 {
