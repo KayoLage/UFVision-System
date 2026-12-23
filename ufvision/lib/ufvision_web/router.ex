@@ -24,10 +24,6 @@ defmodule UfvisionWeb.Router do
     get "/apoie", PageController, :support
     post "/contato", ContactController, :create
     resources "/sessions", SessionController, only: [:new, :create, :delete]
-
-    # Ponto na sede: links assinados, sem login (ver UfvisionWeb.CheckinQr)
-    get "/ponto/qr/:token", QrController, :scan
-    live "/sede/:key", SedeLive
   end
 
   # Trocar a própria senha: precisa estar logado, mas fica FORA do bloqueio de

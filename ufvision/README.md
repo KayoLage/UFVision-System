@@ -31,12 +31,10 @@ Contas de demonstração (somente dev; senha `12345678`):
 
 - **Ponto:** no máximo um registro aberto por membro (garantido por índice único no banco).
   "Hoje", "semana" (começa no domingo) e "mês" usam o horário de Brasília; o banco guarda UTC.
-- **QR Code e localização:** a entrada exige ter lido o QR Code da sede há até 5 minutos e estar no raio dela
-  (coordenadas e raio de 200 m em `config/config.exs`; o erro do GPS desconta até 50 m). A saída é sempre aceita, mas
-  aparece como "saída não verificada" se a pessoa estiver longe ou sem localização. Só a distância é guardada, nunca a
-  posição. O navegador só informa a localização em HTTPS ou em `localhost`.
-- **Tela da sede:** capitão e chefes abrem em Bater ponto → "Abrir QR Code da sede". O link funciona sem login por 30
-  dias, enquanto quem o gerou tiver o cargo.
+- **Localização:** a entrada só é aceita no raio da sede (coordenadas e raio de 200 m em `config/config.exs`; o erro
+  do GPS desconta até 50 m, e localização com erro acima de 200 m é recusada). A saída é sempre aceita, mas aparece como
+  "saída não verificada" se a pessoa estiver longe ou sem localização. Só a distância é guardada, nunca a posição. O
+  navegador só informa a localização em HTTPS ou em `localhost`.
 - **Saída automática:** um registro aberto há mais de 12 horas é fechado com saída = entrada + 12h e marcado
   como `auto_closed` ("ajustado automaticamente" na tela). O fechamento acontece ao consultar ou registrar ponto.
 - **Histórico:** paginado, 30 registros por página (`?pagina=N`).

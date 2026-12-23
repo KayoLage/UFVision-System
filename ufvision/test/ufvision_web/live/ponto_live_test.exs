@@ -4,8 +4,7 @@ defmodule UfvisionWeb.PontoLiveTest do
   import Phoenix.LiveViewTest
   import Ufvision.AccountsFixtures
 
-  alias Ufvision.{Attendance, Repo}
-  alias UfvisionWeb.CheckinQr
+  alias Ufvision.Attendance
 
   @here %{"latitude" => -20.76525, "longitude" => -42.8683, "accuracy" => 12}
   @far %{"latitude" => -20.7546, "longitude" => -42.8825, "accuracy" => 12}
@@ -18,59 +17,9 @@ defmodule UfvisionWeb.PontoLiveTest do
     post(conn, ~p"/sessions", session: %{email: user.email, password: valid_user_password()})
   end
 
-  defp scan(conn, token \\ CheckinQr.token()), do: get(conn, ~p"/ponto/qr/#{token}")
-
-  describe "QR Code" do
-    test "sem ler, não há botão de entrada e o evento forjado é recusado", %{
-      conn: conn,
-      user: user
-    } do
-      {:ok, view, html} = conn |> login(user) |> live(~p"/ponto")
-
-      assert html =~ "Você está fora da sede"
-      assert html =~ "Nenhum registro ainda."
-      refute has_element?(view, "#btn-entrada")
-      assert render_hook(view, "clock_in", @here) =~ "Leia o QR Code da tela da sede"
-      assert Attendance.list_entries(user) == []
-    end
-
-    test "dá para ler antes de fazer login", %{conn: conn, user: user} do
-      conn = scan(conn)
-      assert redirected_to(conn) == ~p"/ponto"
-      {:ok, view, _} = conn |> login(user) |> live(~p"/ponto")
-      assert has_element?(view, "#btn-entrada")
-    end
-
-    test "código vencido ou inventado não libera", %{conn: conn, user: user} do
-      conn = login(conn, user)
-      old = CheckinQr.token(signed_at: System.system_time(:second) - 91)
-
-      for token <- [old, "abc", CheckinQr.screen_key(user)] do
-        conn = scan(conn, token)
-        assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "venceu"
-        {:ok, view, _} = live(conn, ~p"/ponto")
-        refute has_element?(view, "#btn-entrada")
-      end
-    end
-
-    test "a leitura vale 5 minutos" do
-      now = System.system_time(:second)
-      assert CheckinQr.scan_seconds_left(%{"qr_scanned_at" => now - 200}) in 99..100
-      assert CheckinQr.scan_seconds_left(%{"qr_scanned_at" => now - 301}) == 0
-      assert CheckinQr.scan_seconds_left(%{}) == 0
-    end
-
-    test "vencida com a página aberta, o botão some", %{conn: conn, user: user} do
-      {:ok, view, _} = conn |> login(user) |> scan() |> live(~p"/ponto")
-      send(view.pid, :scan_expired)
-      refute has_element?(view, "#btn-entrada")
-      assert render_hook(view, "clock_in", @here) =~ "Leia o QR Code"
-    end
-  end
-
   describe "entrada e saída" do
     setup %{conn: conn, user: user} do
-      {:ok, view, _} = conn |> login(user) |> scan() |> live(~p"/ponto")
+      {:ok, view, _} = conn |> login(user) |> live(~p"/ponto")
       %{view: view}
     end
 
@@ -148,51 +97,5 @@ defmodule UfvisionWeb.PontoLiveTest do
     {:ok, _} = Attendance.clock_in(user_fixture())
     html = conn |> login(user) |> get(~p"/ponto") |> html_response(200)
     assert html =~ "Nenhum registro ainda."
-  end
-
-  describe "tela da sede" do
-    test "chefia tem o link; membro não", %{conn: conn, user: user} do
-      refute conn |> login(user) |> get(~p"/ponto") |> html_response(200) =~ "/sede/"
-
-      head = user_fixture(%{role: :sector_head})
-      assert build_conn() |> login(head) |> get(~p"/ponto") |> html_response(200) =~ "/sede/"
-    end
-
-    test "abre sem login, e o código que mostra e troca funciona", %{conn: conn, user: user} do
-      head = user_fixture(%{role: :sector_head})
-      {:ok, view, html} = live(conn, ~p"/sede/#{CheckinQr.screen_key(head)}")
-      assert html =~ "<svg"
-
-      first = qr_path(view)
-      assert redirected_to(get(login(conn, user), first)) == ~p"/ponto"
-
-      send(view.pid, :rotate)
-      assert qr_path(view) =~ "/ponto/qr/"
-    end
-
-    test "link inválido, de membro ou de quem perdeu o cargo não abre", %{conn: conn, user: user} do
-      head = user_fixture(%{role: :sector_head})
-      key = CheckinQr.screen_key(head)
-      {:ok, view, _} = live(conn, ~p"/sede/#{key}")
-
-      head |> Ecto.Changeset.change(role: :member) |> Repo.update!()
-      send(view.pid, :rotate)
-      assert_redirect(view, ~p"/ponto")
-
-      for key <- [key, "abc", CheckinQr.screen_key(user), CheckinQr.token()] do
-        assert {:error, {:redirect, %{to: "/ponto"}}} = live(conn, ~p"/sede/#{key}")
-      end
-    end
-  end
-
-  defp qr_path(view) do
-    [url] =
-      view
-      |> render()
-      |> LazyHTML.from_fragment()
-      |> LazyHTML.query("#qr")
-      |> LazyHTML.attribute("data-url")
-
-    URI.parse(url).path
   end
 end

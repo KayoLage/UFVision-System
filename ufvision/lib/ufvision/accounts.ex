@@ -111,9 +111,6 @@ defmodule Ufvision.Accounts do
 
   def can_manage_user?(_actor, _target), do: false
 
-  @doc "Quem pode abrir a tela com o QR Code do ponto na sede."
-  def can_show_qr?(%User{role: role}), do: role in [:captain, :sector_head]
-
   # ------------------------------------------------- Cadastro feito pela chefia
 
   @doc "Só capitão e chefes de setor criam contas (não existe cadastro público)."

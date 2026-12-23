@@ -1,8 +1,8 @@
 defmodule UfvisionWeb.PontoLive do
   @moduledoc """
-  Bater ponto. A entrada exige ter lido o QR Code da sede há pouco
-  (`UfvisionWeb.CheckinQr`) e estar no raio dela; a saída é sempre aceita, mas
-  fica marcada quando não dá para confirmar o local (regras em `Attendance`).
+  Bater ponto. A entrada exige estar no raio da sede, segundo a localização do
+  navegador; a saída é sempre aceita, mas fica marcada quando não dá para
+  confirmar o local (regras em `Attendance`).
 
   O usuário vem sempre da sessão, nunca de um evento: ninguém bate ponto por
   outra pessoa.
@@ -13,25 +13,10 @@ defmodule UfvisionWeb.PontoLive do
   import UfvisionWeb.Pagination, only: [pagination: 1, parse_page: 1]
   import UfvisionWeb.TeamComponents, only: [saida_nao_verificada: 1]
 
-  alias Ufvision.{Accounts, Attendance}
-  alias UfvisionWeb.CheckinQr
+  alias Ufvision.Attendance
 
   @impl true
-  def mount(_params, session, socket) do
-    seconds_left = CheckinQr.scan_seconds_left(session)
-
-    if connected?(socket) and seconds_left > 0,
-      do: Process.send_after(self(), :scan_expired, seconds_left * 1000)
-
-    user = socket.assigns.current_user
-
-    {:ok,
-     assign(socket,
-       page_title: "Bater ponto",
-       scanned: seconds_left > 0,
-       screen_key: if(Accounts.can_show_qr?(user), do: CheckinQr.screen_key(user))
-     )}
-  end
+  def mount(_params, _session, socket), do: {:ok, assign(socket, page_title: "Bater ponto")}
 
   @impl true
   def handle_params(params, _uri, socket) do
@@ -39,11 +24,6 @@ defmodule UfvisionWeb.PontoLive do
   end
 
   @impl true
-  def handle_event("clock_in", _params, %{assigns: %{scanned: false}} = socket) do
-    {:noreply,
-     put_flash(socket, :error, "Leia o QR Code da tela da sede para registrar a entrada.")}
-  end
-
   def handle_event("clock_in", params, socket) do
     case Attendance.clock_in_on_site(socket.assigns.current_user, location(params)) do
       {:ok, _entry} ->
@@ -67,9 +47,6 @@ defmodule UfvisionWeb.PontoLive do
         {:noreply, socket |> put_flash(:error, error_message(reason, params)) |> load()}
     end
   end
-
-  @impl true
-  def handle_info(:scan_expired, socket), do: {:noreply, assign(socket, :scanned, false)}
 
   # ---------------------------------------------------------------- Auxiliares
 
@@ -98,7 +75,8 @@ defmodule UfvisionWeb.PontoLive do
     do: "Você está a #{format_distance(meters)} da sede. Registre a entrada quando chegar."
 
   defp error_message(:imprecise, _),
-    do: "A localização veio imprecisa. Ligue o GPS (localização precisa) e tente de novo."
+    do:
+      "A localização veio imprecisa. Tente de novo com o GPS ligado; se estiver no notebook, use o celular."
 
   defp error_message(:no_location, %{"error" => "denied"}),
     do:
