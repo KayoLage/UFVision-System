@@ -14,7 +14,7 @@ test.describe("Ponto com localização", () => {
 
     // longe da sede: recusada
     await page.getByRole("button", { name: "Registrar entrada" }).click();
-    await expect(page.getByText(/Você está a \d,\d km da sede/)).toBeVisible();
+    await expect(page.getByText(/Você não está dentro do raio da sede \(distância: \d,\d km\)/)).toBeVisible();
 
     await context.setGeolocation(SEDE);
     await page.getByRole("button", { name: "Registrar entrada" }).click();

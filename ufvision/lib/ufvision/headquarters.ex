@@ -26,6 +26,8 @@ defmodule Ufvision.Headquarters do
     distance = distance_m({lat, lon}, {config(:latitude), config(:longitude)})
 
     cond do
+      # longe mesmo descontando todo o erro: a imprecisão não muda a resposta
+      distance - accuracy > config(:radius_m) -> {:error, {:too_far, round(distance)}}
       accuracy > @max_accuracy_m -> {:error, :imprecise}
       distance - min(accuracy, @max_tolerance_m) <= config(:radius_m) -> {:ok, round(distance)}
       true -> {:error, {:too_far, round(distance)}}

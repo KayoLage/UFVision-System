@@ -26,6 +26,12 @@ defmodule Ufvision.HeadquartersTest do
     assert {:error, {:too_far, _}} = Headquarters.check(at(-20.762556, -42.868296, 200))
   end
 
+  test "com localização imprecisa, ainda reconhece quem está longe com certeza" do
+    # ~2 km da sede: erro de 1 km não muda a resposta; erro de 5 km, sim
+    assert {:error, {:too_far, _}} = Headquarters.check(at(-20.7546, -42.8825, 1000))
+    assert {:error, :imprecise} = Headquarters.check(at(-20.7546, -42.8825, 5000))
+  end
+
   test "recusa localização imprecisa, ausente ou adulterada" do
     assert {:error, :imprecise} = Headquarters.check(at(-20.7652, -42.8683, 201))
 

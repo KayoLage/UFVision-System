@@ -72,11 +72,10 @@ defmodule UfvisionWeb.PontoLive do
   defp error_message(:not_clocked_in, _), do: "Você não tem uma entrada em aberto."
 
   defp error_message({:too_far, meters}, _),
-    do: "Você está a #{format_distance(meters)} da sede. Registre a entrada quando chegar."
+    do: "Você não está dentro do raio da sede (distância: #{format_distance(meters)})."
 
   defp error_message(:imprecise, _),
-    do:
-      "A localização veio imprecisa. Tente de novo com o GPS ligado; se estiver no notebook, use o celular."
+    do: "Localização imprecisa. Tente novamente."
 
   defp error_message(:no_location, %{"error" => "denied"}),
     do:

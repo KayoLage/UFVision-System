@@ -47,10 +47,13 @@ defmodule UfvisionWeb.PontoLiveTest do
       view: view,
       user: user
     } do
-      assert render_hook(view, "clock_in", @far) =~ "km da sede"
+      assert render_hook(view, "clock_in", @far) =~ "não está dentro do raio da sede"
       assert render_hook(view, "clock_in", %{"error" => "denied"}) =~ "bloqueada"
       assert render_hook(view, "clock_in", %{"error" => "unavailable"}) =~ "peça o registro"
-      assert render_hook(view, "clock_in", %{@here | "accuracy" => 3000}) =~ "imprecisa"
+
+      assert render_hook(view, "clock_in", %{@here | "accuracy" => 3000}) =~
+               "Localização imprecisa"
+
       assert render_hook(view, "clock_in", %{@here | "latitude" => "x"}) =~ "Não foi possível"
       assert Attendance.list_entries(user) == []
     end
