@@ -2,7 +2,7 @@ defmodule UfvisionWeb.DesempenhoLive do
   @moduledoc """
   Gráficos de entregas (tarefas e horas na sede), da pessoa ou da
   equipe. Quem pode ver o quê vive em `Ufvision.Performance`. Os gráficos são HTML,
-  CSS e SVG, sem biblioteca: colunas para a evolução no tempo e radar para o perfil
+  CSS e SVG, sem biblioteca: linha para a evolução no tempo e radar para o perfil
   da pessoa diante da média, ou para o peso de cada setor na equipe.
 
   `?ver=` é `eu`, `equipe` ou o id de uma pessoa; `?periodo=`, o período.
@@ -12,7 +12,7 @@ defmodule UfvisionWeb.DesempenhoLive do
   import UfvisionWeb.Formatters, only: [format_hours: 1, month_abbr: 1, weekday_abbr: 1]
   import UfvisionWeb.TeamComponents, only: [parse_id: 1]
 
-  alias Ufvision.{Performance, Tasks}
+  alias Ufvision.{Clock, Performance, Tasks}
 
   @periods [
     {:week, "semana", "Semana"},
@@ -67,9 +67,12 @@ defmodule UfvisionWeb.DesempenhoLive do
     %{current_user: user, scope: scope, period: period} = socket.assigns
 
     case Performance.report(user, scope, period) do
-      {:ok, report} -> assign(socket, report: report, unit: @units[report.unit])
+      {:ok, report} ->
+        assign(socket, report: report, unit: @units[report.unit], today: Clock.today())
+
       # a pessoa mudou de setor com a tela aberta
-      {:error, :forbidden} -> socket |> assign(scope: user.id) |> load()
+      {:error, :forbidden} ->
+        socket |> assign(scope: user.id) |> load()
     end
   end
 
@@ -185,23 +188,37 @@ defmodule UfvisionWeb.DesempenhoLive do
   attr :title, :string, required: true
   attr :buckets, :list, required: true
   attr :period, :atom, required: true
+  attr :today, Date, required: true
   attr :field, :atom, required: true
   attr :format, :any, required: true, doc: "valor -> texto"
   attr :unit, :string, required: true
   attr :class, :string, default: nil
 
-  defp colunas(assigns) do
+  defp linha(assigns) do
     max = assigns.buckets |> Enum.map(& &1[assigns.field]) |> Enum.max()
     ticks = ticks(max)
+    top = List.last(ticks)
+    count = length(assigns.buckets)
+
+    # A linha para em hoje: os dias que não chegaram não são dias sem entrega.
+    points =
+      assigns.buckets
+      |> Enum.take_while(&(not Date.after?(&1.start, assigns.today)))
+      |> Enum.with_index(fn bucket, index ->
+        {Float.round((index + 0.5) * 100 / count, 2), 100 - percent(bucket[assigns.field], top)}
+      end)
 
     assigns =
       assign(assigns,
         max: max,
         ticks: ticks,
-        top: List.last(ticks),
+        top: top,
+        points: points,
+        # Até onde vai a linha, em índice.
+        reached: length(points) - 1,
         # no máximo uns sete rótulos no eixo, contando do mais recente para trás
-        label_step: ceil(length(assigns.buckets) / 7),
-        last: length(assigns.buckets) - 1
+        label_step: ceil(count / 7),
+        last: count - 1
       )
 
     ~H"""
@@ -219,9 +236,29 @@ defmodule UfvisionWeb.DesempenhoLive do
         >
           <span>{tick}</span>
         </span>
+        <%!-- O id muda com o período, para a linha ser desenhada de novo. --%>
+        <svg
+          :if={@max > 0}
+          id={"#{@id}-curva-#{@period}"}
+          class="grafico__curva"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polygon points={"#{elem(hd(@points), 0)},100 #{line(@points)} #{elem(List.last(@points), 0)},100"} />
+          <polyline points={line(@points)} vector-effect="non-scaling-stroke" />
+        </svg>
         <ol class="grafico__colunas">
-          <li :for={{bucket, index} <- Enum.with_index(@buckets)} class="grafico__coluna" tabindex="0">
-            <span class="grafico__barra" style={"height: #{percent(bucket[@field], @top)}%"}></span>
+          <li
+            :for={{bucket, index} <- Enum.with_index(@buckets)}
+            class="grafico__coluna"
+            tabindex={index <= @reached && "0"}
+          >
+            <span
+              :if={index <= @reached and @max > 0}
+              class="grafico__ponto"
+              style={"bottom: #{percent(bucket[@field], @top)}%"}
+            ></span>
             <span
               :if={rem(@last - index, @label_step) == 0}
               class="grafico__rotulo"
@@ -229,7 +266,10 @@ defmodule UfvisionWeb.DesempenhoLive do
             >
               {axis_label(bucket, @period)}
             </span>
-            <span class={["grafico__dica", index > @last / 2 && "grafico__dica--esquerda"]}>
+            <span
+              :if={index <= @reached}
+              class={["grafico__dica", index > @last / 2 && "grafico__dica--esquerda"]}
+            >
               <strong>{@format.(bucket[@field])}</strong> {bucket_label(bucket, @period)}
             </span>
           </li>
@@ -239,6 +279,8 @@ defmodule UfvisionWeb.DesempenhoLive do
     </figure>
     """
   end
+
+  defp line(points), do: Enum.map_join(points, " ", fn {x, y} -> "#{x},#{y}" end)
 
   attr :id, :string, required: true
   attr :title, :string, required: true
@@ -492,21 +534,23 @@ defmodule UfvisionWeb.DesempenhoLive do
               series={[{person_name(@scope, @current_user, @people), nil}]}
               average
             />
-            <.colunas
+            <.linha
               id="grafico-tarefas"
               title={"Tarefas entregues por #{@unit}"}
               unit="tarefas"
               buckets={@report.buckets}
               period={@period}
+              today={@today}
               field={:tasks}
               format={&count_label/1}
             />
-            <.colunas
+            <.linha
               id="grafico-horas"
               title={"Horas na sede por #{@unit}"}
               unit="horas"
               buckets={@report.buckets}
               period={@period}
+              today={@today}
               field={:hours}
               format={&format_hours/1}
               class="grafico--horas"

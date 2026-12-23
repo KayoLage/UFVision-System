@@ -104,6 +104,17 @@ defmodule UfvisionWeb.DesempenhoLiveTest do
     end
   end
 
+  test "a linha para em hoje, sem fingir zero nos dias que não chegaram", ctx do
+    {:ok, task} =
+      Tasks.create_task(ctx.member, %{"title" => "Voo", "assignee_id" => ctx.member.id})
+
+    {:ok, _} = Tasks.move_task(ctx.member, task.id, :done)
+    {:ok, view, _} = ctx.conn |> login(ctx.member) |> live(~p"/desempenho?periodo=mes")
+
+    points = view |> element("#grafico-tarefas") |> render() |> String.split("grafico__ponto")
+    assert length(points) - 1 == Ufvision.Clock.today().day
+  end
+
   test "o eixo usa números redondos que cobrem o maior valor" do
     assert DesempenhoLive.ticks(0) == [0, 1]
     assert DesempenhoLive.ticks(3) == [0, 1, 2, 3]

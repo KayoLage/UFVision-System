@@ -1351,7 +1351,7 @@
   list-style: none;
 }
 
-/* A coluna inteira responde ao mouse, não só a barra. */
+/* A coluna inteira responde ao mouse, não só o ponto. */
 .grafico__coluna {
   position: relative;
   flex: 1;
@@ -1367,32 +1367,70 @@
   background: var(--grafico);
 }
 
-.grafico__coluna .grafico__barra {
+/* Linha com pontos: a área embaixo dela ajuda a ver a subida e a descida. */
+.grafico__curva {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 24px;
-  border-radius: 4px 4px 0 0;
-  transform-origin: bottom;
-  transition: height 0.3s ease-out;
-  animation: barra-cresce 0.5s ease-out backwards;
+  height: 100%;
+  overflow: visible;
+  animation: curva-desenha 0.7s ease-out backwards;
 }
 
-@keyframes barra-cresce {
+.grafico__curva polygon {
+  fill: color-mix(in srgb, var(--grafico) 16%, transparent);
+}
+
+.grafico__curva polyline {
+  fill: none;
+  stroke: var(--grafico);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.grafico__ponto {
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--grafico);
+  box-shadow: 0 0 0 2px var(--superficie);
+  transform: translate(-50%, 50%);
+}
+
+@keyframes curva-desenha {
   from {
-    transform: scaleY(0);
+    clip-path: inset(-6px 100% -6px -6px);
+  }
+  to {
+    clip-path: inset(-6px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grafico__coluna .grafico__barra,
+  .grafico__curva,
   .radar__serie,
   .status-ponto__luz.dentro {
     animation: none;
   }
 }
 
-.grafico__coluna:hover,
-.grafico__coluna:focus-visible {
-  background: color-mix(in srgb, var(--grafico) 14%, transparent);
+/* Ao passar o mouse: uma linha até o eixo e o ponto maior. */
+.grafico__coluna:has(.grafico__ponto):hover::before,
+.grafico__coluna:has(.grafico__ponto):focus-visible::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  border-left: 1px dashed var(--texto-suave);
+}
+
+.grafico__coluna:hover .grafico__ponto,
+.grafico__coluna:focus-visible .grafico__ponto {
+  width: 12px;
+  height: 12px;
 }
 
 .grafico__rotulo {
@@ -1489,6 +1527,12 @@
 
   .grafico--alto {
     grid-row: auto;
+  }
+
+  .grafico__ponto {
+    width: 6px;
+    height: 6px;
+    box-shadow: 0 0 0 1px var(--superficie);
   }
 
   .radar {
