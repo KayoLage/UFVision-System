@@ -7,7 +7,7 @@ defmodule Ufvision.Absences do
     * Qualquer membro justifica a PRÓPRIA falta (o `user_id` vem da sessão).
     * A falta pode apontar para uma reunião marcada (a data vem dela) ou, se ela
       não estiver no sistema, só para uma data.
-    * Capitão e chefes de setor veem as justificativas de todos; os demais,
+    * Capitães (geral e de setor) veem as justificativas de todos; os demais,
       só as suas (decidido aqui, via `Accounts.can_view_all?/1`).
   """
   import Ecto.Query, warn: false

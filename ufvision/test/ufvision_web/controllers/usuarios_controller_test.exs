@@ -67,7 +67,7 @@ defmodule UfvisionWeb.UsuariosControllerTest do
       conn =
         conn
         |> login(captain)
-        |> post(~p"/usuarios", form(%{"role" => "sector_head", "sector" => "Mecânica"}))
+        |> post(~p"/usuarios", form(%{"sector" => "Capitania", "captaincy" => "Mecânica"}))
 
       html = html_response(conn, 200)
       assert html =~ "Conta criada"
@@ -97,6 +97,20 @@ defmodule UfvisionWeb.UsuariosControllerTest do
       assert html =~ "aviso--erro"
       assert html =~ "E-mail"
       assert Repo.aggregate(User, :count) == 4
+    end
+
+    test "o formulário oferece os setores e os cargos da Capitania, e guarda a escolha", ctx do
+      conn = login(ctx.conn, ctx.captain)
+      html = conn |> get(~p"/usuarios/novo") |> html_response(200)
+
+      for name <- ~w(Gestão Hardware Mecânica Software),
+          do: assert(html =~ ~r/value="#{name}">\s*Capitão #{name}/)
+
+      assert html =~ ~r/value="Capitania">\s*Capitão Geral/
+
+      choice = %{"sector" => "Capitania", "captaincy" => "Software", "email" => ctx.member.email}
+      html = conn |> recycle() |> post(~p"/usuarios", form(choice)) |> html_response(200)
+      assert html =~ ~r/value="Software" selected>\s*Capitão Software/
     end
 
     test "redefine a senha de um membro", %{conn: conn, captain: captain, member: member} do

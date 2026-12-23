@@ -4,8 +4,8 @@ defmodule Ufvision.Accounts.User do
 
   Cargos (`role`), equivalentes ao `UFV.CARGOS` do front-end original:
 
-    * `:captain`     – Capitão
-    * `:sector_head` – Chefe de setor
+    * `:captain`     – Capitão geral
+    * `:sector_head` – Capitão de um setor (`sector` é o setor que comanda)
     * `:member`      – Membro
   """
   use Ecto.Schema
@@ -38,7 +38,8 @@ defmodule Ufvision.Accounts.User do
   def changeset(user, attrs) do
     user
     |> cast(attrs, [:name, :email, :role, :sector])
-    |> validate_required([:name, :email, :role, :sector])
+    |> validate_required([:name, :email, :sector])
+    |> validate_required([:role], message: "escolha o cargo na Capitania")
     |> update_change(:email, &normalize_email/1)
     |> validate_format(:email, ~r/^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "e-mail inválido")
     |> validate_length(:name, min: 2, max: 100)

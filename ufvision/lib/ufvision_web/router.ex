@@ -40,7 +40,7 @@ defmodule UfvisionWeb.Router do
     pipe_through [:browser, :authenticate_user, :require_password_change]
 
     get "/horas", HorasController, :index
-    # Correção de registros (capitão / chefe de setor; permissão no contexto)
+    # Correção de registros (capitão geral ou de setor; permissão no contexto)
     get "/horas/membros/:user_id", RegistrosController, :show
     get "/horas/membros/:user_id/registros/novo", RegistrosController, :new
     post "/horas/membros/:user_id/registros", RegistrosController, :create
@@ -49,7 +49,7 @@ defmodule UfvisionWeb.Router do
     get "/faltas", FaltasController, :index
     post "/faltas", FaltasController, :create
 
-    # Contas da equipe: só capitão/chefe de setor (checado no controller e no contexto)
+    # Contas da equipe: só capitão geral ou de setor (checado no controller e no contexto)
     get "/usuarios", UsuariosController, :index
     get "/usuarios/novo", UsuariosController, :new
     post "/usuarios", UsuariosController, :create

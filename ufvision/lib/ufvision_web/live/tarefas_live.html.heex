@@ -103,10 +103,11 @@
           >{Phoenix.HTML.Form.normalize_value("textarea", @form[:description].value)}</textarea>
         </div>
         <div class="modal__dupla">
-          <div :if={@current_user.role == :captain} class="campo">
+          <% options = Enum.filter(Map.keys(@sectors), &Tasks.can_contribute?(@current_user, &1)) %>
+          <div :if={length(options) > 1} class="campo">
             <label for={@form[:sector].id}>Setor</label>
             <select id={@form[:sector].id} name={@form[:sector].name}>
-              {Phoenix.HTML.Form.options_for_select(Map.keys(@sectors), @form[:sector].value)}
+              {Phoenix.HTML.Form.options_for_select(options, @form[:sector].value)}
             </select>
           </div>
           <div class="campo">

@@ -16,14 +16,14 @@ defmodule Ufvision.Attendance do
     * "Hoje", "semana" (começa no domingo) e "mês" usam o horário de Brasília.
     * Uma visita entra no total do período em que a ENTRADA aconteceu. Visitas
       em andamento contam o tempo até agora.
-    * Correções: o capitão (qualquer membro) e o chefe de setor (membros do
+    * Correções: o capitão (qualquer membro) e o capitão de setor (membros do
       próprio setor) podem corrigir ou criar registros de ponto, SEMPRE com
       justificativa. Cada ajuste vira uma linha de auditoria (`EntryEdit`).
       Regra de quem pode: `Accounts.can_manage_hours?/2`.
     * Todas as funções recebem o usuário como argumento: nunca há como mexer
       no ponto de outra pessoa.
     * O relatório de horas (`hours_report/3`) aplica a regra de visibilidade:
-      só capitão e chefes de setor veem a equipe toda; os demais veem só a si.
+      só os capitães veem a equipe toda; os demais veem só a si.
   """
   import Ecto.Query, warn: false
 

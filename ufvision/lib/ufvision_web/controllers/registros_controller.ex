@@ -1,7 +1,7 @@
 defmodule UfvisionWeb.RegistrosController do
   @moduledoc """
   Correção de registros de ponto de um membro, feita por quem tem permissão
-  (capitão: qualquer membro; chefe de setor: membros do próprio setor).
+  (capitão: qualquer membro; capitão de setor: membros do próprio setor).
 
   Rotas protegidas. A regra de permissão vive em `Accounts.can_manage_hours?/2`
   (e é conferida de novo dentro de `Attendance`); aqui só buscamos os dados.

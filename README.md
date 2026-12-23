@@ -15,21 +15,21 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 - Tema claro e escuro (segue o sistema; a escolha fica salva no navegador)
 
 **Área da equipe (após login)**
-- Login com hierarquia de cargos (capitão, chefe de setor, membro)
+- Login com hierarquia de cargos (capitão geral, capitão de setor, membro)
 
 - Funções por cargo:
   - Membro: bate seu ponto, visualiza seu registro e seu histórico de ponto e suas justificativas, envia justificativa de falta e altera sua própria senha.
-  - Chefe de setor: visualiza o registro de ponto e as justificativas de todos os membros, corrige ponto e altera senha de membros do setor e cria novos membros para o setor, além das funções de Membro.
-  - Capitão: corrige ponto e altera senha de todos os membros e cria novos membros para qualquer equipe, além das funções de Chefe de setor.
+  - Capitão de setor (faz parte da Capitania): visualiza o registro de ponto e as justificativas de todos os membros, corrige ponto e altera senha de membros do setor e cria novos membros para o setor, além das funções de Membro.
+  - Capitão Geral: corrige ponto e altera senha de todos os membros e cria novos membros para qualquer equipe, além das funções de Capitão de setor.
 
 - Bater ponto: entrada só na sede, conferida pela localização do navegador; saída com localização, resumo de horas e histórico paginado; saída automática após 12 horas sem registrar a saída
-- Horas de sede: contribuição de cada membro por semana, mês ou total (visão da equipe restrita a chefes e capitão)
-- Correção de registros de ponto pelo capitão (qualquer membro) ou chefe de setor (membros do próprio setor), com justificativa obrigatória e histórico de alterações
+- Horas de sede: contribuição de cada membro por semana, mês ou total (visão da equipe restrita aos capitães)
+- Correção de registros de ponto pelo capitão geral (qualquer membro) ou capitão de setor (membros do próprio setor), com justificativa obrigatória e histórico de alterações
 - Quadro de tarefas (Kanban) por setor: um card por setor, com resumo e progresso, que abre e mostra o quadro dele; cartões com responsável e prazo, arrastar entre "A fazer", "Em andamento" e "Concluído", com atualização ao vivo para quem está com o quadro aberto
-- Reuniões: capitão e chefes marcam para um, alguns ou todos os setores, presencial, online ou os dois, com pauta e observações; aparecem na página Reuniões, com filtro por setor
+- Reuniões: os capitães marcam para um, alguns ou todos os setores, presencial, online ou os dois, com pauta e observações; aparecem na página Reuniões, com filtro por setor
 - Aplicativo no celular: o site pode ser instalado pelo navegador ("Adicionar à tela inicial"); precisa de internet
 - Justificativa de faltas em reuniões, ligada à reunião marcada ou só a uma data
-- Gestão de membros: cadastro feito só por capitão ou chefe de setor (não há cadastro público), senha provisória com troca obrigatória no primeiro acesso, troca de senha e redefinição de senha
+- Gestão de membros: cadastro feito só pelos capitães, com setores predefinidos (não há cadastro público), senha provisória com troca obrigatória no primeiro acesso, troca de senha e redefinição de senha
 
 Funcionalidades como galeria e doações com pagamento integrado fazem parte da visão futura do produto e não estão no MVP.
 
@@ -57,8 +57,8 @@ Somente em desenvolvimento. Senha `12345678` para todas:
 | Cargo | E-mail |
 |---|---|
 | Capitão | `capitao@ufvision.com` |
-| Chefe de setor | `software@ufvision.com` |
-| Chefe de setor | `mecanica@ufvision.com` |
+| Capitão Software | `software@ufvision.com` |
+| Capitão Mecânica | `mecanica@ufvision.com` |
 | Membro | `membro@ufvision.com` |
 
 ## Testes

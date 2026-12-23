@@ -44,13 +44,13 @@ defmodule UfvisionWeb.TeamComponents do
   def filter_param(filter), do: filter || @all_sectors
 
   @doc """
-  Lê `?setor=`. Sem filtro válido, cada um começa no próprio setor, e o capitão,
-  em todos. `sectors` é o mapa nome => setor.
+  Lê `?setor=`. Sem filtro válido, o membro começa no próprio setor, e os
+  capitães, em todos. `sectors` é o mapa nome => setor.
   """
   def parse_filter(@all_sectors, _sectors, _user), do: nil
   def parse_filter(name, sectors, _user) when is_map_key(sectors, name), do: name
-  def parse_filter(_other, _sectors, %{role: :captain}), do: nil
-  def parse_filter(_other, _sectors, user), do: user.sector
+  def parse_filter(_other, _sectors, %{role: :member} = user), do: user.sector
+  def parse_filter(_other, _sectors, _captain), do: nil
 
   attr :path, :string, required: true, doc: "caminho da tela, sem query"
   attr :filter, :string, default: nil

@@ -58,7 +58,7 @@ defmodule UfvisionWeb.TarefasLive do
   defp apply_action(socket, :new, params) do
     %{current_user: user, filter: filter, sectors: sectors} = socket.assigns
     chosen = if is_map_key(sectors, params["para"]), do: params["para"], else: filter
-    sector = if user.role == :captain && chosen, do: chosen, else: user.sector
+    sector = if chosen && Tasks.can_contribute?(user, chosen), do: chosen, else: user.sector
 
     socket
     |> assign(page_title: "Nova tarefa", task: %Task{sector: sector})

@@ -891,3 +891,8 @@
   width: auto;
   height: auto;
 }
+
+/* Novo membro: o cargo só é perguntado para a Capitania. */
+#form-usuario:not(:has(option[value="Capitania"]:checked)) .campo--capitania {
+  display: none;
+}

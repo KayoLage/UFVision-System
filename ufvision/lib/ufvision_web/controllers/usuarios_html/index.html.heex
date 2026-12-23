@@ -40,8 +40,8 @@
                 </span>
               </td>
               <td>{user.email}</td>
-              <td>{Accounts.role_label(user.role)}</td>
-              <td>{user.sector}</td>
+              <td>{Accounts.role_label(user)}</td>
+              <td>{Accounts.sector_label(user)}</td>
               <td>
                 <.form
                   :if={Accounts.can_manage_user?(@current_user, user)}

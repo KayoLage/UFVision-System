@@ -1,7 +1,7 @@
 defmodule UfvisionWeb.UsuariosController do
   @moduledoc """
-  Contas da equipe. NÃO existe cadastro público: só o capitão e os chefes de
-  setor criam contas (e só dentro do que `Accounts` permite: o chefe cria
+  Contas da equipe. NÃO existe cadastro público: só os capitães
+  criam contas (e só dentro do que `Accounts` permite: o capitão de setor cria
   membros do próprio setor).
 
   A senha provisória é gerada pelo servidor e mostrada UMA vez, direto na
@@ -21,7 +21,8 @@ defmodule UfvisionWeb.UsuariosController do
     )
   end
 
-  def new(conn, _params), do: render_form(conn, Accounts.change_registration(%Accounts.User{}))
+  def new(conn, _params),
+    do: render_form(conn, Accounts.change_registration(%Accounts.User{}), %{})
 
   def create(conn, %{"usuario" => params}) when is_map(params) do
     case Accounts.create_user_by(conn.assigns.current_user, params) do
@@ -29,7 +30,7 @@ defmodule UfvisionWeb.UsuariosController do
         show_credentials(conn, :created, user, temp_password)
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        render_form(conn, changeset)
+        render_form(conn, changeset, params)
 
       {:error, :forbidden} ->
         forbidden(conn)
@@ -62,13 +63,12 @@ defmodule UfvisionWeb.UsuariosController do
     end
   end
 
-  defp render_form(conn, changeset) do
-    creator = conn.assigns.current_user
-
+  # `params` devolve o setor e o cargo escolhidos quando o formulário volta com erro.
+  defp render_form(conn, changeset, params) do
     render(conn, :new,
       page_title: "Novo membro",
       changeset: changeset,
-      roles: Accounts.creatable_roles(creator),
+      params: params,
       sectors: Accounts.list_sectors()
     )
   end

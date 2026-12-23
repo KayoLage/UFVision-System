@@ -23,8 +23,8 @@ Contas de demonstração (somente dev; senha `12345678`):
 | E-mail | Cargo |
 |---|---|
 | capitao@ufvision.com | Capitão |
-| software@ufvision.com | Chefe de setor |
-| mecanica@ufvision.com | Chefe de setor |
+| software@ufvision.com | Capitão Software |
+| mecanica@ufvision.com | Capitão Mecânica |
 | membro@ufvision.com | Membro |
 
 ## Regras de negócio
@@ -38,22 +38,23 @@ Contas de demonstração (somente dev; senha `12345678`):
 - **Saída automática:** um registro aberto há mais de 12 horas é fechado com saída = entrada + 12h e marcado
   como `auto_closed` ("ajustado automaticamente" na tela). O fechamento acontece ao consultar ou registrar ponto.
 - **Histórico:** paginado, 30 registros por página (`?pagina=N`).
-- **Horas e faltas:** capitão e chefes de setor veem a equipe toda; membros veem só o que é seu.
+- **Horas e faltas:** os capitães (geral e de setor) veem a equipe toda; membros veem só o que é seu.
   A regra vive nos contextos (`Attendance`, `Absences`, `Accounts`), não nos controllers.
-- **Correção de registros:** o capitão corrige registros de qualquer membro; o chefe de setor, só de membros do
+- **Correção de registros:** o capitão geral corrige registros de qualquer membro; o capitão de setor, só de membros do
   próprio setor; ninguém corrige os próprios registros. Exige justificativa (10+ caracteres); a entrada não pode
   ser futura, a saída deve ser depois da entrada, a duração máxima é de 24h e não pode haver sobreposição com outros
   registros. Cada criação ou alteração fica gravada em `time_entry_edits` (quem, quando, valores antigos e novos,
   motivo).
-- **Membros:** não há cadastro público. O capitão cadastra qualquer cargo; o chefe de setor cadastra só membros do
+- **Membros:** não há cadastro público. O capitão geral escolhe um dos setores e, na Capitania, o cargo
+  (Capitão Geral, Capitão Software, ...); o capitão de setor cadastra só membros do
   próprio setor. O sistema gera uma senha provisória, mostrada uma única vez, e o membro é obrigado a trocá-la no
   primeiro acesso (`must_change_password`). Quem gerencia o membro pode redefinir a senha dele (gera nova provisória).
   Senhas novas têm no mínimo 8 caracteres.
 - **Faltas:** podem apontar para uma reunião marcada de um setor da pessoa (de hoje ou dos últimos 60 dias, uma
   justificativa por reunião) ou só para uma data. A data da reunião não pode ser futura (pelo dia de Brasília) e o motivo exige 10+ caracteres.
-- **Tarefas:** todos veem o quadro de todos os setores. O membro cria e move tarefas do próprio setor; o chefe também
-  edita e exclui as do seu; o capitão faz tudo em qualquer setor. O responsável é sempre alguém do setor da tarefa.
-- **Reuniões:** capitão e chefes de setor marcam e convidam qualquer combinação de setores; quem marcou e o capitão
+- **Tarefas:** todos veem o quadro de todos os setores. O membro cria e move tarefas do próprio setor; o capitão de setor
+  também edita e exclui as do seu, e participa das da Capitania; o capitão geral faz tudo em qualquer setor. O responsável é sempre alguém do setor da tarefa.
+- **Reuniões:** os capitães marcam e convidam qualquer combinação de setores; quem marcou e o capitão geral
   editam e cancelam. Todos veem todas.
 - **Setores:** ficam na tabela `sectors` (nome e cor). Não há tela para criar setor.
 - **Contato:** o formulário da página inicial grava em `contact_messages` (até 5 envios por IP a cada 10 minutos). Só o

@@ -4,9 +4,9 @@ defmodule Ufvision.Meetings do
 
   Regras:
 
-    * O capitão e os chefes de setor marcam reuniões e convidam qualquer
+    * Os capitães (geral e de setor) marcam reuniões e convidam qualquer
       combinação de setores (todos = reunião geral).
-    * Quem marcou e o capitão editam e cancelam.
+    * Quem marcou e o capitão geral editam e cancelam.
     * Todos da equipe veem todas as reuniões, filtráveis por setor convidado.
     * Toda mudança é avisada por PubSub (`subscribe/0`).
   """
@@ -54,14 +54,17 @@ defmodule Ufvision.Meetings do
   end
 
   @doc """
-  Reuniões em que `user` pode justificar falta: convidaram o setor dele e são de
+  Reuniões em que `user` pode justificar falta: convidaram um setor dele e são de
   hoje ou dos últimos #{@justifiable_days} dias.
   """
-  def list_justifiable(%User{sector: sector}, now \\ DateTime.utc_now()) do
+  def list_justifiable(%User{} = user, now \\ DateTime.utc_now()) do
     from = now |> DateTime.add(-@justifiable_days, :day) |> Clock.beginning_of_day()
     today = Clock.today(now)
 
-    from(m in for_sector(sector), where: m.starts_at >= ^from, order_by: [desc: m.starts_at])
+    from(m in for_sectors(Accounts.sectors_of(user)),
+      where: m.starts_at >= ^from,
+      order_by: [desc: m.starts_at]
+    )
     |> Repo.all()
     |> Enum.filter(&(Date.compare(Clock.today(&1.starts_at), today) != :gt))
   end
@@ -71,10 +74,12 @@ defmodule Ufvision.Meetings do
 
   defp for_sector(nil), do: from(m in Meeting, preload: [:sectors, :creator])
 
-  defp for_sector(sector) do
-    from m in for_sector(nil),
-      join: s in "meeting_sectors",
-      on: s.meeting_id == m.id and s.sector == ^sector
+  defp for_sector(sector), do: for_sectors([sector])
+
+  # Subconsulta, e não join: a reunião que convida dois dos setores vem uma vez só.
+  defp for_sectors(sectors) do
+    invited = from s in "meeting_sectors", where: s.sector in ^sectors, select: s.meeting_id
+    from m in for_sector(nil), where: m.id in subquery(invited)
   end
 
   # ------------------------------------------------------------------ Comandos

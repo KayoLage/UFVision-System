@@ -27,8 +27,8 @@ defmodule Ufvision.AccountsManagementTest do
   end
 
   describe "create_user_by/2" do
-    test "capitão cria qualquer cargo e setor, com senha provisória", %{captain: captain} do
-      attrs = new_attrs(%{"role" => "sector_head", "sector" => "Mecânica"})
+    test "capitão geral cria o capitão de um setor, com senha provisória", %{captain: captain} do
+      attrs = new_attrs(%{"sector" => "Capitania", "captaincy" => "Mecânica"})
 
       assert {:ok,
               %User{role: :sector_head, sector: "Mecânica", must_change_password: true} = user,
@@ -75,11 +75,30 @@ defmodule Ufvision.AccountsManagementTest do
       assert %{email: [_ | _]} = errors_on(changeset)
     end
 
-    test "cargo inválido é recusado", %{captain: captain} do
-      assert {:error, changeset} =
-               Accounts.create_user_by(captain, new_attrs(%{"role" => "admin"}))
+    test "na Capitania o cargo é obrigatório; fora dela, é sempre membro", %{captain: captain} do
+      no_position = new_attrs(%{"sector" => "Capitania"})
+      assert {:error, changeset} = Accounts.create_user_by(captain, no_position)
+      assert %{role: ["escolha o cargo na Capitania"]} = errors_on(changeset)
 
-      assert %{role: [_ | _]} = errors_on(changeset)
+      general = Map.put(no_position, "captaincy", "Capitania")
+
+      assert {:ok, %User{role: :captain, sector: "Capitania"}, _} =
+               Accounts.create_user_by(captain, general)
+
+      forged = new_attrs(%{"role" => "captain", "captaincy" => "Capitania"})
+
+      assert {:ok, %User{role: :member, sector: "Software"}, _} =
+               Accounts.create_user_by(captain, forged)
+    end
+
+    test "não dá para inventar setor", %{captain: captain} do
+      for overrides <- [
+            %{"sector" => "Marketing"},
+            %{"sector" => "Capitania", "captaincy" => "Marketing"}
+          ] do
+        assert {:error, changeset} = Accounts.create_user_by(captain, new_attrs(overrides))
+        assert %{sector: ["não existe"]} = errors_on(changeset)
+      end
     end
 
     test "campos obrigatórios", %{captain: captain} do
@@ -94,11 +113,12 @@ defmodule Ufvision.AccountsManagementTest do
   end
 
   describe "permissões" do
-    test "creatable_roles", %{captain: captain, head: head, member: member} do
-      assert :member in Accounts.creatable_roles(captain)
-      assert :captain in Accounts.creatable_roles(captain)
-      assert Accounts.creatable_roles(head) == [:member]
-      assert Accounts.creatable_roles(member) == []
+    test "o capitão de um setor também é da Capitania", %{head: head, member: member} do
+      assert Accounts.sectors_of(head) == ["Software", "Capitania"]
+      assert Accounts.sector_label(head) == "Capitania"
+      assert Accounts.sectors_of(member) == ["Software"]
+      assert head.id in Enum.map(Accounts.list_users_in("Capitania"), & &1.id)
+      assert head.id in Enum.map(Accounts.list_users_in("Software"), & &1.id)
     end
 
     test "list_manageable_users: capitão vê todos menos ele; chefe só membros do setor", %{

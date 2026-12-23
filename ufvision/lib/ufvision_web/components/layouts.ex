@@ -88,7 +88,7 @@ defmodule UfvisionWeb.Layouts do
             </.link>
             <.link href={~p"/conta/senha"} class={nav_class(@active == :conta)}>Trocar senha</.link>
             <span class="nav__usuario">
-              <strong>{@current_user.name}</strong> · {Accounts.role_label(@current_user.role)}
+              <strong>{@current_user.name}</strong> · {Accounts.role_label(@current_user)}
             </span>
             <%!-- Logout é DELETE /sessions/:id. O <.form method="delete"> gera o POST
                  com _method=delete e o token CSRF automaticamente. --%>

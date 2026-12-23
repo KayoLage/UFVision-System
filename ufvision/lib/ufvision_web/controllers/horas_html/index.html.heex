@@ -24,7 +24,7 @@
       </div>
 
       <div :if={@restricted} class="aviso aviso--info">
-        Seu cargo permite visualizar apenas as suas próprias horas. Chefes de setor e o capitão veem toda a equipe.
+        Seu cargo permite visualizar apenas as suas próprias horas. Os capitães veem toda a equipe.
       </div>
 
       <div class="tabela-wrap">
@@ -45,8 +45,8 @@
                 {row.user.name}
                 <span :if={row.on_site} class="tag">na sede</span>
               </td>
-              <td>{row.user.sector}</td>
-              <td>{Accounts.role_label(row.user.role)}</td>
+              <td>{Accounts.sector_label(row.user)}</td>
+              <td>{Accounts.role_label(row.user)}</td>
               <td>{row.visits}</td>
               <td>{format_hours(row.hours)}</td>
               <td>

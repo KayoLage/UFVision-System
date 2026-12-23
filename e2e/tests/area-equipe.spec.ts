@@ -25,8 +25,11 @@ test.describe("Área da equipe", () => {
     const form = page.locator("#form-usuario");
     await form.getByLabel("Nome").fill("Membro Novo E2E");
     await form.getByLabel("E-mail").fill(email);
-    await form.getByLabel("Cargo").selectOption({ label: "Membro" });
+    // O cargo só é perguntado para a Capitania.
+    await form.getByLabel("Setor").selectOption("Capitania");
+    await expect(form.getByLabel("Cargo na Capitania")).toBeVisible();
     await form.getByLabel("Setor").selectOption("Hardware");
+    await expect(form.getByLabel("Cargo na Capitania")).toBeHidden();
     await form.getByRole("button", { name: "Criar conta" }).click();
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Conta criada");

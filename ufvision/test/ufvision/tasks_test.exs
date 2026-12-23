@@ -96,6 +96,15 @@ defmodule Ufvision.TasksTest do
     end
   end
 
+  test "o capitão de um setor cria, move e assume tarefas da Capitania", ctx do
+    attrs = %{"sector" => "Capitania", "assignee_id" => ctx.head.id}
+    task = task_fixture(ctx.head, attrs)
+    assert task.sector == "Capitania"
+    assert {:ok, _} = Tasks.move_task(ctx.outsider, task.id, :doing)
+    assert {:error, :forbidden} = Tasks.move_task(ctx.member, task.id, :done)
+    assert {:error, :forbidden} = Tasks.delete_task(ctx.head, task)
+  end
+
   describe "move_task/4" do
     setup %{member: member} do
       [a, b, c] = for title <- ~w(AAA BBB CCC), do: task_fixture(member, %{"title" => title})

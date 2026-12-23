@@ -5,8 +5,9 @@ defmodule Ufvision.Tasks do
   Regras:
 
     * Todos da equipe veem as tarefas de todos os setores.
-    * O membro cria e move tarefas do PRÓPRIO setor; o chefe de setor também
-      edita e exclui as do seu; o capitão faz tudo em qualquer setor.
+    * O membro cria e move tarefas do PRÓPRIO setor; o capitão de setor também
+      edita e exclui as do seu, e cria e move as da Capitania; o capitão geral
+      faz tudo em qualquer setor.
     * O responsável é sempre alguém do setor da tarefa.
     * Toda mudança é avisada por PubSub (`subscribe/0`), para os quadros abertos
       se atualizarem sozinhos.
@@ -26,8 +27,7 @@ defmodule Ufvision.Tasks do
 
   @doc "Criar e mover tarefas do setor `sector`."
   def can_contribute?(%User{role: :captain}, _sector), do: true
-  def can_contribute?(%User{sector: sector}, sector), do: true
-  def can_contribute?(%User{}, _sector), do: false
+  def can_contribute?(%User{} = user, sector), do: sector in Accounts.sectors_of(user)
 
   @doc "Editar e excluir tarefas do setor `sector`."
   def can_manage?(%User{role: :captain}, _sector), do: true
@@ -53,8 +53,8 @@ defmodule Ufvision.Tasks do
   # ------------------------------------------------------------------ Comandos
 
   @doc """
-  Cria uma tarefa no fim da coluna "A fazer". Só o capitão escolhe o setor; para
-  os demais vale o próprio, não importa o que o formulário envie.
+  Cria uma tarefa no fim da coluna "A fazer". O setor escolhido
+  só vale se a pessoa participa dele; senão, a tarefa vai para o setor dela.
   """
   def create_task(%User{} = actor, attrs) do
     %Task{creator_id: actor.id, position: next_position(:todo)}
@@ -138,13 +138,20 @@ defmodule Ufvision.Tasks do
   # ---------------------------------------------------------------- Auxiliares
 
   defp restrict_sector(attrs, %User{role: :captain}), do: attrs
-  defp restrict_sector(attrs, %User{sector: sector}), do: Map.put(attrs, "sector", sector)
+
+  defp restrict_sector(attrs, %User{} = actor) do
+    if attrs["sector"] in Accounts.sectors_of(actor),
+      do: attrs,
+      else: Map.put(attrs, "sector", actor.sector)
+  end
 
   defp validate_assignee(changeset) do
     assignee_id = Ecto.Changeset.get_field(changeset, :assignee_id)
     assignee = assignee_id && Accounts.get_user(assignee_id)
 
-    if assignee && assignee.sector != Ecto.Changeset.get_field(changeset, :sector),
+    sector = Ecto.Changeset.get_field(changeset, :sector)
+
+    if assignee && sector not in Accounts.sectors_of(assignee),
       do: Ecto.Changeset.add_error(changeset, :assignee_id, "não é do setor da tarefa"),
       else: changeset
   end

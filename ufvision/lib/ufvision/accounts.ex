@@ -11,7 +11,10 @@ defmodule Ufvision.Accounts do
   alias Ufvision.Repo
   alias Ufvision.Accounts.{Sector, User}
 
-  @profile_fields ["name", "email", "role", "sector"]
+  @profile_fields ["name", "email", "sector"]
+
+  # Setor dos capitães: o geral e o de cada setor.
+  @captaincy "Capitania"
 
   # ----------------------------------------------------------------- Consultas
 
@@ -78,18 +81,32 @@ defmodule Ufvision.Accounts do
   # ------------------------------------------------------ Cargos e permissões
   # Equivalente ao UFV.CARGOS do front-end original, agora no servidor.
 
-  def role_label(:captain), do: "Capitão"
-  def role_label(:sector_head), do: "Chefe de Setor"
-  def role_label(:member), do: "Membro"
+  def role_label(%User{role: :captain}), do: "Capitão Geral"
+  def role_label(%User{role: :sector_head, sector: sector}), do: "Capitão #{sector}"
+  def role_label(%User{role: :member}), do: "Membro"
 
-  @doc "Capitão e chefes de setor veem horas e faltas de todos os membros."
+  @doc "Nome do setor que reúne os capitães."
+  def captaincy, do: @captaincy
+
+  @doc """
+  Setores de que a pessoa participa, o principal primeiro. O capitão de um setor
+  guarda em `sector` o setor que comanda, e também faz parte da Capitania.
+  """
+  def sectors_of(%User{role: :sector_head, sector: sector}), do: Enum.uniq([sector, @captaincy])
+  def sectors_of(%User{sector: sector}), do: [sector]
+
+  @doc "Setor mostrado nas telas: o de todo capitão é a Capitania."
+  def sector_label(%User{role: :sector_head}), do: @captaincy
+  def sector_label(%User{sector: sector}), do: sector
+
+  @doc "Capitães (geral e de setor) veem horas e faltas de todos os membros."
   def can_view_all?(%User{role: role}), do: role in [:captain, :sector_head]
 
   @doc """
   Quem pode corrigir/criar registros de ponto de `target`:
 
     * o capitão, de qualquer membro;
-    * o chefe de setor, apenas de MEMBROS do próprio setor;
+    * o capitão de setor, apenas de MEMBROS do próprio setor;
     * ninguém mexe no próprio ponto (nem o capitão), para a correção sempre
       passar por outra pessoa.
   """
@@ -97,7 +114,7 @@ defmodule Ufvision.Accounts do
 
   @doc """
   Mesma regra de `can_manage_hours?/2`, vale para redefinir a senha de alguém:
-  capitão (qualquer um), chefe de setor (membros do próprio setor), nunca a si mesmo
+  capitão (qualquer um), capitão de setor (membros do próprio setor), nunca a si mesmo
   (a própria senha se troca em `change_password/3`).
   """
   def can_manage_user?(%User{id: id}, %User{id: id}), do: false
@@ -113,14 +130,9 @@ defmodule Ufvision.Accounts do
 
   # ------------------------------------------------- Cadastro feito pela chefia
 
-  @doc "Só capitão e chefes de setor criam contas (não existe cadastro público)."
+  @doc "Só os capitães criam contas (não existe cadastro público)."
   def can_create_users?(%User{role: role}), do: role in [:captain, :sector_head]
   def can_create_users?(_other), do: false
-
-  @doc "Cargos que `creator` pode atribuir: o capitão, todos; o chefe, só membro."
-  def creatable_roles(%User{role: :captain}), do: [:captain, :sector_head, :member]
-  def creatable_roles(%User{role: :sector_head}), do: [:member]
-  def creatable_roles(_other), do: []
 
   @doc "Usuários que `actor` pode gerenciar (para a tela de membros)."
   def list_manageable_users(%User{role: :captain, id: id}) do
@@ -138,7 +150,7 @@ defmodule Ufvision.Accounts do
 
   @doc "Pessoas do setor (ex.: possíveis responsáveis por uma tarefa)."
   def list_users_in(sector) do
-    Repo.all(from u in User, where: u.sector == ^sector, order_by: u.name)
+    Enum.filter(list_users(), &(sector in sectors_of(&1)))
   end
 
   @doc """
@@ -146,9 +158,12 @@ defmodule Ufvision.Accounts do
   `{:error, :forbidden}` ou `{:error, changeset}`.
 
   A senha é gerada pelo servidor (a chefia nunca escolhe a senha de ninguém) e a
-  conta nasce com `must_change_password`. Quem NÃO é capitão não escolhe cargo
-  nem setor: o chefe de setor só cria MEMBRO do PRÓPRIO setor, não importa o que
-  o formulário envie.
+  conta nasce com `must_change_password`.
+
+  O capitão geral escolhe um dos setores existentes. Na Capitania, `"captaincy"`
+  diz o cargo: `"Capitania"` é o capitão geral, e o nome de outro setor, o capitão
+  dele. Nos demais setores, a conta é sempre de membro. O capitão de setor só cria
+  MEMBRO do PRÓPRIO setor, não importa o que o formulário envie.
   """
   def create_user_by(%User{} = creator, attrs) when is_map(attrs) do
     if can_create_users?(creator) do
@@ -157,8 +172,7 @@ defmodule Ufvision.Accounts do
       attrs =
         attrs
         |> Map.new(fn {key, value} -> {to_string(key), value} end)
-        |> Map.take(@profile_fields)
-        |> restrict_profile(creator)
+        |> then(&Map.merge(Map.take(&1, @profile_fields), position(&1, creator)))
         |> Map.put("password", temp_password)
 
       %User{}
@@ -174,10 +188,24 @@ defmodule Ufvision.Accounts do
     end
   end
 
-  defp restrict_profile(attrs, %User{role: :captain}), do: Map.put_new(attrs, "role", "member")
+  # Cargo (e setor) da conta nova, conforme quem cria.
+  defp position(_attrs, %User{role: :sector_head, sector: sector}),
+    do: %{"role" => "member", "sector" => sector}
 
-  defp restrict_profile(attrs, %User{role: :sector_head, sector: sector}),
-    do: Map.merge(attrs, %{"role" => "member", "sector" => sector})
+  defp position(%{"sector" => @captaincy} = attrs, %User{role: :captain}) do
+    case attrs["captaincy"] do
+      @captaincy ->
+        %{"role" => "captain"}
+
+      sector when is_binary(sector) and sector != "" ->
+        %{"role" => "sector_head", "sector" => sector}
+
+      _missing ->
+        %{"role" => nil}
+    end
+  end
+
+  defp position(_attrs, %User{role: :captain}), do: %{"role" => "member"}
 
   @doc """
   Redefine a senha de `target` para uma nova senha provisória (membro que
