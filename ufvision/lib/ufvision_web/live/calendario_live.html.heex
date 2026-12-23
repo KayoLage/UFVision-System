@@ -120,13 +120,24 @@
           </ul>
         </div>
 
-        <p class="calendario__legenda" aria-hidden="true">
-          <strong>Legenda:</strong>
-          <span class="evento evento--reuniao">Reunião</span>
-          <span class="evento evento--tarefa">Prazo de tarefa</span>
-          <span class="evento evento--tarefa evento--atrasada">Atrasada</span>
-          <span class="evento evento--tarefa evento--feita">Entregue</span>
-        </p>
+        <div class="calendario__legenda" aria-hidden="true">
+          <strong>Legenda</strong>
+          <ul>
+            <li><span class="evento evento--reuniao"></span> Reunião</li>
+            <li><span class="evento evento--tarefa"></span> Prazo de tarefa</li>
+            <li><span class="evento evento--tarefa evento--atrasada"></span> Tarefa atrasada</li>
+            <li class="calendario__entregue">
+              <span class="evento evento--tarefa"></span> Tarefa entregue
+            </li>
+          </ul>
+          <p>A cor é a do setor</p>
+          <ul>
+            <li :for={{name, sector} <- @sectors} style={"--cor-setor: #{sector.color}"}>
+              <span class="calendario__cor"></span> {name}
+            </li>
+            <li><span class="calendario__cor"></span> Vários setores</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>

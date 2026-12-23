@@ -931,7 +931,7 @@ button.setor-card__resumo:focus-visible {
 }
 
 .evento--feita .evento__titulo,
-.calendario__legenda .evento--feita {
+.calendario__entregue {
   text-decoration: line-through;
 }
 
@@ -946,6 +946,10 @@ a.evento:hover .evento__titulo {
 
 .evento time {
   font-weight: 700;
+}
+
+.calendario-mes .evento {
+  padding-inline: 5px;
 }
 
 .calendario-mes .evento__titulo {
@@ -1032,17 +1036,66 @@ a.evento:hover .evento__titulo {
 }
 
 .calendario__legenda {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  overflow: hidden;
   margin: 18px 0 0;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
 }
 
-.calendario__legenda .evento {
+.calendario__legenda strong {
+  display: block;
+  padding: 9px 14px;
+  background: var(--superficie-suave);
+  color: var(--titulo);
+  font-size: 1.15rem;
+}
+
+.calendario__legenda ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 10px 16px;
   margin: 0;
-  padding: 6px 12px;
-  font-size: 1rem;
+  padding: 14px;
+  list-style: none;
+}
+
+.calendario__legenda li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Amostra: um item do calendário em miniatura */
+.calendario__legenda .evento {
+  flex: none;
+  width: 22px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  box-shadow: 0 0 0 1px var(--borda-forte);
+  --cor-setor: var(--texto-suave); /* cinza: a cor é a do setor, explicada embaixo */
+}
+
+.calendario__legenda p {
+  margin: 0 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--borda);
+  color: var(--titulo);
+  font-weight: 600;
+}
+
+.calendario__cor {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0 3px;
+  border-radius: 4px;
+  background: var(--cor-setor, var(--primaria));
+}
+
+.calendario__entregue {
+  color: var(--texto-suave);
 }
 
 /* Com espaço, a legenda fica ao lado do calendário e acompanha a rolagem. */
@@ -1050,16 +1103,18 @@ a.evento:hover .evento__titulo {
   .calendario {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 24px;
+    gap: 16px;
     align-items: start;
   }
 
   .calendario__legenda {
     position: sticky;
     top: 90px;
-    flex-direction: column;
-    align-items: stretch;
     margin: 0;
+  }
+
+  .calendario__legenda ul {
+    grid-template-columns: auto;
   }
 }
 

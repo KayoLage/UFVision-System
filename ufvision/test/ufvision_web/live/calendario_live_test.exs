@@ -177,6 +177,14 @@ defmodule UfvisionWeb.CalendarioLiveTest do
     assert html =~ "Só mecânica"
   end
 
+  test "a legenda mostra a cor de cada setor", ctx do
+    {:ok, view, _} = ctx.conn |> login(ctx.member) |> live(~p"/calendario")
+
+    for {sector, color} <- [{"Software", "#2f6fb0"}, {"Mecânica", "#b5482a"}] do
+      assert has_element?(view, ~s(.calendario__legenda li[style*="#{color}"]), sector)
+    end
+  end
+
   test "prazo vencido aparece atrasado, e o entregue não", ctx do
     late = task(ctx.captain, "Esquecida", "2025-03-10")
     done = task(ctx.captain, "Entregue", "2025-03-10")
