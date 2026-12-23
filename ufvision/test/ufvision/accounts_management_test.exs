@@ -138,6 +138,38 @@ defmodule Ufvision.AccountsManagementTest do
     end
   end
 
+  describe "change_position_by/3" do
+    test "o capitão geral promove, troca de setor e rebaixa", ctx do
+      change = &Accounts.change_position_by(ctx.captain, &1, &2)
+
+      {:ok, user} = change.(ctx.member, %{"sector" => "Capitania", "captaincy" => "Software"})
+      assert %User{role: :sector_head, sector: "Software"} = user
+      assert Accounts.position_params(user) == %{"sector" => "Capitania", "captaincy" => "Software"}
+
+      {:ok, user} = change.(user, %{"sector" => "Capitania", "captaincy" => "Capitania"})
+      assert %User{role: :captain, sector: "Capitania"} = user
+
+      {:ok, user} = change.(user, %{"sector" => "Gestão", "name" => "Outro", "role" => "captain"})
+      assert %User{role: :member, sector: "Gestão"} = user
+      assert user.name == ctx.member.name
+
+      assert {:error, %Ecto.Changeset{}} = change.(user, %{"sector" => "Capitania"})
+      assert {:error, %Ecto.Changeset{}} = change.(user, %{"sector" => "Marketing"})
+    end
+
+    test "mais ninguém troca cargos, e o capitão geral não troca o próprio", ctx do
+      attrs = %{"sector" => "Capitania", "captaincy" => "Capitania"}
+
+      for {actor, target} <- [
+            {ctx.head, ctx.member},
+            {ctx.member, ctx.member},
+            {ctx.member, ctx.head},
+            {ctx.captain, ctx.captain}
+          ],
+          do: assert({:error, :forbidden} = Accounts.change_position_by(actor, target, attrs))
+    end
+  end
+
   describe "reset_password_by/2" do
     test "gera nova senha provisória e invalida a antiga", %{head: head, member: member} do
       assert {:ok, user, temp} = Accounts.reset_password_by(head, member)

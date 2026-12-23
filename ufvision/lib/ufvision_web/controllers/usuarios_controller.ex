@@ -53,7 +53,58 @@ defmodule UfvisionWeb.UsuariosController do
     end
   end
 
+  def edit_position(conn, %{"id" => raw_id}) do
+    case position_target(conn, raw_id) do
+      nil -> forbidden(conn)
+      target -> render_position(conn, target, Accounts.position_params(target), nil)
+    end
+  end
+
+  def update_position(conn, %{"id" => raw_id, "usuario" => params}) when is_map(params) do
+    with %Accounts.User{} = target <- position_target(conn, raw_id),
+         {:ok, user} <- Accounts.change_position_by(conn.assigns.current_user, target, params) do
+      # As telas abertas da pessoa ainda valem para o cargo antigo.
+      UfvisionWeb.Auth.disconnect_live(user)
+
+      conn
+      |> put_flash(
+        :info,
+        "#{user.name} agora é #{Accounts.role_label(user)} (#{Accounts.sector_label(user)})."
+      )
+      |> redirect(to: ~p"/usuarios")
+    else
+      {:error, %Ecto.Changeset{} = changeset} ->
+        render_position(conn, changeset.data, params, changeset)
+
+      _ ->
+        forbidden(conn)
+    end
+  end
+
+  def update_position(conn, _params), do: forbidden(conn)
+
   # ---------------------------------------------------------------- Auxiliares
+
+  # `nil` para id inválido, inexistente ou de quem não pode ter o cargo trocado.
+  defp position_target(conn, raw_id) do
+    with {id, ""} <- Integer.parse(raw_id),
+         %Accounts.User{} = target <- Accounts.get_user(id),
+         true <- Accounts.can_change_position?(conn.assigns.current_user, target) do
+      target
+    else
+      _ -> nil
+    end
+  end
+
+  defp render_position(conn, target, params, changeset) do
+    render(conn, :position,
+      page_title: "Alterar cargo",
+      target: target,
+      params: params,
+      changeset: changeset,
+      sectors: Accounts.list_sectors()
+    )
+  end
 
   defp require_manager(conn, _opts) do
     if Accounts.can_create_users?(conn.assigns.current_user) do

@@ -125,6 +125,23 @@ defmodule UfvisionWeb.UsuariosControllerTest do
                Accounts.authenticate_by_email_and_pass(member.email, valid_user_password())
     end
 
+    test "altera o cargo de um membro, e as telas abertas dele caem", ctx do
+      conn = login(ctx.conn, ctx.captain)
+      path = ~p"/usuarios/#{ctx.member}/cargo"
+      assert conn |> get(~p"/usuarios") |> html_response(200) =~ ~s(href="#{path}")
+      assert conn |> get(path) |> html_response(200) =~ ~r/value="Software" selected/
+
+      html = conn |> put(path, usuario: %{"sector" => "Capitania"}) |> html_response(200)
+      assert html =~ "escolha o cargo na Capitania"
+
+      UfvisionWeb.Endpoint.subscribe("users_sessions:#{ctx.member.id}")
+      choice = %{"sector" => "Capitania", "captaincy" => "Software"}
+      conn = put(conn, path, usuario: choice)
+      assert redirected_to(conn) == "/usuarios"
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "agora é Capitão Software"
+      assert_receive %{event: "disconnect"}
+    end
+
     test "não redefine a própria senha por aqui", %{conn: conn, captain: captain} do
       conn = conn |> login(captain) |> post(~p"/usuarios/#{captain.id}/senha")
       assert redirected_to(conn) == "/ponto"
@@ -155,6 +172,19 @@ defmodule UfvisionWeb.UsuariosControllerTest do
       user = Accounts.get_user_by(name: "Fulana Nova")
       assert user.role == :member
       assert user.sector == "Software"
+    end
+
+    test "não altera cargo, nem de membro do próprio setor", ctx do
+      conn = login(ctx.conn, ctx.head)
+      refute conn |> get(~p"/usuarios") |> html_response(200) =~ "Alterar cargo"
+
+      for id <- [ctx.member.id, ctx.head.id, 0, "abc"] do
+        choice = %{"sector" => "Capitania", "captaincy" => "Capitania"}
+        assert conn |> get(~p"/usuarios/#{id}/cargo") |> redirected_to() == "/ponto"
+        assert conn |> put(~p"/usuarios/#{id}/cargo", usuario: choice) |> redirected_to() == "/ponto"
+      end
+
+      assert Accounts.get_user(ctx.member.id).role == :member
     end
 
     test "não redefine senha de membro de outro setor", %{

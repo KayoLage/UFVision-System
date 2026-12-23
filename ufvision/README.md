@@ -47,7 +47,7 @@ Contas de demonstração (somente dev; senha `12345678`):
   motivo).
 - **Membros:** não há cadastro público. O capitão geral escolhe um dos setores e, na Capitania, o cargo
   (Capitão Geral, Capitão Software, ...); o capitão de setor cadastra só membros do
-  próprio setor. O sistema gera uma senha provisória, mostrada uma única vez, e o membro é obrigado a trocá-la no
+  próprio setor. Só o capitão geral troca o setor e o cargo de alguém, e nunca o próprio. O sistema gera uma senha provisória, mostrada uma única vez, e o membro é obrigado a trocá-la no
   primeiro acesso (`must_change_password`). Quem gerencia o membro pode redefinir a senha dele (gera nova provisória).
   Senhas novas têm no mínimo 8 caracteres.
 - **Faltas:** podem apontar para uma reunião marcada de um setor da pessoa (de hoje ou dos últimos 60 dias, uma

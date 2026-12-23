@@ -188,7 +188,33 @@ defmodule Ufvision.Accounts do
     end
   end
 
-  # Cargo (e setor) da conta nova, conforme quem cria.
+  @doc """
+  Troca o setor e o cargo de `target`, com a mesma escolha do cadastro (`"sector"`
+  e, na Capitania, `"captaincy"`). Só o capitão geral, e nunca o próprio cargo:
+  assim a equipe não fica sem capitão geral.
+  """
+  def change_position_by(%User{} = actor, %User{} = target, attrs) do
+    if can_change_position?(actor, target) do
+      attrs = Map.merge(Map.take(attrs, ["sector"]), position(attrs, actor))
+      target |> User.changeset(attrs) |> Repo.update()
+    else
+      {:error, :forbidden}
+    end
+  end
+
+  def can_change_position?(%User{role: role} = actor, %User{} = target),
+    do: role == :captain and can_manage_user?(actor, target)
+
+  @doc "Setor e cargo atuais, no formato do formulário."
+  def position_params(%User{role: :captain}),
+    do: %{"sector" => @captaincy, "captaincy" => @captaincy}
+
+  def position_params(%User{role: :sector_head, sector: sector}),
+    do: %{"sector" => @captaincy, "captaincy" => sector}
+
+  def position_params(%User{sector: sector}), do: %{"sector" => sector}
+
+  # Cargo (e setor) da conta, conforme quem decide.
   defp position(_attrs, %User{role: :sector_head, sector: sector}),
     do: %{"role" => "member", "sector" => sector}
 

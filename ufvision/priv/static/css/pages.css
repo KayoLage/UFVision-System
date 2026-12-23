@@ -953,3 +953,10 @@
 .faixa-edital:hover {
   text-decoration: underline;
 }
+
+/* Botões de cada linha da lista de membros */
+.tabela__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

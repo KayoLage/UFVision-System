@@ -40,36 +40,7 @@
           </div>
 
           <%= if @current_user.role == :captain do %>
-            <div class="campo">
-              <label for={f[:sector].id}>Setor</label>
-              <select id={f[:sector].id} name={f[:sector].name} required>
-                <option value="">Escolha o setor</option>
-                <option
-                  :for={sector <- @sectors}
-                  value={sector.name}
-                  selected={@params["sector"] == sector.name}
-                >
-                  {sector.name}
-                </option>
-              </select>
-            </div>
-            <%!-- Só aparece com a Capitania escolhida (pages.css). --%>
-            <div class="campo campo--capitania">
-              <label for="usuario_captaincy">Cargo na Capitania</label>
-              <select id="usuario_captaincy" name="usuario[captaincy]">
-                <option value="">Escolha o cargo</option>
-                <option
-                  :for={{sector, label} <- captaincies(@sectors)}
-                  value={sector}
-                  selected={@params["captaincy"] == sector}
-                >
-                  {label}
-                </option>
-              </select>
-              <p class="texto-secundario" style="margin: 6px 0 0;">
-                O Capitão Geral tem acesso a tudo. O de um setor cuida só dos membros e das tarefas dele.
-              </p>
-            </div>
+            <.campos_setor sectors={@sectors} params={@params} />
           <% else %>
             <p class="texto-secundario">
               Será criado como <strong>Membro</strong>

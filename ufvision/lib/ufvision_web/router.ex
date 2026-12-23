@@ -55,6 +55,8 @@ defmodule UfvisionWeb.Router do
     get "/usuarios/novo", UsuariosController, :new
     post "/usuarios", UsuariosController, :create
     post "/usuarios/:id/senha", UsuariosController, :reset_password
+    get "/usuarios/:id/cargo", UsuariosController, :edit_position
+    put "/usuarios/:id/cargo", UsuariosController, :update_position
 
     # Telas LiveView. Os plugs acima só valem para o carregamento da página; o
     # on_mount repete a checagem quando o WebSocket conecta.
