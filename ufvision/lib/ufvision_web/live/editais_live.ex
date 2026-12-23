@@ -1,5 +1,8 @@
 defmodule UfvisionWeb.EditaisLive do
-  @moduledoc "Onde o capitão geral publica, edita e exclui os editais do processo seletivo."
+  @moduledoc """
+  Editais do processo seletivo na área da equipe: todos acompanham, e o capitão geral
+  publica, edita e exclui. Quem não faz parte da equipe vê a página pública.
+  """
   use UfvisionWeb, :live_view
 
   import UfvisionWeb.DateTimeField, only: [data: 1, parse_dates: 2]
@@ -20,14 +23,7 @@ defmodule UfvisionWeb.EditaisLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    if Recruitment.can_manage?(socket.assigns.current_user) do
-      {:ok, socket}
-    else
-      {:ok,
-       socket
-       |> put_flash(:error, "Só o Capitão Geral publica editais.")
-       |> redirect(to: UfvisionWeb.Auth.home_path(socket.assigns.current_user))}
-    end
+    {:ok, assign(socket, can_manage: Recruitment.can_manage?(socket.assigns.current_user))}
   end
 
   @impl true
@@ -38,6 +34,9 @@ defmodule UfvisionWeb.EditaisLive do
 
   defp apply_action(socket, :index, _params),
     do: assign(socket, page_title: "Editais", notice: nil, form: nil)
+
+  defp apply_action(%{assigns: %{can_manage: false}} = socket, _new_or_edit, _params),
+    do: denied(socket)
 
   defp apply_action(socket, :new, _params), do: open_form(socket, "Novo edital", %Notice{})
 
@@ -51,6 +50,9 @@ defmodule UfvisionWeb.EditaisLive do
   end
 
   @impl true
+  def handle_event(_forged, _params, %{assigns: %{can_manage: false}} = socket),
+    do: {:noreply, denied(socket)}
+
   def handle_event("validate", %{"edital" => params}, socket) do
     params = parse_dates(params, ["opens_on", "closes_on"])
     {:noreply, assign_form(socket, Recruitment.change_notice(socket.assigns.notice, params))}
@@ -87,6 +89,8 @@ defmodule UfvisionWeb.EditaisLive do
     assign(socket, form: to_form(changeset, as: :edital), errors: errors)
   end
 
+  defp denied(socket), do: close(socket, :error, "Só o Capitão Geral publica editais.")
+
   defp close(socket, kind, message),
     do: socket |> put_flash(kind, message) |> push_patch(to: ~p"/processo-seletivo/editais")
 
@@ -122,7 +126,9 @@ defmodule UfvisionWeb.EditaisLive do
                 O que está aqui aparece para todos na <.link href={~p"/processo-seletivo"}>página do Processo Seletivo</.link>.
               </p>
             </div>
-            <.link patch={~p"/processo-seletivo/editais/novo"} class="btn">Novo edital</.link>
+            <.link :if={@can_manage} patch={~p"/processo-seletivo/editais/novo"} class="btn">
+              Novo edital
+            </.link>
           </div>
 
           <p :if={@notices == []} class="card vazio">Nenhum edital publicado ainda.</p>
@@ -130,7 +136,18 @@ defmodule UfvisionWeb.EditaisLive do
             <.situacao notice={notice} />
             <h2 class="edital__titulo">{notice.title}</h2>
             <p class="texto-secundario">{periodo(notice)}</p>
+            <p :if={!@can_manage && notice.description} class="edital__texto" phx-no-format>{notice.description}</p>
+            <a
+              :if={!@can_manage}
+              href={notice.notice_url}
+              class="btn btn--contorno btn--pequeno"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ler o edital
+            </a>
             <.link
+              :if={@can_manage}
               patch={~p"/processo-seletivo/editais/#{notice.id}"}
               class="btn btn--contorno btn--pequeno"
             >

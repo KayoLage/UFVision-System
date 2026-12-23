@@ -32,22 +32,25 @@ defmodule UfvisionWeb.EditaisLiveTest do
     refute conn |> get(~p"/") |> html_response(200) =~ "Processo seletivo aberto!"
   end
 
-  test "no menu, só quem gerencia editais cai na gestão; os outros, na página pública", ctx do
+  test "no menu, a equipe vai para a página interna, e não para a pública", ctx do
     head = user_fixture(%{role: :sector_head, sector: "Software"})
 
     for {user, path} <- [
           {ctx.captain, "/processo-seletivo/editais"},
-          {head, "/processo-seletivo"},
-          {user_fixture(), "/processo-seletivo"}
+          {head, "/processo-seletivo/editais"},
+          {user_fixture(), "/processo-seletivo/editais"},
+          {user_fixture(%{role: :advisor, sector: nil}), "/processo-seletivo/editais"},
+          {nil, "/processo-seletivo"}
         ] do
-      html = build_conn() |> login(user) |> get(~p"/ponto") |> html_response(200)
+      conn = if user, do: login(build_conn(), user), else: build_conn()
+      html = conn |> get(~p"/sobre") |> html_response(200)
 
       links =
         for link <- html |> LazyHTML.from_document() |> LazyHTML.query("#nav a"),
             LazyHTML.text(link) =~ "Processo Seletivo",
             do: link |> LazyHTML.attribute("href") |> hd()
 
-      assert {user.role, links} == {user.role, [path]}
+      assert {user && user.role, links} == {user && user.role, [path]}
     end
   end
 
@@ -93,13 +96,32 @@ defmodule UfvisionWeb.EditaisLiveTest do
     assert html =~ "Editais anteriores"
   end
 
-  test "membro e capitão de setor veem a página, mas não gerenciam", %{conn: conn} do
-    for role <- [:member, :sector_head] do
-      conn = login(conn, user_fixture(%{role: role}))
-      assert {:error, {:redirect, %{to: "/ponto"}}} = live(conn, ~p"/processo-seletivo/editais")
-      html = conn |> get(~p"/processo-seletivo") |> html_response(200)
-      assert html =~ ~s(href="/processo-seletivo")
-      refute html =~ "Gerenciar editais"
+  test "o resto da equipe acompanha os editais, mas não gerencia", ctx do
+    details = Map.put(attrs(0, 10), :description, "Quatro vagas em Software.")
+    {:ok, notice} = Recruitment.save_notice(ctx.captain, %Notice{}, details)
+
+    for attrs <- [%{}, %{role: :sector_head}, %{role: :advisor, sector: nil}] do
+      conn = login(build_conn(), user_fixture(attrs))
+      {:ok, view, _} = live(conn, ~p"/processo-seletivo/editais")
+
+      assert has_element?(view, "#edital-#{notice.id} .tag", "Inscrições abertas")
+      assert has_element?(view, "#edital-#{notice.id}", "Quatro vagas em Software.")
+      assert has_element?(view, ~s(a[href="https://exemplo.com/edital.pdf"]), "Ler o edital")
+      refute has_element?(view, "a", "Novo edital")
+      refute has_element?(view, "a", "Editar")
+
+      for path <- [~p"/processo-seletivo/editais/novo", ~p"/processo-seletivo/editais/#{notice}"] do
+        assert {:ok, view, html} = conn |> live(path) |> follow_redirect(conn)
+        assert html =~ "Só o Capitão Geral publica editais."
+        refute has_element?(view, "#form-edital")
+      end
+
+      forged = %{"edital" => %{"title" => "Forjado"}}
+      assert render_hook(view, "save", forged) =~ "Só o Capitão Geral publica editais."
+      assert render_hook(view, "delete", %{}) =~ "Só o Capitão Geral publica editais."
+      assert [%{title: "Processo Seletivo 2027"}] = Recruitment.list_notices()
+
+      refute conn |> get(~p"/processo-seletivo") |> html_response(200) =~ "Gerenciar editais"
     end
   end
 end

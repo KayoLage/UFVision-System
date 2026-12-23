@@ -16,7 +16,7 @@ defmodule UfvisionWeb.Layouts do
   """
   use UfvisionWeb, :html
 
-  alias Ufvision.{Accounts, Contact, Recruitment}
+  alias Ufvision.{Accounts, Contact}
 
   embed_templates "layouts/*"
 
@@ -105,13 +105,8 @@ defmodule UfvisionWeb.Layouts do
                 >
                   Mensagens
                 </.link>
-                <%!-- Quem publica editais vai direto para a gestão deles. --%>
                 <.link
-                  href={
-                    if Recruitment.can_manage?(@current_user),
-                      do: ~p"/processo-seletivo/editais",
-                      else: ~p"/processo-seletivo"
-                  }
+                  href={~p"/processo-seletivo/editais"}
                   class={nav_class(@active == :selecao)}
                 >
                   Processo Seletivo
@@ -120,7 +115,7 @@ defmodule UfvisionWeb.Layouts do
             </details>
             <.link
               :if={!Accounts.can_create_users?(@current_user)}
-              href={~p"/processo-seletivo"}
+              href={~p"/processo-seletivo/editais"}
               class={nav_class(@active == :selecao)}
             >
               Processo Seletivo

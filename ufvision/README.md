@@ -80,7 +80,8 @@ Contas de demonstração (somente dev; senha `12345678`):
   dia da semana, ex.: toda 2ª quarta) até uma data. Cada data vira uma reunião própria, com a sua pauta e as suas
   faltas; editar e cancelar vale só para ela ou também para as próximas.
 - **Setores:** ficam na tabela `sectors` (nome e cor). Não há tela para criar setor.
-- **Processo Seletivo:** só o capitão geral publica, edita e exclui editais (`/processo-seletivo/editais`).
+- **Processo Seletivo:** só o capitão geral publica, edita e exclui editais (`/processo-seletivo/editais`);
+  o resto da equipe acompanha na mesma página, só para leitura, e o público vê `/processo-seletivo`.
   A situação
   (em breve, aberto, encerrado) sai das datas, e o último dia de inscrição ainda conta como aberto. O PDF fica fora do
   site (ex.: Google Drive); aqui vai só o link.
