@@ -74,10 +74,18 @@
   animation: hero-paira 6s ease-in-out infinite;
 }
 
-.hero__logo img {
+.hero__jacare {
+  display: block;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
+}
+
+/* A máscara tira só a pupila da imagem: quem aparece é a do SVG, que se move. */
+.hero__jacare img {
   display: block;
   width: 100%;
-  filter: brightness(0) invert(1) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
+  filter: brightness(0) invert(1);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2160 2160'%3E%3Cpath fill-rule='evenodd' d='M0 0H2160V2160H0ZM1034 838 1048 921 1098 900.5 1046 838Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100%;
 }
 
 .hero__logo svg {
@@ -138,6 +146,29 @@
   animation-name: palpebra-pisca;
 }
 
+/* Entre uma piscada e outra, o jacaré olha para um lado e para o outro. */
+.hero__pupila {
+  animation: jacare-olha 12s 2s ease-in-out infinite;
+}
+
+/* Desliza pela borda de baixo do olho, que é inclinada (medidas na escala do SVG). */
+@keyframes jacare-olha {
+  0%,
+  6%,
+  40%,
+  100% {
+    transform: none;
+  }
+  10%,
+  20% {
+    transform: translate(-61px, 25px);
+  }
+  26%,
+  36% {
+    transform: translate(83px, -34px);
+  }
+}
+
 @keyframes olho-pisca {
   0%,
   94%,
@@ -165,7 +196,8 @@
   .hero__logo,
   .ajude__drone,
   .hero .marca__olho,
-  .hero__palpebra {
+  .hero__palpebra,
+  .hero__pupila {
     animation: none;
   }
 }

@@ -30,14 +30,18 @@
         </div>
       </div>
       <div class="hero__logo">
-        <img src={~p"/images/LogoGreen.png"} alt="Jacaré, mascote do UFVision" />
-        <%!-- O olho é um recorte na imagem. A pálpebra desce por cima dele, na mesma
+        <span class="hero__jacare">
+          <img src={~p"/images/LogoGreen.png"} alt="Jacaré, mascote do UFVision" />
+        </span>
+        <%!-- O olho é um recorte na imagem, e a pupila, a fenda branca nele. A da imagem
+             é escondida (CSS) para esta se mover. A pálpebra desce por cima. Tudo na
              escala da imagem (2160 x 2160), e só aparece dentro do recorte. --%>
         <svg viewBox="0 0 2160 2160" aria-hidden="true" focusable="false">
           <defs>
             <clipPath id="jacare-olho"><path d="M908 980 1003 808 1262 831V838Z" /></clipPath>
           </defs>
           <g clip-path="url(#jacare-olho)">
+            <path class="hero__pupila" d="M1040 852 1054 930 1092 914Z" fill="#fff" />
             <g class="hero__palpebra">
               <path d="M880 1000 990 790H1290V835Z" fill="#fff" />
               <path

@@ -85,8 +85,6 @@ Contas de demonstração (somente dev; senha `12345678`):
   A situação
   (em breve, aberto, encerrado) sai das datas, e o último dia de inscrição ainda conta como aberto. O PDF fica fora do
   site (ex.: Google Drive); aqui vai só o link.
-- **Pedidos forjados:** parâmetros fora do formato são recusados na entrada (`UfvisionWeb.Plugs.SafeParams`), e as telas
-  ignoram eventos que não conhecem. Ao criar rota, formulário ou tela, inclua em `forged_requests_test.exs`.
 - **Contato:** o formulário da página inicial grava em `contact_messages` (até 5 envios por IP a cada 10 minutos). Só o
   capitão lê e apaga, em Mensagens. Não há aviso por e-mail quando chega mensagem.
 
@@ -114,8 +112,11 @@ test/                    testes de contexto, de controller e de acesso/seguranç
 - CSRF em todos os formulários; HTML sempre escapado nos templates.
 - Um só capitão geral e um só capitão por setor, garantidos também por restrições no banco.
 - Permissões checadas no servidor (contextos), não só escondidas na interface.
-- Limite de tentativas, em memória (`RateLimiter`): login (5 por e-mail / 10 min), troca de senha
-  (5 por usuário / 10 min) e contato (5 por IP / 10 min; atrás de proxy, pode virar um limite geral).
+- Limite de tentativas, em memória (`RateLimiter`), a cada 10 min: login (5 por e-mail e 50 erros por endereço), troca
+  de senha (5 por usuário) e contato (5 por endereço).
+- Pedidos forjados: parâmetros fora do formato são recusados na entrada (`UfvisionWeb.Plugs.SafeParams`), e as telas
+  ignoram eventos que não conhecem. Ao criar rota, formulário ou tela, inclua em `forged_requests_test.exs`.
+- Política de conteúdo (CSP): o navegador só executa os scripts do próprio site (`UfvisionWeb.Plugs.SecurityHeaders`).
 - Página da senha provisória enviada com `Cache-Control: no-store`.
 - Produção: `force_ssl` (redireciona para HTTPS, ativa HSTS e marca cookies como `Secure`).
 

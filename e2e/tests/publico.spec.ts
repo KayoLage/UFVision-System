@@ -299,3 +299,26 @@ test("o jacaré e o olho da marca piscam no mesmo instante", async ({ page }) =>
   expect(olho).toEqual(expect.any(Number));
   expect(palpebra).toBe(olho);
 });
+
+test("o jacaré olha para um lado e para o outro", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+
+  // Para a animação em um instante e mede onde está a pupila, sem o jacaré flutuar.
+  const pupila = (instante: number) =>
+    page.evaluate((instante) => {
+      for (const a of document.getAnimations() as CSSAnimation[]) {
+        if (a.animationName === "hero-paira") a.cancel();
+        if (a.animationName === "jacare-olha") {
+          a.pause();
+          a.currentTime = instante;
+        }
+      }
+      return document.querySelector(".hero__pupila")!.getBoundingClientRect().x;
+    }, instante);
+
+  const centro = await pupila(0);
+  expect(await pupila(3_800)).toBeLessThan(centro - 5);
+  expect(await pupila(5_700)).toBeGreaterThan(centro + 5);
+  expect(await pupila(9_000)).toBe(centro);
+});
