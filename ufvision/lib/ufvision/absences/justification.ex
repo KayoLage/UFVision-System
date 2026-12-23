@@ -16,6 +16,8 @@ defmodule Ufvision.Absences.Justification do
     field :reason, :string
 
     belongs_to :user, Ufvision.Accounts.User
+    # nil: reunião que não está no sistema (só a data) ou que foi cancelada depois
+    belongs_to :meeting, Ufvision.Meetings.Meeting
 
     timestamps(type: :utc_datetime)
   end
@@ -32,6 +34,10 @@ defmodule Ufvision.Absences.Justification do
     |> validate_length(:reason, min: 10, message: "escreva pelo menos 10 caracteres")
     |> validate_length(:reason, max: 1000, message: "use no máximo 1000 caracteres")
     |> validate_not_in_future(:meeting_date, now)
+    |> unique_constraint(:meeting_id,
+      name: :absence_justifications_user_id_meeting_id_index,
+      message: "você já justificou a falta nesta reunião"
+    )
   end
 
   defp validate_not_in_future(changeset, field, now) do

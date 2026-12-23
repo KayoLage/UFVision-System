@@ -390,3 +390,146 @@
     animation: none;
   }
 }
+
+/* Reuniões ---------------------------------------------------------- */
+
+.reunioes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reunioes__titulo {
+  margin-top: 40px;
+}
+
+.reuniao {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: 0 1px 2px rgba(14, 34, 7, 0.08);
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.reuniao:hover {
+  border-color: var(--borda-forte);
+  box-shadow: var(--sombra);
+}
+
+.reuniao__data {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  padding: 8px 0;
+  border-radius: 10px;
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
+  font-size: 0.8rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.reuniao__data strong {
+  font-size: 1.4rem;
+}
+
+.reuniao__corpo {
+  min-width: 0;
+}
+
+.reuniao__titulo {
+  color: var(--texto);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* O link cobre o cartão inteiro. */
+.reuniao__titulo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--raio);
+}
+
+.reuniao__titulo:focus-visible {
+  outline: none;
+}
+
+.reuniao__titulo:focus-visible::after {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.reuniao__setores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.reuniao__corpo .reuniao__setores {
+  margin-top: 6px;
+}
+
+.reuniao__pauta {
+  margin: 20px 0 0;
+}
+
+/* No quadro de tarefas: até três, lado a lado. */
+.proximas {
+  margin-bottom: 24px;
+}
+
+.proximas__titulo {
+  font-size: 1rem;
+}
+
+.reunioes--lado {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.escolha-setores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+
+.escolha-setores legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.escolha-setores label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.escolha-setores label:has(:checked) {
+  background: var(--cor-setor);
+  border-color: var(--cor-setor);
+  color: #fff;
+}
+
+.escolha-setores input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--cor-setor);
+}

@@ -45,9 +45,12 @@ Contas de demonstração (somente dev; senha `12345678`):
   próprio setor. O sistema gera uma senha provisória, mostrada uma única vez, e o membro é obrigado a trocá-la no
   primeiro acesso (`must_change_password`). Quem gerencia o membro pode redefinir a senha dele (gera nova provisória).
   Senhas novas têm no mínimo 8 caracteres.
-- **Faltas:** a data da reunião não pode ser futura (pelo dia de Brasília) e o motivo exige 10+ caracteres.
+- **Faltas:** podem apontar para uma reunião marcada de um setor da pessoa (de hoje ou dos últimos 60 dias, uma
+  justificativa por reunião) ou só para uma data. A data da reunião não pode ser futura (pelo dia de Brasília) e o motivo exige 10+ caracteres.
 - **Tarefas:** todos veem o quadro de todos os setores. O membro cria e move tarefas do próprio setor; o chefe também
   edita e exclui as do seu; o capitão faz tudo em qualquer setor. O responsável é sempre alguém do setor da tarefa.
+- **Reuniões:** capitão e chefes de setor marcam e convidam qualquer combinação de setores; quem marcou e o capitão
+  editam e cancelam. Todos veem todas.
 - **Setores:** ficam na tabela `sectors` (nome e cor). Não há tela para criar setor.
 - **Contato:** sem formulário; a página inicial mostra o e-mail da equipe com botão de copiar. A tabela
   `contact_messages` (da versão antiga com formulário) continua no banco, sem uso pelo código.
@@ -55,7 +58,7 @@ Contas de demonstração (somente dev; senha `12345678`):
 ## Estrutura
 
 ```
-lib/ufvision/            regras de negócio: Accounts, Attendance (+ EntryForm, EntryEdit), Absences, Tasks,
+lib/ufvision/            regras de negócio: Accounts, Attendance (+ EntryForm, EntryEdit), Absences, Tasks, Meetings,
                          Clock, RateLimiter
 lib/ufvision_web/        camada web: router, Auth (plugs), controllers, templates HEEx, layouts,
                          Pagination

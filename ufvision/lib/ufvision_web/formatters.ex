@@ -23,6 +23,21 @@ defmodule UfvisionWeb.Formatters do
   def format_date(nil), do: ""
   def format_date(%Date{} = date), do: Calendar.strftime(date, "%d/%m/%Y")
 
+  @months ~w(jan fev mar abr mai jun jul ago set out nov dez)
+  @weekdays ~w(seg ter qua qui sex sáb dom)
+
+  @doc ~S|"dez"|
+  def month_abbr(%Date{month: month}), do: Enum.at(@months, month - 1)
+
+  @doc ~S|"qui, 03/12/2026 · 18:00–19:30"|
+  def format_period(%DateTime{} = starts_at, minutes) do
+    starts_at = to_local(starts_at)
+    ends_at = DateTime.add(starts_at, minutes, :minute)
+    weekday = Enum.at(@weekdays, Date.day_of_week(starts_at) - 1)
+
+    "#{weekday}, #{Calendar.strftime(starts_at, "%d/%m/%Y · %H:%M")}–#{Calendar.strftime(ends_at, "%H:%M")}"
+  end
+
   @doc ~S|Horas decimais -> "2h" ou "1h 30min".|
   def format_hours(hours) when is_number(hours) do
     total_minutes = round(hours * 60)

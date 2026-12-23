@@ -15,6 +15,7 @@ defmodule UfvisionWeb.FaltasHTML do
   end
 
   defp field_label(:meeting_date), do: "Data da reunião"
+  defp field_label(:meeting_id), do: "Reunião"
   defp field_label(:reason), do: "Motivo"
   defp field_label(other), do: to_string(other)
 

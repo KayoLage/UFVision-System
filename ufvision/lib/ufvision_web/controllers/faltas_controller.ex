@@ -7,7 +7,7 @@ defmodule UfvisionWeb.FaltasController do
   """
   use UfvisionWeb, :controller
 
-  alias Ufvision.{Absences, Accounts, Clock}
+  alias Ufvision.{Absences, Accounts, Clock, Meetings}
 
   def index(conn, _params) do
     render_index(conn, Absences.change_justification())
@@ -40,6 +40,7 @@ defmodule UfvisionWeb.FaltasController do
       page_title: "Justificativa de faltas",
       changeset: changeset,
       justifications: Absences.list_justifications(user),
+      meetings: Meetings.list_justifiable(user),
       can_view_all: Accounts.can_view_all?(user),
       # limite do campo de data: hoje, no horário de Brasília
       today: Date.to_iso8601(Clock.today())

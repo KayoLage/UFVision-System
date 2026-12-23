@@ -1,9 +1,11 @@
 defmodule UfvisionWeb.TeamComponents do
   @moduledoc "Componentes visuais da área da equipe (estilos em priv/static/css/quadro.css)."
-  use Phoenix.Component
+  use UfvisionWeb, :html
+
+  alias Ufvision.Accounts.Sector
 
   @doc "Etiqueta com o nome e a cor do setor."
-  attr :sector, Ufvision.Accounts.Sector, required: true
+  attr :sector, Sector, required: true
 
   def setor_tag(assigns) do
     ~H"""
@@ -13,7 +15,7 @@ defmodule UfvisionWeb.TeamComponents do
 
   @doc "Círculo com as iniciais da pessoa, na cor do setor."
   attr :name, :string, required: true
-  attr :sector, Ufvision.Accounts.Sector, required: true
+  attr :sector, Sector, required: true
 
   def avatar(assigns) do
     ~H"""
@@ -32,4 +34,108 @@ defmodule UfvisionWeb.TeamComponents do
     |> Enum.map_join(&String.first(&1 || ""))
     |> String.upcase()
   end
+
+  # ---------------------------------------------------------- Filtro por setor
+  # O filtro fica na URL (?setor=), para sobreviver a recarregar e compartilhar.
+
+  @all_sectors "todos"
+
+  @doc "Valor de `?setor=` para `filter` (`nil` = todos os setores)."
+  def filter_param(filter), do: filter || @all_sectors
+
+  @doc """
+  Lê `?setor=`. Sem filtro válido, cada um começa no próprio setor, e o capitão,
+  em todos. `sectors` é o mapa nome => setor.
+  """
+  def parse_filter(@all_sectors, _sectors, _user), do: nil
+  def parse_filter(name, sectors, _user) when is_map_key(sectors, name), do: name
+  def parse_filter(_other, _sectors, %{role: :captain}), do: nil
+  def parse_filter(_other, _sectors, user), do: user.sector
+
+  attr :path, :string, required: true, doc: "caminho da tela, sem query"
+  attr :filter, :string, default: nil
+  attr :sectors, :map, required: true
+
+  def filtro_setores(assigns) do
+    assigns = assign(assigns, :all, @all_sectors)
+
+    ~H"""
+    <nav class="setores-filtro" aria-label="Filtrar por setor">
+      <.link patch={"#{@path}?setor=#{@all}"} aria-current={is_nil(@filter) && "true"}>Todos</.link>
+      <.link
+        :for={{name, sector} <- @sectors}
+        patch={"#{@path}?#{URI.encode_query(setor: name)}"}
+        aria-current={@filter == name && "true"}
+        style={"--cor-setor: #{sector.color}"}
+      >
+        {name}
+      </.link>
+    </nav>
+    """
+  end
+
+  # -------------------------------------------------------------------- Janela
+
+  @doc "Janela sobre a página. Fecha com Esc, no × ou clicando fora: vai para `close`."
+  attr :id, :string, required: true
+  attr :title, :string, required: true
+  attr :close, :string, required: true
+  slot :inner_block, required: true
+
+  def janela(assigns) do
+    ~H"""
+    <div class="modal" id={@id} phx-window-keydown={JS.patch(@close)} phx-key="Escape">
+      <.link patch={@close} class="modal__fundo" aria-hidden="true" tabindex="-1"></.link>
+      <.focus_wrap
+        id={"#{@id}-conteudo"}
+        class="modal__caixa card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={"#{@id}-titulo"}
+      >
+        <div class="modal__topo">
+          <h2 id={"#{@id}-titulo"}>{@title}</h2>
+          <.link patch={@close} class="modal__fechar" aria-label="Fechar">×</.link>
+        </div>
+        {render_slot(@inner_block)}
+      </.focus_wrap>
+    </div>
+    """
+  end
+
+  # ------------------------------------------------------------------ Reuniões
+
+  attr :date, Date, required: true
+
+  def data_reuniao(assigns) do
+    ~H"""
+    <time class="reuniao__data" datetime={@date}>
+      <strong>{@date.day}</strong>{UfvisionWeb.Formatters.month_abbr(@date)}
+    </time>
+    """
+  end
+
+  @doc ~S|Setores convidados, ou "Geral" quando são todos.|
+  attr :meeting, Ufvision.Meetings.Meeting, required: true
+  attr :sectors, :map, required: true
+
+  def convidados(assigns) do
+    ~H"""
+    <span :if={length(@meeting.sectors) == map_size(@sectors)} class="tag">Geral</span>
+    <%= if length(@meeting.sectors) < map_size(@sectors) do %>
+      <.setor_tag :for={sector <- @meeting.sectors} sector={sector} />
+    <% end %>
+    """
+  end
+
+  # Limite do bigint: um id maior que isso estouraria na consulta.
+  @doc "Id vindo da URL ou de um evento: inteiro positivo, ou `nil`."
+  def parse_id(raw) when is_binary(raw) do
+    case Integer.parse(raw) do
+      {id, ""} when id in 1..9_223_372_036_854_775_807 -> id
+      _ -> nil
+    end
+  end
+
+  def parse_id(_raw), do: nil
 end

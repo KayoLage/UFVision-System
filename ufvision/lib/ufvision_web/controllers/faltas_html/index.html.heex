@@ -14,15 +14,27 @@
         <div class="card">
           <h3>Nova justificativa</h3>
           <.form :let={f} for={to_form(@changeset)} action={~p"/faltas"} id="form-falta">
+            <div :if={@meetings != []} class="campo">
+              <label for={f[:meeting_id].id}>Reunião</label>
+              <select id={f[:meeting_id].id} name={f[:meeting_id].name}>
+                <option value="">Outra (informe a data)</option>
+                {Phoenix.HTML.Form.options_for_select(
+                  Enum.map(@meetings, &{"#{format_datetime(&1.starts_at)} · #{&1.title}", &1.id}),
+                  f[:meeting_id].value
+                )}
+              </select>
+            </div>
             <div class="campo">
-              <label for={f[:meeting_date].id}>Data da reunião</label>
+              <label for={f[:meeting_date].id}>
+                Data da reunião{if @meetings != [], do: " (só se ela não estiver na lista)"}
+              </label>
               <input
                 type="date"
                 id={f[:meeting_date].id}
                 name={f[:meeting_date].name}
                 value={f[:meeting_date].value}
                 max={@today}
-                required
+                required={@meetings == []}
               />
             </div>
             <div class="campo">
@@ -66,7 +78,10 @@
                 </tr>
                 <tr :for={j <- @justifications}>
                   <td :if={@can_view_all}>{j.user.name}</td>
-                  <td>{format_date(j.meeting_date)}</td>
+                  <td>
+                    {format_date(j.meeting_date)}
+                    <div :if={j.meeting} class="texto-secundario">{j.meeting.title}</div>
+                  </td>
                   <td>{j.reason}</td>
                   <td class="texto-secundario">{format_datetime(j.inserted_at)}</td>
                 </tr>

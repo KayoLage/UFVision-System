@@ -63,6 +63,10 @@ defmodule UfvisionWeb.Router do
       live "/tarefas", TarefasLive, :index
       live "/tarefas/nova", TarefasLive, :new
       live "/tarefas/:id", TarefasLive, :show
+
+      live "/reunioes", ReunioesLive, :index
+      live "/reunioes/nova", ReunioesLive, :new
+      live "/reunioes/:id", ReunioesLive, :show
     end
   end
 

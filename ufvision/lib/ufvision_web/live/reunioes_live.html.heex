@@ -1,0 +1,157 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:reunioes}>
+  <section class="secao secao--quadro">
+    <div class="container">
+      <div class="area-topo">
+        <div>
+          <h1>Reuniões</h1>
+          <p class="texto-secundario" style="margin: 0;">
+            Gerais ou só de alguns setores. Faltou? <.link href={~p"/faltas"}>Justifique aqui</.link>.
+          </p>
+        </div>
+        <.link :if={@can_schedule} patch={new_path(@filter)} class="btn">Marcar reunião</.link>
+      </div>
+
+      <.filtro_setores path={~p"/reunioes"} filter={@filter} sectors={@sectors} />
+
+      <h2>Próximas</h2>
+      <.lista
+        id="proximas"
+        meetings={@upcoming}
+        sectors={@sectors}
+        filter={@filter}
+        empty="Nenhuma reunião marcada."
+      />
+
+      <h2 class="reunioes__titulo">Anteriores</h2>
+      <.lista
+        id="anteriores"
+        meetings={@past}
+        sectors={@sectors}
+        filter={@filter}
+        empty="Nenhuma reunião encerrada ainda."
+      />
+    </div>
+  </section>
+
+  <.janela
+    :if={@meeting}
+    id="modal-reuniao"
+    title={if @meeting.id, do: @meeting.title, else: "Nova reunião"}
+    close={list_path(@filter)}
+  >
+    <%= if is_nil(@meeting.id) or Meetings.can_manage?(@current_user, @meeting) do %>
+      <.form for={@form} id="form-reuniao" phx-change="validate" phx-submit="save">
+        <div class="campo">
+          <label for={@form[:title].id}>Título</label>
+          <input
+            type="text"
+            id={@form[:title].id}
+            name={@form[:title].name}
+            value={@form[:title].value}
+            maxlength="120"
+            required
+            phx-mounted={JS.focus()}
+          />
+        </div>
+        <div class="modal__dupla">
+          <div class="campo">
+            <label for={@form[:starts_at_local].id}>Início (horário de Brasília)</label>
+            <input
+              type="datetime-local"
+              id={@form[:starts_at_local].id}
+              name={@form[:starts_at_local].name}
+              value={
+                Phoenix.HTML.Form.normalize_value("datetime-local", @form[:starts_at_local].value)
+              }
+              required
+            />
+          </div>
+          <div class="campo">
+            <label for={@form[:duration_minutes].id}>Duração</label>
+            <select id={@form[:duration_minutes].id} name={@form[:duration_minutes].name}>
+              {Phoenix.HTML.Form.options_for_select(
+                duration_options(@meeting.duration_minutes),
+                @form[:duration_minutes].value
+              )}
+            </select>
+          </div>
+        </div>
+        <fieldset class="campo escolha-setores">
+          <legend>Setores convidados</legend>
+          <input type="hidden" name={@form[:sector_names].name <> "[]"} value="" />
+          <label :for={{name, sector} <- @sectors} style={"--cor-setor: #{sector.color}"}>
+            <input
+              type="checkbox"
+              name={@form[:sector_names].name <> "[]"}
+              value={name}
+              checked={name in @chosen}
+            />
+            {name}
+          </label>
+          <button type="button" class="btn btn--contorno btn--pequeno" phx-click="invite_all">
+            Convidar todos
+          </button>
+        </fieldset>
+        <div class="campo">
+          <label for={@form[:location].id}>Local ou link (opcional)</label>
+          <input
+            type="text"
+            id={@form[:location].id}
+            name={@form[:location].name}
+            value={@form[:location].value}
+            maxlength="200"
+          />
+        </div>
+        <div class="campo">
+          <label for={@form[:agenda].id}>Pauta (opcional)</label>
+          <textarea
+            id={@form[:agenda].id}
+            name={@form[:agenda].name}
+            maxlength="2000"
+          >{Phoenix.HTML.Form.normalize_value("textarea", @form[:agenda].value)}</textarea>
+        </div>
+
+        <div :if={@errors != []} class="aviso aviso--erro" role="alert">
+          <p :for={message <- @errors} style="margin: 0;">{message}</p>
+        </div>
+
+        <div class="modal__acoes">
+          <button type="submit" class="btn" phx-disable-with="Salvando...">
+            {if @meeting.id, do: "Salvar", else: "Marcar reunião"}
+          </button>
+          <button
+            :if={@meeting.id}
+            type="button"
+            class="btn btn--contorno btn--excluir"
+            phx-click="delete"
+            data-confirm="Cancelar esta reunião? Ela some da lista de todos."
+          >
+            Cancelar reunião
+          </button>
+        </div>
+      </.form>
+    <% else %>
+      <dl class="tarefa__detalhes">
+        <dt>Quando</dt>
+        <dd>{format_period(@meeting.starts_at, @meeting.duration_minutes)}</dd>
+        <dt>Setores</dt>
+        <dd class="reuniao__setores"><.convidados meeting={@meeting} sectors={@sectors} /></dd>
+        <dt>Local</dt>
+        <dd>
+          <%= cond do %>
+            <% is_nil(@meeting.location) -> %>
+              A combinar
+            <% link?(@meeting.location) -> %>
+              <a href={@meeting.location} target="_blank" rel="noopener noreferrer">{@meeting.location}</a>
+            <% true -> %>
+              {@meeting.location}
+          <% end %>
+        </dd>
+      </dl>
+      <p :if={@meeting.agenda} class="tarefa__descricao reuniao__pauta">{@meeting.agenda}</p>
+    <% end %>
+    <p :if={@meeting.id && @meeting.creator} class="texto-secundario modal__autor">
+      Marcada por {@meeting.creator.name}.
+    </p>
+  </.janela>
+</Layouts.app>

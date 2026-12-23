@@ -4,19 +4,18 @@ defmodule UfvisionWeb.TarefasLive do
   `Ufvision.Tasks`; aqui elas só decidem o que mostrar.
 
   O filtro (`?setor=`) e a tarefa aberta ficam na URL, então dá para recarregar a
-  página ou compartilhar o link. Sem filtro na URL, cada um começa no próprio
-  setor, e o capitão, em todos.
+  página ou compartilhar o link.
   """
   use UfvisionWeb, :live_view
 
-  import UfvisionWeb.Formatters, only: [format_date: 1]
+  import UfvisionWeb.Formatters, only: [format_date: 1, format_period: 2]
   import UfvisionWeb.TeamComponents
 
-  alias Ufvision.{Accounts, Clock, Tasks}
+  alias Ufvision.{Accounts, Clock, Meetings, Tasks}
   alias Ufvision.Tasks.Task
 
   @columns [todo: "A fazer", doing: "Em andamento", done: "Concluído"]
-  @all_sectors "todos"
+  @meetings_shown 3
   @labels %{
     title: "Título",
     description: "Descrição",
@@ -27,7 +26,10 @@ defmodule UfvisionWeb.TarefasLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    if connected?(socket), do: Tasks.subscribe()
+    if connected?(socket) do
+      Tasks.subscribe()
+      Meetings.subscribe()
+    end
 
     {:ok,
      assign(socket,
@@ -39,8 +41,15 @@ defmodule UfvisionWeb.TarefasLive do
 
   @impl true
   def handle_params(params, _uri, socket) do
-    socket = socket |> assign(:filter, parse_filter(params["setor"], socket)) |> load_board()
-    {:noreply, apply_action(socket, socket.assigns.live_action, params)}
+    %{sectors: sectors, current_user: user, live_action: action} = socket.assigns
+
+    socket =
+      socket
+      |> assign(filter: parse_filter(params["setor"], sectors, user))
+      |> load_board()
+      |> load_meetings()
+
+    {:noreply, apply_action(socket, action, params)}
   end
 
   defp apply_action(socket, :index, _params),
@@ -113,6 +122,7 @@ defmodule UfvisionWeb.TarefasLive do
 
   @impl true
   def handle_info(:tasks_changed, socket), do: {:noreply, load_board(socket)}
+  def handle_info(:meetings_changed, socket), do: {:noreply, load_meetings(socket)}
 
   # ---------------------------------------------------------------- Auxiliares
 
@@ -127,6 +137,12 @@ defmodule UfvisionWeb.TarefasLive do
   defp load_board(socket) do
     tasks = Enum.group_by(Tasks.list_tasks(socket.assigns.filter), & &1.status)
     assign(socket, tasks: tasks, today: Clock.today())
+  end
+
+  # As próximas reuniões aparecem junto das tarefas do setor.
+  defp load_meetings(socket) do
+    upcoming = Meetings.list_upcoming(socket.assigns.filter)
+    assign(socket, meetings: Enum.take(upcoming, @meetings_shown))
   end
 
   defp assign_form(socket, changeset) do
@@ -147,29 +163,11 @@ defmodule UfvisionWeb.TarefasLive do
   defp denied(socket),
     do: close(socket, :error, "Tarefa não encontrada ou sem permissão para alterá-la.")
 
-  defp parse_filter(@all_sectors, _socket), do: nil
-
-  defp parse_filter(sector, %{assigns: %{sectors: sectors}}) when is_map_key(sectors, sector),
-    do: sector
-
-  defp parse_filter(_other, %{assigns: %{current_user: user}}),
-    do: if(user.role == :captain, do: nil, else: user.sector)
-
-  # Limite do bigint: um id maior que isso estouraria na consulta.
-  defp parse_id(raw) when is_binary(raw) do
-    case Integer.parse(raw) do
-      {id, ""} when id in 1..9_223_372_036_854_775_807 -> id
-      _ -> nil
-    end
-  end
-
-  defp parse_id(_raw), do: nil
-
   # ------------------------------------------------------------- Para o template
 
-  defp board_path(filter), do: ~p"/tarefas?#{[setor: filter || @all_sectors]}"
-  defp new_path(filter), do: ~p"/tarefas/nova?#{[setor: filter || @all_sectors]}"
-  defp task_path(task, filter), do: ~p"/tarefas/#{task.id}?#{[setor: filter || @all_sectors]}"
+  defp board_path(filter), do: ~p"/tarefas?#{[setor: filter_param(filter)]}"
+  defp new_path(filter), do: ~p"/tarefas/nova?#{[setor: filter_param(filter)]}"
+  defp task_path(task, filter), do: ~p"/tarefas/#{task.id}?#{[setor: filter_param(filter)]}"
 
   # Colunas vizinhas de `status`, para os botões de mover: {anterior, próxima}.
   defp neighbors(:todo), do: {nil, :doing}
