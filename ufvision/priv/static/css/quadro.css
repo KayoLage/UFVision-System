@@ -311,7 +311,7 @@ button.setor-card__resumo:focus-visible {
   flex-direction: column;
   gap: 10px;
   min-height: 96px;
-  max-height: 520px;
+  max-height: 560px; /* corta o sexto cartão, para dar a ver que há mais */
   margin: 0 -6px;
   padding: 2px 6px 4px; /* espaço para a sombra e o foco dos cartões */
   overflow-y: auto;
