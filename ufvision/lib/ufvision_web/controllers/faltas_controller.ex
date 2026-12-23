@@ -26,6 +26,11 @@ defmodule UfvisionWeb.FaltasController do
       {:error, %Ecto.Changeset{} = changeset} ->
         # Reexibe o formulário com o que a pessoa digitou e as mensagens de erro.
         render_index(conn, changeset)
+
+      {:error, :forbidden} ->
+        conn
+        |> put_flash(:error, "Você não tem permissão para esta ação.")
+        |> redirect(to: ~p"/faltas")
     end
   end
 

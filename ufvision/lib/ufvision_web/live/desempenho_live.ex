@@ -66,8 +66,12 @@ defmodule UfvisionWeb.DesempenhoLive do
 
     if Enum.any?(socket.assigns.people, &(&1.id == id)),
       do: id,
-      else: socket.assigns.current_user.id
+      else: own_scope(socket.assigns.current_user)
   end
+
+  # O orientador não tem entregas: a página dele começa na equipe.
+  defp own_scope(%{role: :advisor}), do: :team
+  defp own_scope(user), do: user.id
 
   defp load(socket) do
     %{current_user: user, scope: scope, period: period} = socket.assigns
@@ -78,7 +82,7 @@ defmodule UfvisionWeb.DesempenhoLive do
 
       # a pessoa mudou de setor com a tela aberta
       {:error, :forbidden} ->
-        socket |> assign(scope: user.id) |> load()
+        socket |> assign(scope: own_scope(user)) |> load()
     end
   end
 
@@ -485,6 +489,7 @@ defmodule UfvisionWeb.DesempenhoLive do
           <div class="desempenho__filtros">
             <nav class="filtros" aria-label="De quem">
               <.link
+                :if={@current_user.role != :advisor}
                 patch={page_path("eu", @period)}
                 aria-current={@scope == @current_user.id && "true"}
               >

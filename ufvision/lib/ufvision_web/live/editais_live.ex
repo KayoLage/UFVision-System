@@ -26,7 +26,7 @@ defmodule UfvisionWeb.EditaisLive do
       {:ok,
        socket
        |> put_flash(:error, "Só o Capitão Geral publica editais.")
-       |> redirect(to: ~p"/ponto")}
+       |> redirect(to: UfvisionWeb.Auth.home_path(socket.assigns.current_user))}
     end
   end
 

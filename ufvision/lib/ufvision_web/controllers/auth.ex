@@ -50,6 +50,10 @@ defmodule UfvisionWeb.Auth do
 
   defp now_s, do: System.system_time(:second)
 
+  @doc "Primeira página da área da equipe. O orientador não bate ponto: começa no calendário."
+  def home_path(%{role: :advisor}), do: ~p"/calendario"
+  def home_path(_user), do: ~p"/ponto"
+
   @doc "Guarda o usuário na sessão. `renew: true` previne session fixation."
   def login(conn, user) do
     conn

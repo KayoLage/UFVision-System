@@ -148,10 +148,12 @@ defmodule Ufvision.Attendance do
   Registra a entrada SEM conferir o local. O site usa `clock_in_on_site/3`.
   `now` existe para permitir testes com horário fixo.
 
-  Retorna `{:ok, entry}` ou `{:error, :already_clocked_in}` se já houver
-  uma entrada em aberto.
+  Retorna `{:ok, entry}`, `{:error, :already_clocked_in}` se já houver uma
+  entrada em aberto ou `{:error, :forbidden}` para o orientador, que não bate ponto.
   """
   def clock_in(%User{} = user, now \\ DateTime.utc_now()), do: open_entry(user, now, %TimeEntry{})
+
+  defp open_entry(%User{role: :advisor}, _now, _entry), do: {:error, :forbidden}
 
   defp open_entry(user, now, entry) do
     # Um registro esquecido não pode impedir uma nova entrada.
@@ -418,7 +420,7 @@ defmodule Ufvision.Attendance do
   todos (`Accounts.can_view_all?/1`), a lista traz apenas ele mesmo, não importa
   o que venha na URL.
 
-  Quem saiu da equipe só aparece nos períodos em que tem visitas.
+  Quem saiu da equipe ou virou orientador só aparece nos períodos em que tem visitas.
 
   `on_site` indica se o membro está na sede AGORA (registro aberto), mesmo que
   a entrada tenha sido antes do período filtrado.
@@ -448,9 +450,11 @@ defmodule Ufvision.Attendance do
         on_site: MapSet.member?(on_site, user.id)
       }
     end)
-    |> Enum.filter(&(Accounts.active?(&1.user) or &1.visits > 0))
+    |> Enum.filter(&(participates?(&1.user) or &1.visits > 0))
     |> Enum.sort_by(&{-&1.hours, &1.user.name})
   end
+
+  defp participates?(user), do: Accounts.active?(user) and user.role != :advisor
 
   defp visible_users(%User{} = viewer) do
     if Accounts.can_view_all?(viewer),

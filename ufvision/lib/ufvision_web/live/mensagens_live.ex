@@ -15,7 +15,7 @@ defmodule UfvisionWeb.MensagensLive do
       {:ok,
        socket
        |> put_flash(:error, "Só o capitão pode ler as mensagens.")
-       |> redirect(to: ~p"/ponto")}
+       |> redirect(to: UfvisionWeb.Auth.home_path(socket.assigns.current_user))}
     end
   end
 

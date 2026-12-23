@@ -52,7 +52,7 @@
                   </.pessoa>
                 </div>
               </td>
-              <td class="sem-quebra">{Accounts.sector_label(row.user)}</td>
+              <td class="sem-quebra">{Accounts.sector_label(row.user) || "—"}</td>
               <td class="sem-quebra">{Accounts.role_label(row.user)}</td>
               <td>{row.visits}</td>
               <td class="sem-quebra">{format_hours(row.hours)}</td>

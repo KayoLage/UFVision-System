@@ -10,7 +10,7 @@
         </p>
         <ul>
           <li>A pessoa sai do site na hora e não consegue mais entrar.</li>
-          <li :if={@target.role != :member}>
+          <li :if={@target.role in [:captain, :sector_head]}>
             O cargo de {Accounts.role_label(@target)} fica vago.
           </li>
           <li>

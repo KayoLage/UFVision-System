@@ -49,7 +49,10 @@ defmodule UfvisionWeb.Layouts do
     <header class="header">
       <div class="header__inner">
         <%!-- Logado, o logo leva ao início da área da equipe (não às páginas públicas). --%>
-        <.link href={if @current_user, do: ~p"/ponto", else: ~p"/"} class="header__marca">
+        <.link
+          href={if @current_user, do: UfvisionWeb.Auth.home_path(@current_user), else: ~p"/"}
+          class="header__marca"
+        >
           <img src={~p"/images/LogoLight.png"} alt="UFVision" />
         </.link>
 
@@ -67,7 +70,13 @@ defmodule UfvisionWeb.Layouts do
           <%!-- Botão de tema fica no início do menu, para os dois tipos de visitante. --%>
           <.tema_toggle />
           <%= if @current_user do %>
-            <.link href={~p"/ponto"} class={nav_class(@active == :ponto)}>Bater ponto</.link>
+            <.link
+              :if={@current_user.role != :advisor}
+              href={~p"/ponto"}
+              class={nav_class(@active == :ponto)}
+            >
+              Bater ponto
+            </.link>
             <.link href={~p"/tarefas"} class={nav_class(@active == :tarefas)}>Tarefas</.link>
             <.link href={~p"/reunioes"} class={nav_class(@active == :reunioes)}>Reuniões</.link>
             <.link href={~p"/calendario"} class={nav_class(@active == :calendario)}>

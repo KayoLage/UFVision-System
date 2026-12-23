@@ -8,6 +8,7 @@ defmodule Ufvision.Tasks do
     * O membro cria e move tarefas do PRÓPRIO setor; o capitão de setor também
       edita e exclui as do seu, e cria e move as da Capitania; o capitão geral
       faz tudo em qualquer setor.
+    * O orientador só acompanha.
     * O responsável é sempre alguém do setor da tarefa.
     * Toda mudança é avisada por PubSub (`subscribe/0`), para os quadros abertos
       se atualizarem sozinhos.
@@ -28,6 +29,9 @@ defmodule Ufvision.Tasks do
   @doc "Criar e mover tarefas do setor `sector`."
   def can_contribute?(%User{role: :captain}, _sector), do: true
   def can_contribute?(%User{} = user, sector), do: sector in Accounts.sectors_of(user)
+
+  @doc "Criar tarefas em algum setor."
+  def can_create?(%User{} = user), do: Accounts.sectors_of(user) != []
 
   @doc "Editar e excluir tarefas do setor `sector`."
   def can_manage?(%User{role: :captain}, _sector), do: true
@@ -67,11 +71,15 @@ defmodule Ufvision.Tasks do
   só vale se a pessoa participa dele; senão, a tarefa vai para o setor dela.
   """
   def create_task(%User{} = actor, attrs, today \\ Clock.today()) do
-    %Task{creator_id: actor.id, position: next_position(:todo)}
-    |> Task.changeset(restrict_sector(attrs, actor), today)
-    |> validate_assignee()
-    |> Repo.insert()
-    |> notify()
+    if can_create?(actor) do
+      %Task{creator_id: actor.id, position: next_position(:todo)}
+      |> Task.changeset(restrict_sector(attrs, actor), today)
+      |> validate_assignee()
+      |> Repo.insert()
+      |> notify()
+    else
+      {:error, :forbidden}
+    end
   end
 
   @doc "Edita a tarefa. `{:error, :forbidden}` para quem não gerencia o setor dela."

@@ -36,7 +36,14 @@ defmodule UfvisionWeb.UsuariosHTML do
         >
           {sector.name}
         </option>
+        <option value={Accounts.advisor()} selected={@params["sector"] == Accounts.advisor()}>
+          Orientador (sem setor)
+        </option>
       </select>
+      <p class="texto-secundario campo__orientador" style="margin: 6px 0 0;">
+        O orientador acompanha tudo (tarefas, reuniões, horas, faltas e desempenho), mas não altera
+        nada, não bate ponto e não entra na média da equipe.
+      </p>
     </div>
     <%!-- Só aparece com a Capitania escolhida (pages.css). --%>
     <div class="campo campo--capitania campo--obrigatorio">

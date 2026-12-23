@@ -16,7 +16,7 @@ defmodule UfvisionWeb.SessionController do
   def new(conn, _params) do
     # Quem já está logado não precisa ver o formulário de novo.
     if conn.assigns.current_user do
-      redirect(conn, to: ~p"/ponto")
+      redirect(conn, to: Auth.home_path(conn.assigns.current_user))
     else
       render_login(conn, "", nil)
     end
@@ -58,7 +58,7 @@ defmodule UfvisionWeb.SessionController do
 
         conn
         |> Auth.login(user)
-        |> redirect(to: ~p"/ponto")
+        |> redirect(to: Auth.home_path(user))
 
       {:error, _reason} ->
         # Mesma mensagem para "e-mail inexistente" e "senha errada".

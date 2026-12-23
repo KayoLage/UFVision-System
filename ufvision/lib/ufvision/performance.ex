@@ -3,8 +3,8 @@ defmodule Ufvision.Performance do
   Entregas ao longo do tempo: tarefas concluídas e horas na sede, de uma pessoa ou da
   equipe toda.
 
-    * Todos veem o total da equipe e o próprio. O de outra pessoa, só o capitão geral
-      (qualquer uma) e o capitão de setor (os membros do setor que comanda). É mais
+    * Todos veem o total da equipe e o próprio. O de outra pessoa, só o capitão geral e
+      os orientadores (qualquer uma) e o capitão de setor (os membros do setor que comanda). É mais
       restrito que a tela de horas, que segue `Accounts.can_view_all?/1`.
     * A tarefa conta no dia em que foi concluída, para quem é o responsável.
       Sem responsável, conta só para a equipe e o setor.
@@ -25,12 +25,16 @@ defmodule Ufvision.Performance do
 
   def periods, do: @periods
 
-  @doc "Pessoas que `viewer` pode ver uma a uma, incluindo ele, em ordem alfabética."
+  @doc """
+  Pessoas que `viewer` pode ver uma a uma, incluindo ele, em ordem alfabética. Os
+  orientadores não têm entregas: nunca estão na lista.
+  """
   def list_people(%User{} = viewer),
-    do: Enum.filter(Accounts.list_users(), &can_view?(viewer, &1))
+    do: Enum.filter(Accounts.list_participants(), &can_view?(viewer, &1))
 
   # Quem gerencia a pessoa também vê as entregas dela: a regra de setor é a mesma.
   defp can_view?(%User{id: id}, %User{id: id}), do: true
+  defp can_view?(%User{role: :advisor}, _person), do: true
   defp can_view?(viewer, person), do: Accounts.can_manage_user?(viewer, person)
 
   @doc """
@@ -47,18 +51,18 @@ defmodule Ufvision.Performance do
   (tarefas com prazo e as entregues dentro dele), `sectors`, só para a equipe, e
   `profile`, só para uma pessoa (`nil` na equipe).
 
-  As horas por setor vêm `nil` para quem não é o capitão geral: a Capitania só tem
-  ele, e as horas do setor seriam as dele.
+  As horas por setor vêm `nil` para quem não vê todas as pessoas (o capitão geral e os
+  orientadores veem): a Capitania só tem o capitão geral, e as horas do setor seriam as dele.
 
   `profile` compara a pessoa com a média da equipe no mesmo período, em pares
   `{pessoa, média}`: `tasks`, `hours`, `days` (dias diferentes em que foi à sede) e
   `on_time` (% das tarefas com prazo entregues nele; `nil` se a pessoa não entregou
   nenhuma com prazo). A média divide por todos da equipe, até quem não entregou nada.
-  Quem saiu dela conta nos totais, mas não na média.
+  Quem saiu dela ou virou orientador conta nos totais, mas não na média.
   """
   def report(%User{} = viewer, scope, period, now \\ DateTime.utc_now())
       when period in @periods do
-    if scope in [:team, viewer.id] or Enum.any?(list_people(viewer), &(&1.id == scope)) do
+    if scope == :team or Enum.any?(list_people(viewer), &(&1.id == scope)) do
       Attendance.close_stale_entries(now)
       today = Clock.today(now)
       {unit, from, to} = range(period, today, scope)
@@ -156,7 +160,7 @@ defmodule Ufvision.Performance do
       %{
         name: name,
         tasks: Map.get(tasks_by_sector, name, 0),
-        hours: if(viewer.role == :captain, do: Map.get(hours_by_sector, name, 0.0))
+        hours: if(viewer.role in [:captain, :advisor], do: Map.get(hours_by_sector, name, 0.0))
       }
     end
   end
@@ -165,10 +169,12 @@ defmodule Ufvision.Performance do
 
   defp profile(tasks, entries, team_tasks, team_entries) do
     own = totals(tasks, entries)
-    former = Enum.map(Accounts.list_former_users(), & &1.id)
-    [team_tasks, team_entries] = for r <- [team_tasks, team_entries], do: without(r, former)
+    participants = Accounts.list_participants()
+    everyone = Accounts.list_users() ++ Accounts.list_former_users()
+    others = Enum.map(everyone -- participants, & &1.id)
+    [team_tasks, team_entries] = for r <- [team_tasks, team_entries], do: without(r, others)
     team = totals(team_tasks, team_entries)
-    people = length(Accounts.list_users())
+    people = length(participants)
 
     %{
       tasks: {own.tasks, team.tasks / people},

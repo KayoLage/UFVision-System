@@ -74,7 +74,9 @@ defmodule UfvisionWeb.ContaController do
             conn
             |> Auth.login(updated)
             |> put_flash(:info, "Senha alterada.")
-            |> redirect(to: if(user.must_change_password, do: ~p"/ponto", else: ~p"/conta"))
+            |> redirect(
+              to: if(user.must_change_password, do: Auth.home_path(user), else: ~p"/conta")
+            )
 
           {:error, %Ecto.Changeset{} = changeset} ->
             render_password(conn, UfvisionWeb.FormErrors.messages(changeset, labels()))

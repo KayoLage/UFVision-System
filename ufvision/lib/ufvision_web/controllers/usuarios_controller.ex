@@ -119,7 +119,7 @@ defmodule UfvisionWeb.UsuariosController do
       conn
       |> put_flash(
         :info,
-        "#{user.name} voltou como membro de #{user.sector}, com a mesma senha de antes."
+        "#{user.name} voltou como #{Accounts.position_label(user)}, com a mesma senha de antes."
       )
       |> redirect(to: ~p"/usuarios")
     else
@@ -130,7 +130,7 @@ defmodule UfvisionWeb.UsuariosController do
   # ---------------------------------------------------------------- Auxiliares
 
   defp position_message(user),
-    do: "#{user.name} agora é #{Accounts.role_label(user)} (#{Accounts.sector_label(user)})."
+    do: "#{user.name} agora é #{Accounts.position_label(user)}."
 
   # `nil` para id inválido, inexistente ou de quem não pode ter o cargo trocado.
   defp position_target(conn, raw_id),
@@ -194,6 +194,6 @@ defmodule UfvisionWeb.UsuariosController do
   defp forbidden(conn) do
     conn
     |> put_flash(:error, "Você não tem permissão para esta ação.")
-    |> redirect(to: ~p"/ponto")
+    |> redirect(to: UfvisionWeb.Auth.home_path(conn.assigns.current_user))
   end
 end

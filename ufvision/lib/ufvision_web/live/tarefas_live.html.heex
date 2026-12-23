@@ -5,10 +5,13 @@
         <div>
           <h1>Tarefas</h1>
           <p class="texto-secundario" style="margin: 0;">
-            Abra um setor para ver as tarefas dele. Arraste os cartões ou use as setas para mudar o andamento.
+            Abra um setor para ver as tarefas dele.
+            <span :if={@can_create}>
+              Arraste os cartões ou use as setas para mudar o andamento.
+            </span>
           </p>
         </div>
-        <.link patch={new_path(@filter)} class="btn">Nova tarefa</.link>
+        <.link :if={@can_create} patch={new_path(@filter)} class="btn">Nova tarefa</.link>
       </div>
 
       <.filtro_setores path={~p"/tarefas"} filter={@filter} sectors={@sectors} />

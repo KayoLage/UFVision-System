@@ -223,8 +223,12 @@ test.describe("Área da equipe", () => {
     // O cargo só é perguntado para a Capitania.
     await form.getByLabel("Setor").selectOption("Capitania");
     await expect(form.getByLabel("Cargo na Capitania")).toBeVisible();
+    await form.getByLabel("Setor").selectOption("Orientador (sem setor)");
+    await expect(form.getByLabel("Cargo na Capitania")).toBeHidden();
+    await expect(form.getByText("O orientador acompanha tudo")).toBeVisible();
     await form.getByLabel("Setor").selectOption("Hardware");
     await expect(form.getByLabel("Cargo na Capitania")).toBeHidden();
+    await expect(form.getByText("O orientador acompanha tudo")).toBeHidden();
     await form.getByRole("button", { name: "Criar conta" }).click();
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Conta criada");
@@ -280,7 +284,7 @@ test.describe("Área da equipe", () => {
     await page.getByText("Contas desativadas (1)").click();
     page.once("dialog", (aviso) => aviso.accept());
     await linha.getByRole("button", { name: "Reativar" }).click();
-    await expect(page.getByText("Membro Novo E2E voltou como membro de Hardware")).toBeVisible();
+    await expect(page.getByText("Membro Novo E2E voltou como Membro (Hardware)")).toBeVisible();
     await sair(page);
     await entrar(page, email, novaSenha);
   });

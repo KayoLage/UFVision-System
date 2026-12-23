@@ -4,10 +4,11 @@ defmodule Ufvision.Absences do
 
   Regras:
 
-    * Qualquer membro justifica a PRÓPRIA falta (o `user_id` vem da sessão).
+    * Qualquer membro justifica a PRÓPRIA falta (o `user_id` vem da sessão). O
+      orientador não tem falta a justificar.
     * A falta pode apontar para uma reunião marcada (a data vem dela) ou, se ela
       não estiver no sistema, só para uma data.
-    * Capitães (geral e de setor) veem as justificativas de todos; os demais,
+    * Capitães (geral e de setor) e orientadores veem as justificativas de todos; os demais,
       só as suas (decidido aqui, via `Accounts.can_view_all?/1`).
   """
   import Ecto.Query, warn: false
@@ -37,12 +38,16 @@ defmodule Ufvision.Absences do
   end
 
   @doc """
-  Registra a justificativa de `user`. Retorna `{:ok, justification}` ou
-  `{:error, changeset}`.
+  Registra a justificativa de `user`. Retorna `{:ok, justification}`,
+  `{:error, changeset}` ou `{:error, :forbidden}`.
 
   Com `meeting_id`, a reunião precisa ser uma das `Meetings.list_justifiable/2`.
   """
-  def create_justification(%User{} = user, attrs, now \\ DateTime.utc_now()) do
+  def create_justification(user, attrs, now \\ DateTime.utc_now())
+
+  def create_justification(%User{role: :advisor}, _attrs, _now), do: {:error, :forbidden}
+
+  def create_justification(%User{} = user, attrs, now) do
     attrs = Map.new(attrs, fn {key, value} -> {to_string(key), value} end)
 
     case Map.get(attrs, "meeting_id") do

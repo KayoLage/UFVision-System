@@ -33,6 +33,7 @@ defmodule UfvisionWeb.TarefasLive do
     {:ok,
      assign(socket,
        columns: @columns,
+       can_create: Tasks.can_create?(socket.assigns.current_user),
        sectors: Accounts.sectors_by_name(),
        # setores com o card aberto; cada um começa vendo o seu
        open: MapSet.new([socket.assigns.current_user.sector]),
@@ -54,6 +55,9 @@ defmodule UfvisionWeb.TarefasLive do
 
   defp apply_action(socket, :index, _params),
     do: assign(socket, page_title: "Tarefas", task: nil, form: nil)
+
+  defp apply_action(%{assigns: %{can_create: false}} = socket, :new, _params),
+    do: denied(socket)
 
   # `?para=` é o setor do card onde clicaram em "Nova tarefa".
   defp apply_action(socket, :new, params) do

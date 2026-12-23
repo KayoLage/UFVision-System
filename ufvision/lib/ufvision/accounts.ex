@@ -16,6 +16,9 @@ defmodule Ufvision.Accounts do
   # Setor dos capitães: o geral e o de cada setor.
   @captaincy "Capitania"
 
+  # Escolhido no lugar do setor nos formulários: o orientador não tem setor.
+  @advisor "Orientador"
+
   # ----------------------------------------------------------------- Consultas
 
   @doc "Quem está na equipe: só as contas ativas."
@@ -24,6 +27,9 @@ defmodule Ufvision.Accounts do
   @doc "Quem já saiu da equipe (contas desativadas), para o histórico."
   def list_former_users,
     do: Repo.all(from u in User, where: not is_nil(u.deactivated_at), order_by: u.name)
+
+  @doc "Quem bate ponto, recebe tarefas e entra nas médias: a equipe, sem os orientadores."
+  def list_participants, do: Enum.reject(list_users(), &(&1.role == :advisor))
 
   @doc "Retorna o usuário ou `nil`."
   def get_user(id), do: Repo.get(User, id)
@@ -87,23 +93,32 @@ defmodule Ufvision.Accounts do
   def role_label(%User{role: :captain}), do: "Capitão Geral"
   def role_label(%User{role: :sector_head, sector: sector}), do: "Capitão #{sector}"
   def role_label(%User{role: :member}), do: "Membro"
+  def role_label(%User{role: :advisor}), do: @advisor
 
   @doc "Nome do setor que reúne os capitães."
   def captaincy, do: @captaincy
+
+  @doc "O que os formulários mandam em `\"sector\"` para o cargo de orientador."
+  def advisor, do: @advisor
 
   @doc """
   Setores de que a pessoa participa, o principal primeiro. O capitão de um setor
   guarda em `sector` o setor que comanda, e também faz parte da Capitania.
   """
   def sectors_of(%User{role: :sector_head, sector: sector}), do: Enum.uniq([sector, @captaincy])
+  def sectors_of(%User{role: :advisor}), do: []
   def sectors_of(%User{sector: sector}), do: [sector]
 
-  @doc "Setor mostrado nas telas: o de todo capitão é a Capitania."
+  @doc "Setor mostrado nas telas: o de todo capitão é a Capitania; o do orientador, `nil`."
   def sector_label(%User{role: :sector_head}), do: @captaincy
   def sector_label(%User{sector: sector}), do: sector
 
-  @doc "Capitães (geral e de setor) veem horas e faltas de todos os membros."
-  def can_view_all?(%User{role: role}), do: role in [:captain, :sector_head]
+  @doc ~S|"Membro (Software)"; do orientador, só "Orientador".|
+  def position_label(%User{role: :advisor} = user), do: role_label(user)
+  def position_label(%User{} = user), do: "#{role_label(user)} (#{sector_label(user)})"
+
+  @doc "Capitães (geral e de setor) e orientadores veem horas e faltas de todos."
+  def can_view_all?(%User{role: role}), do: role in [:captain, :sector_head, :advisor]
 
   @doc """
   Quem pode corrigir/criar registros de ponto de `target`:
@@ -140,9 +155,14 @@ defmodule Ufvision.Accounts do
   def can_create_users?(%User{role: role}), do: role in [:captain, :sector_head]
   def can_create_users?(_other), do: false
 
-  @doc "Contas ativas que `actor` pode gerenciar (para a tela de membros), por setor e nome."
+  @doc """
+  Contas ativas que `actor` pode gerenciar (para a tela de membros), por setor e nome,
+  com os orientadores no fim.
+  """
   def list_manageable_users(%User{} = actor) do
-    list_users() |> Enum.filter(&can_manage_user?(actor, &1)) |> Enum.sort_by(& &1.sector)
+    list_users()
+    |> Enum.filter(&can_manage_user?(actor, &1))
+    |> Enum.sort_by(&{&1.role == :advisor, &1.sector})
   end
 
   @doc "Contas desativadas que `actor` pode reativar."
@@ -169,7 +189,8 @@ defmodule Ufvision.Accounts do
 
   O capitão geral escolhe um dos setores existentes. Na Capitania, `"captaincy"`
   diz o cargo: `"Capitania"` é o capitão geral, e o nome de outro setor, o capitão
-  dele, e o cargo precisa estar vago. Nos demais setores, a conta é sempre de membro. O capitão de setor só cria
+  dele, e o cargo precisa estar vago. Nos demais setores, a conta é sempre de membro. No lugar
+  do setor, `"Orientador"` cria um orientador. O capitão de setor só cria
   MEMBRO do PRÓPRIO setor, não importa o que o formulário envie.
   """
   def create_user_by(%User{} = creator, attrs) when is_map(attrs) do
@@ -239,7 +260,7 @@ defmodule Ufvision.Accounts do
   end
 
   defp holders(role, sector \\ nil)
-  defp holders(:member, _sector), do: []
+  defp holders(role, _sector) when role in [:member, :advisor], do: []
 
   defp holders(:captain, _sector),
     do: Repo.all(from u in User, where: u.role == :captain, order_by: u.id)
@@ -363,11 +384,15 @@ defmodule Ufvision.Accounts do
   def position_params(%User{role: :sector_head, sector: sector}),
     do: %{"sector" => @captaincy, "captaincy" => sector}
 
+  def position_params(%User{role: :advisor}), do: %{"sector" => @advisor}
   def position_params(%User{sector: sector}), do: %{"sector" => sector}
 
   # Cargo (e setor) da conta, conforme quem decide.
   defp position(_attrs, %User{role: :sector_head, sector: sector}),
     do: %{"role" => "member", "sector" => sector}
+
+  defp position(%{"sector" => @advisor}, %User{role: :captain}),
+    do: %{"role" => "advisor", "sector" => nil}
 
   defp position(%{"sector" => @captaincy} = attrs, %User{role: :captain}) do
     case attrs["captaincy"] do
@@ -435,8 +460,11 @@ defmodule Ufvision.Accounts do
           Repo.rollback(:wrong_name)
 
         true ->
+          # Quem tinha um cargo sai como membro; o orientador não ocupa vaga de ninguém.
+          role = if target.role == :advisor, do: :advisor, else: :member
+
           target
-          |> Ecto.Changeset.change(role: :member, deactivated_at: DateTime.utc_now(:second))
+          |> Ecto.Changeset.change(role: role, deactivated_at: DateTime.utc_now(:second))
           |> Repo.update!()
       end
     end)
@@ -447,7 +475,7 @@ defmodule Ufvision.Accounts do
 
   defp same_name?(_typed, _name), do: false
 
-  @doc "Desfaz `deactivate_user_by/3`: a pessoa volta como membro do setor, com a mesma senha."
+  @doc "Desfaz `deactivate_user_by/3`: a pessoa volta como membro do setor (ou orientador), com a mesma senha."
   def reactivate_user_by(%User{} = actor, %User{} = target) do
     if not active?(target) and can_manage_user?(actor, target),
       do: target |> Ecto.Changeset.change(deactivated_at: nil) |> Repo.update(),

@@ -16,6 +16,9 @@ defmodule UfvisionWeb.PontoLive do
   alias Ufvision.Attendance
 
   @impl true
+  def mount(_params, _session, %{assigns: %{current_user: %{role: :advisor} = user}} = socket),
+    do: {:ok, redirect(socket, to: UfvisionWeb.Auth.home_path(user))}
+
   def mount(_params, _session, socket), do: {:ok, assign(socket, page_title: "Bater ponto")}
 
   @impl true

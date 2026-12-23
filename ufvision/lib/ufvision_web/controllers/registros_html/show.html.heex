@@ -5,7 +5,7 @@
         <div>
           <h1>Registros de {@target.name}</h1>
           <p class="texto-secundario" style="margin: 0;">
-            {Accounts.role_label(@target)} · {Accounts.sector_label(@target)}.
+            {Accounts.role_label(@target)} · {Accounts.sector_label(@target) || "sem setor"}.
             Toda alteração exige justificativa e fica no histórico abaixo.
           </p>
         </div>

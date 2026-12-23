@@ -5,13 +5,15 @@
         <div>
           <h1>Justificativa de faltas</h1>
           <p class="texto-secundario" style="margin: 0;">
-            Faltou a uma reunião? Registre o motivo aqui.
+            {if @current_user.role == :advisor,
+              do: "O que a equipe justificou.",
+              else: "Faltou a uma reunião? Registre o motivo aqui."}
           </p>
         </div>
       </div>
 
-      <div class="faltas-layout">
-        <div class="card">
+      <div class={@current_user.role != :advisor && "faltas-layout"}>
+        <div :if={@current_user.role != :advisor} class="card">
           <h3>Nova justificativa</h3>
           <.form :let={f} for={to_form(@changeset)} action={~p"/faltas"} id="form-falta">
             <div :if={@meetings != []} class="campo">

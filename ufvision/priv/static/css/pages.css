@@ -1613,6 +1613,7 @@ main:has(> .login-fundo) {
 }
 
 /* Setor e cargo do membro: o cargo só é perguntado para a Capitania. */
+.form-setor:not(:has(#usuario_sector option[value="Orientador"]:checked)) .campo__orientador,
 .form-setor:not(:has(#usuario_sector option[value="Capitania"]:checked)) .campo--capitania,
 .form-setor:not(:has(#usuario_sector option[value="Capitania"]:checked)) .campo--passagem,
 .form-setor:not(:has(#usuario_captaincy option[value="Capitania"]:checked)) .campo--passagem {

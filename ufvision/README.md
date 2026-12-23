@@ -29,6 +29,7 @@ Contas de demonstração (somente dev; senha `12345678`):
 | software@ufvision.com | Capitão Software |
 | mecanica@ufvision.com | Capitão Mecânica |
 | membro@ufvision.com | Membro |
+| orientador@ufvision.com | Orientador |
 
 ## Regras de negócio
 
@@ -42,6 +43,8 @@ Contas de demonstração (somente dev; senha `12345678`):
   como `auto_closed` ("ajustado automaticamente" na tela). O fechamento acontece ao consultar ou registrar ponto.
 - **Histórico:** paginado, 30 registros por página (`?pagina=N`).
 - **Horas e faltas:** os capitães (geral e de setor) veem a equipe toda; membros veem só o que é seu.
+- **Orientador:** cargo sem setor, dado só pelo capitão geral, e pode haver vários. Vê tarefas, reuniões, horas, faltas e
+  o desempenho de todos, mas não altera nada: não bate ponto, não recebe tarefa e não entra na média da equipe.
   A regra vive nos contextos (`Attendance`, `Absences`, `Accounts`), não nos controllers.
 - **Correção de registros:** o capitão geral corrige registros de qualquer membro; o capitão de setor, só de membros do
   próprio setor; ninguém corrige os próprios registros. Exige justificativa (10+ caracteres); a entrada não pode

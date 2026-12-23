@@ -16,13 +16,13 @@ defmodule UfvisionWeb.TeamComponents do
 
   @doc "Círculo com a foto da pessoa ou, sem foto, as iniciais na cor do setor."
   attr :user, User, required: true
-  attr :sector, Sector, required: true
+  attr :sector, :any, required: true, doc: "`Sector`, ou nil para o orientador"
 
   def avatar(assigns) do
     assigns = assign(assigns, :name, Accounts.display_name(assigns.user))
 
     ~H"""
-    <span class="avatar" style={"--cor-setor: #{@sector.color}"} title={@name}>
+    <span class="avatar" style={@sector && "--cor-setor: #{@sector.color}"} title={@name}>
       <img :if={@user.photo_version} src={photo_path(@user)} alt="" loading="lazy" />
       <span :if={!@user.photo_version} aria-hidden="true">{initials(@name)}</span>
       <span class="sr-only">{@name}</span>
@@ -32,7 +32,7 @@ defmodule UfvisionWeb.TeamComponents do
 
   @doc "Foto (ou iniciais) ao lado do nome, para listas em que se procura alguém."
   attr :user, User, required: true
-  attr :sector, Sector, required: true
+  attr :sector, :any, required: true, doc: "como em `avatar/1`"
   slot :inner_block, required: true, doc: "o nome, como a página o mostra"
 
   def pessoa(assigns) do
@@ -67,12 +67,12 @@ defmodule UfvisionWeb.TeamComponents do
 
   @doc """
   Lê `?setor=`. Sem filtro válido, o membro começa no próprio setor, e os
-  capitães, em todos. `sectors` é o mapa nome => setor.
+  capitães e orientadores, em todos. `sectors` é o mapa nome => setor.
   """
   def parse_filter(@all_sectors, _sectors, _user), do: nil
   def parse_filter(name, sectors, _user) when is_map_key(sectors, name), do: name
   def parse_filter(_other, _sectors, %{role: :member} = user), do: user.sector
-  def parse_filter(_other, _sectors, _captain), do: nil
+  def parse_filter(_other, _sectors, _user), do: nil
 
   attr :path, :string, required: true, doc: "caminho da tela, sem query"
   attr :params, :list, default: [], doc: "o que mais vai na query, para não se perder ao filtrar"

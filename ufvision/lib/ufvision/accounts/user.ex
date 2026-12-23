@@ -7,11 +7,12 @@ defmodule Ufvision.Accounts.User do
     * `:captain`     – Capitão geral
     * `:sector_head` – Capitão de um setor (`sector` é o setor que comanda)
     * `:member`      – Membro
+    * `:advisor`     – Orientador: acompanha tudo sem alterar nada, e não tem setor
   """
   use Ecto.Schema
   import Ecto.Changeset
 
-  @roles [:captain, :sector_head, :member]
+  @roles [:captain, :sector_head, :member, :advisor]
 
   schema "users" do
     field :name, :string
@@ -47,14 +48,21 @@ defmodule Ufvision.Accounts.User do
     user
     |> cast(attrs, [:name, :email, :role, :sector])
     |> registration_number_changeset(attrs)
-    |> validate_required([:name, :email, :sector])
+    |> validate_required([:name, :email])
     |> validate_required([:role], message: "escolha o cargo na Capitania")
+    |> validate_sector()
     |> update_change(:email, &normalize_email/1)
     |> validate_format(:email, ~r/^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "e-mail inválido")
     |> validate_length(:name, min: 2, max: 100)
     |> validate_length(:sector, min: 2, max: 50)
     |> unique_constraint(:email, message: "já está em uso")
     |> foreign_key_constraint(:sector, message: "não existe")
+  end
+
+  defp validate_sector(changeset) do
+    if get_field(changeset, :role) == :advisor,
+      do: put_change(changeset, :sector, nil),
+      else: validate_required(changeset, [:sector])
   end
 
   @doc "O que a própria pessoa edita em Minha conta."

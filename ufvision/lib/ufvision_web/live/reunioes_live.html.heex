@@ -5,7 +5,10 @@
         <div>
           <h1>Reuniões</h1>
           <p class="texto-secundario" style="margin: 0;">
-            Gerais ou só de alguns setores. Faltou? <.link href={~p"/faltas"}>Justifique aqui</.link>.
+            Gerais ou só de alguns setores.
+            <span :if={@current_user.role != :advisor}>
+              Faltou? <.link href={~p"/faltas"}>Justifique aqui</.link>.
+            </span>
           </p>
         </div>
         <.link :if={@can_schedule} patch={new_path(@filter)} class="btn">Marcar reunião</.link>
