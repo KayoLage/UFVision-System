@@ -46,13 +46,16 @@ Contas de demonstração (somente dev; senha `12345678`):
   primeiro acesso (`must_change_password`). Quem gerencia o membro pode redefinir a senha dele (gera nova provisória).
   Senhas novas têm no mínimo 8 caracteres.
 - **Faltas:** a data da reunião não pode ser futura (pelo dia de Brasília) e o motivo exige 10+ caracteres.
+- **Tarefas:** todos veem o quadro de todos os setores. O membro cria e move tarefas do próprio setor; o chefe também
+  edita e exclui as do seu; o capitão faz tudo em qualquer setor. O responsável é sempre alguém do setor da tarefa.
+- **Setores:** ficam na tabela `sectors` (nome e cor). Não há tela para criar setor.
 - **Contato:** sem formulário; a página inicial mostra o e-mail da equipe com botão de copiar. A tabela
   `contact_messages` (da versão antiga com formulário) continua no banco, sem uso pelo código.
 
 ## Estrutura
 
 ```
-lib/ufvision/            regras de negócio: Accounts, Attendance (+ EntryForm, EntryEdit), Absences,
+lib/ufvision/            regras de negócio: Accounts, Attendance (+ EntryForm, EntryEdit), Absences, Tasks,
                          Clock, RateLimiter
 lib/ufvision_web/        camada web: router, Auth (plugs), controllers, templates HEEx, layouts,
                          Pagination
@@ -78,7 +81,8 @@ test/                    testes de contexto, de controller e de acesso/seguranç
 
 ## Produção (checklist)
 
-- Definir `SECRET_KEY_BASE`, `DATABASE_URL` e `PHX_HOST` (lidos em `config/runtime.exs`).
+- Definir `SECRET_KEY_BASE`, `DATABASE_URL` e `PHX_HOST` (lidos em `config/runtime.exs`). `PHX_HOST` precisa ser o
+  endereço real do site, senão o WebSocket do LiveView é recusado; no Render, sem ele, vale o endereço `onrender.com`.
 - Rodar as migrations: `mix ecto.migrate` (ou o comando equivalente da release).
 - **Não** rodar `priv/repo/seeds.exs` em produção (contém senhas de demonstração).
 - Criar só o primeiro capitão pelo console da release; os demais membros são cadastrados por ele no site

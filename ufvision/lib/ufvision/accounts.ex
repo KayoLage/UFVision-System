@@ -9,7 +9,7 @@ defmodule Ufvision.Accounts do
   import Ecto.Query, warn: false
 
   alias Ufvision.Repo
-  alias Ufvision.Accounts.User
+  alias Ufvision.Accounts.{Sector, User}
 
   @profile_fields ["name", "email", "role", "sector"]
 
@@ -133,9 +133,12 @@ defmodule Ufvision.Accounts do
 
   def list_manageable_users(_other), do: []
 
-  @doc "Setores já existentes (para sugerir no formulário do capitão)."
-  def list_sectors do
-    Repo.all(from u in User, distinct: true, select: u.sector, order_by: u.sector)
+  @doc "Setores da equipe, em ordem alfabética."
+  def list_sectors, do: Repo.all(from s in Sector, order_by: s.name)
+
+  @doc "Pessoas do setor (ex.: possíveis responsáveis por uma tarefa)."
+  def list_users_in(sector) do
+    Repo.all(from u in User, where: u.sector == ^sector, order_by: u.name)
   end
 
   @doc """

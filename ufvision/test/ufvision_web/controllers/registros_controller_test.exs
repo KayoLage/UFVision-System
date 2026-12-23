@@ -11,7 +11,7 @@ defmodule UfvisionWeb.RegistrosControllerTest do
   end
 
   setup do
-    captain = user_fixture(%{name: "Cap Chefe", role: :captain, sector: "Diretoria"})
+    captain = user_fixture(%{name: "Cap Chefe", role: :captain, sector: "Capitania"})
     head = user_fixture(%{name: "Chefe Soft", role: :sector_head, sector: "Software"})
     member = user_fixture(%{name: "Membro Soft", role: :member, sector: "Software"})
     outsider = user_fixture(%{name: "Membro Mec", role: :member, sector: "Mecânica"})

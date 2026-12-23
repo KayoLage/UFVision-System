@@ -8,7 +8,7 @@ defmodule Ufvision.AccountsManagementTest do
 
   setup do
     %{
-      captain: user_fixture(%{role: :captain, sector: "Diretoria"}),
+      captain: user_fixture(%{role: :captain, sector: "Capitania"}),
       head: user_fixture(%{role: :sector_head, sector: "Software"}),
       member: user_fixture(%{role: :member, sector: "Software"})
     }
@@ -47,7 +47,7 @@ defmodule Ufvision.AccountsManagementTest do
     end
 
     test "chefe só cria MEMBRO do PRÓPRIO setor, mesmo forjando o formulário", %{head: head} do
-      forged = new_attrs(%{"role" => "captain", "sector" => "Diretoria"})
+      forged = new_attrs(%{"role" => "captain", "sector" => "Capitania"})
 
       assert {:ok, %User{role: :member, sector: "Software"}, _} =
                Accounts.create_user_by(head, forged)
@@ -58,7 +58,7 @@ defmodule Ufvision.AccountsManagementTest do
                Accounts.create_user_by(captain, %{
                  name: "Atom Key",
                  email: unique_user_email(),
-                 sector: "Eletrônica"
+                 sector: "Hardware"
                })
     end
 

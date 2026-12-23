@@ -31,7 +31,7 @@ test.describe("Área da equipe", () => {
     await form.getByLabel("Nome").fill("Membro Novo E2E");
     await form.getByLabel("E-mail").fill(email);
     await form.getByLabel("Cargo").selectOption({ label: "Membro" });
-    await form.getByLabel("Setor").fill("Hardware");
+    await form.getByLabel("Setor").selectOption("Hardware");
     await form.getByRole("button", { name: "Criar conta" }).click();
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Conta criada");

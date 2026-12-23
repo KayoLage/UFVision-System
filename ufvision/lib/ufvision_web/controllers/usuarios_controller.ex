@@ -44,6 +44,7 @@ defmodule UfvisionWeb.UsuariosController do
     with {id, ""} <- Integer.parse(raw_id),
          %Accounts.User{} = target <- Accounts.get_user(id),
          {:ok, user, temp_password} <- Accounts.reset_password_by(actor, target) do
+      UfvisionWeb.Auth.disconnect_live(user)
       show_credentials(conn, :reset, user, temp_password)
     else
       # id inválido, inexistente ou sem permissão: mesma resposta para todos

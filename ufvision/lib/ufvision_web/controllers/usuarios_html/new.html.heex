@@ -53,17 +53,16 @@
             </div>
             <div class="campo">
               <label for={f[:sector].id}>Setor</label>
-              <input
-                type="text"
-                id={f[:sector].id}
-                name={f[:sector].name}
-                value={f[:sector].value}
-                list="setores"
-                required
-              />
-              <datalist id="setores">
-                <option :for={sector <- @sectors} value={sector}></option>
-              </datalist>
+              <select id={f[:sector].id} name={f[:sector].name} required>
+                <option value="">Escolha o setor</option>
+                <option
+                  :for={sector <- @sectors}
+                  value={sector.name}
+                  selected={f[:sector].value == sector.name}
+                >
+                  {sector.name}
+                </option>
+              </select>
             </div>
           <% else %>
             <p class="texto-secundario">

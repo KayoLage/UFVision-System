@@ -25,14 +25,15 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 - Bater ponto: entrada e saída da sede, resumo de horas e histórico paginado; saída automática após 12 horas sem registrar a saída
 - Horas de sede: contribuição de cada membro por semana, mês ou total (visão da equipe restrita a chefes e capitão)
 - Correção de registros de ponto pelo capitão (qualquer membro) ou chefe de setor (membros do próprio setor), com justificativa obrigatória e histórico de alterações
+- Quadro de tarefas (Kanban) por setor: cartões com responsável e prazo, arrastar entre "A fazer", "Em andamento" e "Concluído", com atualização ao vivo para quem está com o quadro aberto
 - Justificativa de faltas em reuniões
 - Gestão de membros: cadastro feito só por capitão ou chefe de setor (não há cadastro público), senha provisória com troca obrigatória no primeiro acesso, troca de senha e redefinição de senha
 
-Funcionalidades como quadro Kanban, marcação de reuniões, galeria, ponto por QR Code e doações com pagamento integrado fazem parte da visão futura do produto e não estão no MVP.
+Funcionalidades como marcação de reuniões, galeria, ponto por QR Code e doações com pagamento integrado fazem parte da visão futura do produto e não estão no MVP.
 
 ## Tecnologias
 
-- **Front-end:** HTML, CSS e JavaScript puro, sem frameworks (requisito da disciplina)
+- **Front-end:** Phoenix LiveView nas telas interativas da área da equipe; HTML, CSS e JavaScript puro no restante (a entrega da disciplina foi feita sem frameworks)
 - **Back-end:** Elixir + Phoenix 1.8, Ecto e PostgreSQL
 
 ## Como executar

@@ -12,7 +12,7 @@ defmodule Ufvision.AttendanceEditTest do
   @motivo "Esqueceu de bater a saída ao sair da sede"
 
   setup do
-    captain = user_fixture(%{role: :captain, sector: "Diretoria"})
+    captain = user_fixture(%{role: :captain, sector: "Capitania"})
     head = user_fixture(%{role: :sector_head, sector: "Software"})
     member = user_fixture(%{role: :member, sector: "Software"})
     other_member = user_fixture(%{role: :member, sector: "Mecânica"})
@@ -157,7 +157,10 @@ defmodule Ufvision.AttendanceEditTest do
 
     test "registro em andamento não pode ser corrigido", c do
       open =
-        Repo.insert!(%TimeEntry{user_id: c.other_member.id, clock_in_at: ~U[2026-12-03 14:00:00Z]})
+        Repo.insert!(%TimeEntry{
+          user_id: c.other_member.id,
+          clock_in_at: ~U[2026-12-03 14:00:00Z]
+        })
 
       assert {:error, :open_entry} = Attendance.update_entry(c.captain, open, attrs(), @now)
     end

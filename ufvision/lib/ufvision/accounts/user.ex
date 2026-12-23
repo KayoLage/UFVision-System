@@ -44,6 +44,7 @@ defmodule Ufvision.Accounts.User do
     |> validate_length(:name, min: 2, max: 100)
     |> validate_length(:sector, min: 2, max: 50)
     |> unique_constraint(:email, message: "já está em uso")
+    |> foreign_key_constraint(:sector, message: "não existe")
   end
 
   @doc "Changeset de cadastro: dados cadastrais + senha (com hash)."

@@ -1,0 +1,392 @@
+/* Quadro de tarefas (live/tarefas_live.html.heex) e os componentes de
+   components/team_components.ex. Cores do tema: ver base.css.
+   --cor-setor vem do banco (sectors.color), num style="" de cada elemento. */
+
+.secao--quadro {
+  padding: 40px 0 64px;
+}
+
+/* Setor e pessoa ---------------------------------------------------- */
+
+.setor-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.setor-tag::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cor-setor);
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--cor-setor);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Filtro por setor -------------------------------------------------- */
+
+.setores-filtro {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+}
+
+.setores-filtro a {
+  --cor-setor: var(--primaria);
+  flex: none;
+  padding: 7px 16px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 999px;
+  color: var(--texto);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.setores-filtro a:hover {
+  border-color: var(--cor-setor);
+}
+
+.setores-filtro a[aria-current] {
+  background: var(--cor-setor);
+  border-color: var(--cor-setor);
+  color: #fff;
+}
+
+/* Colunas ----------------------------------------------------------- */
+
+.quadro {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.coluna {
+  background: var(--superficie-suave);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.coluna__titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4px 12px;
+  font-size: 1rem;
+}
+
+.coluna__total {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* Altura mínima: a coluna vazia continua sendo um alvo fácil para soltar. */
+.coluna__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 140px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coluna__lista:not(:has(.tarefa))::before {
+  content: attr(data-vazio);
+  margin: auto;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* Cartão ------------------------------------------------------------ */
+
+.tarefa {
+  position: relative;
+  padding: 14px 14px 12px 18px;
+  overflow: hidden;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: 0 1px 2px rgba(14, 34, 7, 0.08);
+  cursor: grab;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.tarefa::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--cor-setor);
+}
+
+.tarefa:hover {
+  border-color: var(--borda-forte);
+  box-shadow: var(--sombra);
+}
+
+.tarefa--fixa {
+  cursor: default;
+}
+
+/* Lugar onde o cartão vai cair */
+.tarefa--vaga {
+  opacity: 0.45;
+  border-style: dashed;
+  border-color: var(--cor-setor);
+}
+
+.tarefa__titulo {
+  display: block;
+  color: var(--texto);
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* O link cobre o cartão inteiro: clicar em qualquer parte abre a tarefa. */
+.tarefa__titulo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.tarefa:has(.tarefa__titulo:focus-visible) {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.tarefa__titulo:focus-visible {
+  outline: none;
+}
+
+.tarefa__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+
+.tarefa__info:empty {
+  display: none;
+}
+
+.prazo {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.prazo--proximo,
+.prazo--atrasado {
+  padding: 1px 9px;
+  border-radius: 999px;
+}
+
+.prazo--proximo {
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
+}
+
+.prazo--atrasado {
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.tarefa__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin-top: 10px;
+}
+
+.tarefa__botoes {
+  position: relative; /* acima do link que cobre o cartão */
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.tarefa__mover {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--borda-forte);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--texto-suave);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tarefa__mover:hover {
+  background: var(--superficie-suave);
+  color: var(--titulo);
+}
+
+/* Janela da tarefa -------------------------------------------------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal__fundo {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 13, 5, 0.6);
+}
+
+.modal__caixa {
+  position: relative;
+  width: min(620px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  animation: modal-entra 0.18s ease-out;
+}
+
+@keyframes modal-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.modal__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.modal__topo h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  overflow-wrap: anywhere;
+}
+
+.modal__fechar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -6px -8px 0 0;
+  border-radius: 8px;
+  color: var(--texto-suave);
+  font-size: 1.6rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.modal__fechar:hover {
+  background: var(--superficie-suave);
+}
+
+.modal__dupla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0 16px;
+}
+
+.modal__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal__autor {
+  margin: 16px 0 0;
+}
+
+.btn--excluir {
+  border-color: var(--erro);
+  color: var(--erro);
+}
+
+.btn--excluir:hover {
+  background: var(--erro-fundo);
+  border-color: var(--erro);
+  color: var(--erro);
+}
+
+.tarefa__descricao {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.tarefa__detalhes {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 20px;
+  margin: 0;
+}
+
+.tarefa__detalhes dt {
+  font-weight: 600;
+}
+
+.tarefa__detalhes dd {
+  margin: 0;
+}
+
+/* Celular: uma coluna por vez, deslizando para o lado. */
+@media (max-width: 760px) {
+  .quadro {
+    grid-template-columns: repeat(3, 84%);
+    gap: 12px;
+    padding-bottom: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+
+  .coluna {
+    scroll-snap-align: start;
+  }
+
+  .tarefa__mover {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal__caixa {
+    animation: none;
+  }
+}

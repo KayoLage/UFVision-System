@@ -1,0 +1,199 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:tarefas}>
+  <section class="secao secao--quadro">
+    <div class="container">
+      <div class="area-topo">
+        <div>
+          <h1>Tarefas</h1>
+          <p class="texto-secundario" style="margin: 0;">
+            Arraste os cartões ou use as setas para mudar o andamento.
+          </p>
+        </div>
+        <.link patch={new_path(@filter)} class="btn">Nova tarefa</.link>
+      </div>
+
+      <nav class="setores-filtro" aria-label="Filtrar por setor">
+        <.link patch={board_path(nil)} aria-current={is_nil(@filter) && "true"}>Todos</.link>
+        <.link
+          :for={{name, sector} <- @sectors}
+          patch={board_path(name)}
+          aria-current={@filter == name && "true"}
+          style={"--cor-setor: #{sector.color}"}
+        >
+          {name}
+        </.link>
+      </nav>
+
+      <p class="sr-only" role="status">{@announcement}</p>
+
+      <div class="quadro">
+        <section :for={{status, label} <- @columns} class="coluna">
+          <h2 class="coluna__titulo" id={"titulo-#{status}"}>
+            {label} <span class="coluna__total">{length(@tasks[status] || [])}</span>
+          </h2>
+          <ol
+            class="coluna__lista"
+            id={"coluna-#{status}"}
+            aria-labelledby={"titulo-#{status}"}
+            phx-hook="Quadro"
+            data-status={status}
+            data-vazio="Nenhuma tarefa aqui."
+          >
+            <li
+              :for={task <- @tasks[status] || []}
+              :key={task.id}
+              id={"tarefa-#{task.id}"}
+              data-id={task.id}
+              class={[
+                "tarefa",
+                !Tasks.can_contribute?(@current_user, task.sector) && "tarefa--fixa"
+              ]}
+              style={"--cor-setor: #{@sectors[task.sector].color}"}
+            >
+              <.link patch={task_path(task, @filter)} class="tarefa__titulo" draggable="false">
+                {task.title}
+              </.link>
+              <div class="tarefa__info">
+                <.setor_tag :if={is_nil(@filter)} sector={@sectors[task.sector]} />
+                <.prazo :if={task.due_on} task={task} today={@today} />
+              </div>
+              <div class="tarefa__rodape">
+                <.avatar
+                  :if={task.assignee}
+                  name={task.assignee.name}
+                  sector={@sectors[task.sector]}
+                />
+                <span :if={!task.assignee} class="texto-secundario">Sem responsável</span>
+                <div
+                  :if={Tasks.can_contribute?(@current_user, task.sector)}
+                  class="tarefa__botoes"
+                >
+                  <% {previous, next} = neighbors(status) %>
+                  <.botao_mover
+                    :if={previous}
+                    task={task}
+                    status={previous}
+                    label={@columns[previous]}
+                    arrow="←"
+                  />
+                  <.botao_mover
+                    :if={next}
+                    task={task}
+                    status={next}
+                    label={@columns[next]}
+                    arrow="→"
+                  />
+                </div>
+              </div>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <div
+    :if={@task}
+    class="modal"
+    id="modal-tarefa"
+    phx-window-keydown={JS.patch(board_path(@filter))}
+    phx-key="Escape"
+  >
+    <.link patch={board_path(@filter)} class="modal__fundo" aria-hidden="true" tabindex="-1"></.link>
+    <.focus_wrap
+      id="modal-tarefa-conteudo"
+      class="modal__caixa card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-tarefa-titulo"
+    >
+      <div class="modal__topo">
+        <h2 id="modal-tarefa-titulo">{if @task.id, do: @task.title, else: "Nova tarefa"}</h2>
+        <.link patch={board_path(@filter)} class="modal__fechar" aria-label="Fechar">×</.link>
+      </div>
+
+      <%= if is_nil(@task.id) or Tasks.can_manage?(@current_user, @task.sector) do %>
+        <.form for={@form} id="form-tarefa" phx-change="validate" phx-submit="save">
+          <div class="campo">
+            <label for={@form[:title].id}>Título</label>
+            <input
+              type="text"
+              id={@form[:title].id}
+              name={@form[:title].name}
+              value={@form[:title].value}
+              maxlength="120"
+              required
+              phx-mounted={JS.focus()}
+            />
+          </div>
+          <div class="campo">
+            <label for={@form[:description].id}>Descrição</label>
+            <textarea
+              id={@form[:description].id}
+              name={@form[:description].name}
+              maxlength="2000"
+            >{Phoenix.HTML.Form.normalize_value("textarea", @form[:description].value)}</textarea>
+          </div>
+          <div class="modal__dupla">
+            <div :if={@current_user.role == :captain} class="campo">
+              <label for={@form[:sector].id}>Setor</label>
+              <select id={@form[:sector].id} name={@form[:sector].name}>
+                {Phoenix.HTML.Form.options_for_select(Map.keys(@sectors), @form[:sector].value)}
+              </select>
+            </div>
+            <div class="campo">
+              <label for={@form[:assignee_id].id}>Responsável</label>
+              <select id={@form[:assignee_id].id} name={@form[:assignee_id].name}>
+                <option value="">Sem responsável</option>
+                {Phoenix.HTML.Form.options_for_select(
+                  Enum.map(@people, &{&1.name, &1.id}),
+                  @form[:assignee_id].value
+                )}
+              </select>
+            </div>
+            <div class="campo">
+              <label for={@form[:due_on].id}>Prazo</label>
+              <input
+                type="date"
+                id={@form[:due_on].id}
+                name={@form[:due_on].name}
+                value={Phoenix.HTML.Form.normalize_value("date", @form[:due_on].value)}
+              />
+            </div>
+          </div>
+
+          <div :if={@errors != []} class="aviso aviso--erro" role="alert">
+            <p :for={message <- @errors} style="margin: 0;">{message}</p>
+          </div>
+
+          <div class="modal__acoes">
+            <button type="submit" class="btn" phx-disable-with="Salvando...">
+              {if @task.id, do: "Salvar", else: "Criar tarefa"}
+            </button>
+            <button
+              :if={@task.id}
+              type="button"
+              class="btn btn--contorno btn--excluir"
+              phx-click="delete"
+              data-confirm="Excluir esta tarefa? Não dá para desfazer."
+            >
+              Excluir
+            </button>
+          </div>
+        </.form>
+      <% else %>
+        <p class="tarefa__descricao">{@task.description || "Sem descrição."}</p>
+        <dl class="tarefa__detalhes">
+          <dt>Setor</dt>
+          <dd><.setor_tag sector={@sectors[@task.sector]} /></dd>
+          <dt>Responsável</dt>
+          <dd>{if @task.assignee, do: @task.assignee.name, else: "Sem responsável"}</dd>
+          <dt>Prazo</dt>
+          <dd>{if @task.due_on, do: format_date(@task.due_on), else: "Sem prazo"}</dd>
+        </dl>
+      <% end %>
+      <p :if={@task.id && @task.creator} class="texto-secundario modal__autor">
+        Criada por {@task.creator.name}.
+      </p>
+    </.focus_wrap>
+  </div>
+</Layouts.app>

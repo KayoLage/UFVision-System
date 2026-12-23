@@ -3,7 +3,7 @@ defmodule UfvisionWeb.PageController do
   use UfvisionWeb, :controller
 
   def home(conn, _params) do
-    render(conn, :home)
+    render(conn, :home, page_title: "Início")
   end
 
   def about(conn, _params) do
