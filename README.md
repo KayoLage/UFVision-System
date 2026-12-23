@@ -26,7 +26,7 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 - Horas de sede: contribuição de cada membro por semana, mês ou total (visão da equipe restrita a chefes e capitão)
 - Correção de registros de ponto pelo capitão (qualquer membro) ou chefe de setor (membros do próprio setor), com justificativa obrigatória e histórico de alterações
 - Quadro de tarefas (Kanban) por setor: cartões com responsável e prazo, arrastar entre "A fazer", "Em andamento" e "Concluído", com atualização ao vivo para quem está com o quadro aberto
-- Reuniões: capitão e chefes marcam para um, alguns ou todos os setores; aparecem na página Reuniões e no quadro dos setores convidados
+- Reuniões: capitão e chefes marcam para um, alguns ou todos os setores, presencial, online ou os dois, com pauta e observações; aparecem na página Reuniões e no quadro dos setores convidados
 - Aplicativo no celular: o site pode ser instalado pelo navegador ("Adicionar à tela inicial"); precisa de internet
 - Justificativa de faltas em reuniões, ligada à reunião marcada ou só a uma data
 - Gestão de membros: cadastro feito só por capitão ou chefe de setor (não há cadastro público), senha provisória com troca obrigatória no primeiro acesso, troca de senha e redefinição de senha

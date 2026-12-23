@@ -49,6 +49,37 @@ defmodule Ufvision.MeetingsTest do
              ]
     end
 
+    test "presencial, online ou os dois, cada um com o seu local ou link", %{head: head} do
+      assert %{in_person: true, online: false} = meeting_fixture(head)
+
+      place = %{"location" => "Sala 3", "link" => " meet.google.com/abc "}
+
+      for {in_person, online, location, link} <- [
+            {"true", "true", "Sala 3", "https://meet.google.com/abc"},
+            {"true", "false", "Sala 3", nil},
+            {"false", "true", nil, "https://meet.google.com/abc"}
+          ] do
+        meeting =
+          meeting_fixture(head, Map.merge(place, %{"in_person" => in_person, "online" => online}))
+
+        assert {meeting.location, meeting.link} == {location, link}
+      end
+
+      none = attrs(%{"in_person" => "false", "online" => "false"})
+      assert {:error, changeset} = Meetings.create_meeting(head, none, @now)
+      assert errors_on(changeset).in_person != []
+    end
+
+    test "só aceita link http(s), e ignora o link se não for online", %{head: head} do
+      for link <- ["javascript:alert(1)", "sala do meet", "https://a b"] do
+        online = attrs(%{"online" => "true", "link" => link})
+        assert {:error, changeset} = Meetings.create_meeting(head, online, @now)
+        assert errors_on(changeset).link != []
+
+        assert %{link: nil} = meeting_fixture(head, %{"online" => "false", "link" => link})
+      end
+    end
+
     test "membro não marca", %{member: member} do
       assert {:error, :forbidden} = Meetings.create_meeting(member, attrs(), @now)
     end

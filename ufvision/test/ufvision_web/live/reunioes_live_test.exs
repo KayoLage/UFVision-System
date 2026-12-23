@@ -89,13 +89,18 @@ defmodule UfvisionWeb.ReunioesLiveTest do
     meeting =
       meeting_fixture(ctx.head, %{
         "agenda" => "Rever o <b>cronograma</b>",
-        "location" => "https://meet.google.com/abc"
+        "notes" => "A Ana participa de casa",
+        "online" => "true",
+        "location" => "Sala 3",
+        "link" => "https://meet.google.com/abc"
       })
 
     conn = login(ctx.conn, ctx.member)
     {:ok, view, _} = live(conn, ~p"/reunioes/#{meeting}")
 
     assert render(view) =~ "Rever o &lt;b&gt;cronograma"
+    assert render(view) =~ "A Ana participa de casa"
+    assert has_element?(view, "#proximas", "Sala 3 · Online")
     assert has_element?(view, ~s(a[href="https://meet.google.com/abc"]))
     refute has_element?(view, "#form-reuniao")
     refute has_element?(view, "a", "Marcar reunião")
@@ -116,10 +121,21 @@ defmodule UfvisionWeb.ReunioesLiveTest do
     assert Meetings.get_meeting(meeting.id).title == "Alinhamento"
   end
 
-  test "local que não é http não vira link", ctx do
-    meeting = meeting_fixture(ctx.head, %{"location" => "javascript:alert(1)"})
-    {:ok, view, _} = ctx.conn |> login(ctx.member) |> live(~p"/reunioes/#{meeting}")
-    refute has_element?(view, ~s(a[href^="javascript"]))
+  test "o formulário mostra o local e o link conforme o formato", ctx do
+    {:ok, view, _} = ctx.conn |> login(ctx.head) |> live(~p"/reunioes/nova")
+    assert has_element?(view, "#reuniao_location")
+    refute has_element?(view, "#reuniao_link")
+
+    change = &(view |> form("#form-reuniao", reuniao: &1) |> render_change())
+    change.(%{online: true})
+    assert has_element?(view, "#reuniao_location")
+    assert has_element?(view, "#reuniao_link")
+
+    change.(%{in_person: false})
+    refute has_element?(view, "#reuniao_location")
+
+    html = view |> form("#form-reuniao", reuniao: %{online: false}) |> render_submit()
+    assert html =~ "Formato: marque presencial, online ou os dois"
   end
 
   test "quem marcou edita e cancela", ctx do

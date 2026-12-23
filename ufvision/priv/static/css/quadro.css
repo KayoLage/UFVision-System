@@ -323,6 +323,10 @@
   gap: 0 16px;
 }
 
+.modal .campo textarea {
+  min-height: 76px;
+}
+
 .modal__acoes {
   display: flex;
   flex-wrap: wrap;
@@ -479,8 +483,9 @@
   margin-top: 6px;
 }
 
-.reuniao__pauta {
-  margin: 20px 0 0;
+.reuniao__subtitulo {
+  margin: 20px 0 4px;
+  font-size: 1rem;
 }
 
 /* No quadro de tarefas: até três, lado a lado. */

@@ -26,10 +26,14 @@ test("chefe marca reunião de dois setores, que aparece no quadro só dos convid
   await expect(janela.locator("#reuniao-periodo")).toContainText("18:30–19:30");
   await expect(janela.getByLabel("Software")).toBeChecked();
   await janela.getByLabel("Hardware").check();
+  await janela.getByLabel("Online").check();
+  await janela.getByLabel("Local (opcional)").fill("Sala 3");
+  await janela.getByLabel("Link da chamada").fill("meet.google.com/abc");
+  await janela.getByLabel("Observações").fill("A Ana participa de casa.");
   await janela.getByRole("button", { name: "Marcar reunião" }).click();
 
   await expect(page.getByText("Reunião marcada.")).toBeVisible();
-  await expect(page.locator("#proximas .reuniao", { hasText: titulo })).toContainText("18:30–19:30");
+  await expect(page.locator("#proximas .reuniao", { hasText: titulo })).toContainText("Sala 3 · Online");
 
   for (const [setor, aparece] of [["Hardware", 1], ["Mecânica", 0]] as const) {
     await page.goto(`/tarefas?setor=${setor}`);

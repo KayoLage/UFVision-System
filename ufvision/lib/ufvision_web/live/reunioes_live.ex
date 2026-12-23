@@ -18,8 +18,11 @@ defmodule UfvisionWeb.ReunioesLive do
     title: "Título",
     starts_at_local: "Início",
     duration_minutes: "Duração",
+    in_person: "Formato",
     location: "Local",
+    link: "Link",
     agenda: "Pauta",
+    notes: "Observações",
     sector_names: "Setores"
   }
 
@@ -173,8 +176,14 @@ defmodule UfvisionWeb.ReunioesLive do
     |> Enum.map(&{format_hours(&1 / 60), &1})
   end
 
-  # Só http(s) vira link: o local é texto livre.
-  defp link?(location), do: String.starts_with?(location, ["https://", "http://"])
+  defp checked?(field), do: Phoenix.HTML.Form.normalize_value("checkbox", field.value)
+
+  # "Sala 3 · Online"
+  defp place(meeting) do
+    [meeting.in_person && (meeting.location || "Presencial"), meeting.online && "Online"]
+    |> Enum.filter(& &1)
+    |> Enum.join(" · ")
+  end
 
   attr :id, :string, required: true
   attr :meetings, :list, required: true
@@ -193,9 +202,7 @@ defmodule UfvisionWeb.ReunioesLive do
             {meeting.title}
           </.link>
           <p class="texto-secundario" style="margin: 0;">
-            {format_period(meeting.starts_at, meeting.duration_minutes)}
-            <span :if={meeting.location && !link?(meeting.location)}>· {meeting.location}</span>
-            <span :if={meeting.location && link?(meeting.location)}>· Online</span>
+            {format_period(meeting.starts_at, meeting.duration_minutes)} · {place(meeting)}
           </p>
           <div class="reuniao__setores"><.convidados meeting={meeting} sectors={@sectors} /></div>
         </div>

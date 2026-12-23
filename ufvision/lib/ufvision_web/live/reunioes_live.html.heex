@@ -82,8 +82,22 @@
             Convidar todos
           </button>
         </fieldset>
-        <div class="campo">
-          <label for={@form[:location].id}>Local ou link (opcional)</label>
+        <fieldset class="campo escolha-setores" style="--cor-setor: var(--verde-azulado)">
+          <legend>Formato (pode marcar os dois)</legend>
+          <label :for={{field, label} <- [in_person: "Presencial", online: "Online"]}>
+            <input type="hidden" name={@form[field].name} value="false" />
+            <input
+              type="checkbox"
+              id={@form[field].id}
+              name={@form[field].name}
+              value="true"
+              checked={checked?(@form[field])}
+            />
+            {label}
+          </label>
+        </fieldset>
+        <div :if={checked?(@form[:in_person])} class="campo">
+          <label for={@form[:location].id}>Local (opcional)</label>
           <input
             type="text"
             id={@form[:location].id}
@@ -92,6 +106,21 @@
             maxlength="200"
           />
         </div>
+        <div :if={checked?(@form[:online])} class="campo">
+          <label for={@form[:link].id}>Link da chamada (opcional)</label>
+          <input
+            type="text"
+            inputmode="url"
+            id={@form[:link].id}
+            name={@form[:link].name}
+            value={@form[:link].value}
+            placeholder="https://meet.google.com/..."
+            maxlength="500"
+          />
+          <a :if={@meeting.link} href={@meeting.link} target="_blank" rel="noopener noreferrer">
+            Entrar na chamada
+          </a>
+        </div>
         <div class="campo">
           <label for={@form[:agenda].id}>Pauta (opcional)</label>
           <textarea
@@ -99,6 +128,15 @@
             name={@form[:agenda].name}
             maxlength="2000"
           >{Phoenix.HTML.Form.normalize_value("textarea", @form[:agenda].value)}</textarea>
+        </div>
+        <div class="campo">
+          <label for={@form[:notes].id}>Observações (opcional)</label>
+          <textarea
+            id={@form[:notes].id}
+            name={@form[:notes].name}
+            maxlength="1000"
+            placeholder="Ex.: quem vai participar remotamente, o que levar..."
+          >{Phoenix.HTML.Form.normalize_value("textarea", @form[:notes].value)}</textarea>
         </div>
 
         <div :if={@errors != []} class="aviso aviso--erro" role="alert">
@@ -126,19 +164,18 @@
         <dd>{format_period(@meeting.starts_at, @meeting.duration_minutes)}</dd>
         <dt>Setores</dt>
         <dd class="reuniao__setores"><.convidados meeting={@meeting} sectors={@sectors} /></dd>
-        <dt>Local</dt>
-        <dd>
-          <%= cond do %>
-            <% is_nil(@meeting.location) -> %>
-              A combinar
-            <% link?(@meeting.location) -> %>
-              <a href={@meeting.location} target="_blank" rel="noopener noreferrer">{@meeting.location}</a>
-            <% true -> %>
-              {@meeting.location}
-          <% end %>
+        <dt :if={@meeting.in_person}>Local</dt>
+        <dd :if={@meeting.in_person}>{@meeting.location || "A combinar"}</dd>
+        <dt :if={@meeting.online}>Online</dt>
+        <dd :if={@meeting.online}>
+          <a :if={@meeting.link} href={@meeting.link} target="_blank" rel="noopener noreferrer">{@meeting.link}</a>
+          <span :if={!@meeting.link}>Link a combinar</span>
         </dd>
       </dl>
-      <p :if={@meeting.agenda} class="tarefa__descricao reuniao__pauta">{@meeting.agenda}</p>
+      <div :for={{title, text} <- [{"Pauta", @meeting.agenda}, {"Observações", @meeting.notes}]}>
+        <h3 :if={text} class="reuniao__subtitulo">{title}</h3>
+        <p :if={text} class="tarefa__descricao">{text}</p>
+      </div>
     <% end %>
     <p :if={@meeting.id && @meeting.creator} class="texto-secundario modal__autor">
       Marcada por {@meeting.creator.name}.
