@@ -570,9 +570,17 @@
 }
 
 .campo__link {
-  display: inline-block;
   margin-top: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
   font-size: 0.9rem;
+  text-align: left;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
 .login.conta h1 {

@@ -155,6 +155,25 @@ defmodule UfvisionWeb.SenhaControllerTest do
 
     ask(ctx.member.email)
     refute_receive {:email, _}, 100
+
+    # logado, não promete um e-mail que não vai chegar
+    asked = post(login(ctx.member, valid_user_password()), ~p"/senha/esqueci")
+    assert redirected_to(asked) == "/senha/esqueci"
+    assert flash(asked, :info) == nil
+  end
+
+  test "logado, o link vai para o e-mail da própria conta, seja qual for o enviado", ctx do
+    other = user_fixture()
+    conn = login(ctx.member, valid_user_password())
+    page = conn |> get(~p"/conta/senha") |> html_response(200) |> LazyHTML.from_document()
+    form = LazyHTML.query(page, "#form-esqueci")
+    assert LazyHTML.attribute(form, "action") == ["/senha/esqueci"]
+
+    sent = ask(other.email, conn)
+    assert_receive {:email, %{to: [{_name, to}]}}
+    assert to == ctx.member.email
+    assert redirected_to(sent) == "/conta/senha"
+    assert flash(sent, :info) =~ "Enviamos para #{ctx.member.email} um link"
   end
 
   test "Minha conta leva à página da senha, que volta para ela depois da troca", ctx do
@@ -162,11 +181,6 @@ defmodule UfvisionWeb.SenhaControllerTest do
     account = conn |> get(~p"/conta") |> html_response(200)
     assert account =~ ~s(href="/conta/senha")
     refute account =~ ~s(type="password")
-
-    page = conn |> get(~p"/conta/senha") |> html_response(200)
-    assert page =~ ~s(href="/senha/esqueci")
-    # logado, o e-mail já vem preenchido
-    assert conn |> get(~p"/senha/esqueci") |> html_response(200) =~ ctx.member.email
 
     changed =
       put(conn, ~p"/conta/senha", %{

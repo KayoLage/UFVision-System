@@ -6,7 +6,7 @@ defmodule UfvisionWeb.SenhaController do
   """
   use UfvisionWeb, :controller
 
-  alias Ufvision.Accounts.PasswordReset
+  alias Ufvision.Accounts.{PasswordReset, User}
   alias Ufvision.RateLimiter
   alias UfvisionWeb.{Auth, SessionController}
 
@@ -15,44 +15,50 @@ defmodule UfvisionWeb.SenhaController do
   @limit 3
   @window :timer.minutes(15)
 
-  def new(conn, _params) do
-    user = conn.assigns.current_user
+  def new(conn, _params),
+    do: render(conn, :new, page_title: "Esqueci a senha", available: PasswordReset.available?())
 
-    render(conn, :new,
-      page_title: "Esqueci a senha",
-      available: PasswordReset.available?(),
-      email: user && user.email
-    )
-  end
+  # Quem está logado não digita nada: o link vai sempre para o e-mail da própria conta.
+  def create(%{assigns: %{current_user: %User{} = user}} = conn, _params) do
+    if PasswordReset.available?() do
+      message =
+        "Enviamos para #{user.email} um link para criar uma senha nova. " <>
+          "Ele vale por 1 hora. Confira também a caixa de spam."
 
-  def create(conn, %{"senha" => %{"email" => email}}) when is_binary(email) do
-    case RateLimiter.check(
-           {:password_reset, SessionController.limiter_key(email)},
-           @limit,
-           @window
-         ) do
-      :ok ->
-        PasswordReset.request(email, &url(~p"/senha/nova/#{&1}"))
-
-        conn
-        |> put_flash(
-          :info,
-          "Se houver uma conta com o e-mail #{String.slice(email, 0, 160)}, o link chega em alguns minutos. " <>
-            "Confira também a caixa de spam."
-        )
-        |> redirect(to: ~p"/senha/esqueci")
-
-      {:error, retry_ms} ->
-        conn
-        |> put_flash(
-          :error,
-          "Muitos pedidos para este e-mail. Tente novamente em #{SessionController.minutes(retry_ms)} min."
-        )
-        |> redirect(to: ~p"/senha/esqueci")
+      conn |> request_link(user.email, message) |> redirect(to: ~p"/conta/senha")
+    else
+      redirect(conn, to: ~p"/senha/esqueci")
     end
   end
 
+  def create(conn, %{"senha" => %{"email" => email}}) when is_binary(email) do
+    message =
+      "Se houver uma conta com o e-mail #{String.slice(email, 0, 160)}, o link chega em alguns minutos. " <>
+        "Confira também a caixa de spam."
+
+    conn |> request_link(email, message) |> redirect(to: ~p"/senha/esqueci")
+  end
+
   def create(conn, _params), do: redirect(conn, to: ~p"/senha/esqueci")
+
+  defp request_link(conn, email, message) do
+    key = {:password_reset, SessionController.limiter_key(email)}
+
+    case RateLimiter.check(key, @limit, @window) do
+      :ok ->
+        PasswordReset.request(email, &url(~p"/senha/nova/#{&1}"))
+        put_flash(conn, :info, message)
+
+      {:error, retry_ms} ->
+        minutes = SessionController.minutes(retry_ms)
+
+        put_flash(
+          conn,
+          :error,
+          "Muitos pedidos para este e-mail. Tente novamente em #{minutes} min."
+        )
+    end
+  end
 
   def edit(conn, %{"token" => token}) do
     case PasswordReset.verify(token) do

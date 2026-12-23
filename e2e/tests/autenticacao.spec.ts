@@ -81,5 +81,11 @@ test.describe("Login e acesso à área da equipe", () => {
     await page.getByRole("button", { name: "Salvar nova senha" }).click();
     await expect(page.getByText("Senha alterada. Entre com a nova.")).toBeVisible();
     await entrar(page, email, "frase-bem-longa");
+
+    // logado, basta um clique: o link vai para o e-mail da própria conta
+    await page.getByRole("link", { name: "Minha conta" }).click();
+    await page.getByRole("link", { name: "Trocar senha" }).click();
+    await page.getByRole("button", { name: "Esqueceu a senha?" }).click();
+    await expect(page.getByText(`Enviamos para ${email} um link`)).toBeVisible();
   });
 });
