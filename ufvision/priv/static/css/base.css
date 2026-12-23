@@ -303,7 +303,8 @@ p {
   flex-wrap: wrap;
 }
 
-.nav a {
+.nav a,
+.nav summary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -319,7 +320,9 @@ p {
 }
 
 .nav a:hover,
-.nav a.ativo {
+.nav a.ativo,
+.nav summary:hover,
+.nav summary.ativo {
   background: var(--header-ativo);
 }
 
@@ -388,6 +391,49 @@ p {
 
 .nav__usuario strong {
   color: #fff;
+}
+
+/* Submenu "Equipe" (<details>) */
+.nav__grupo {
+  position: relative;
+}
+
+.nav__grupo summary {
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.nav__grupo summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav__grupo summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.nav__grupo[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.nav__submenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 4px;
+  min-width: 190px;
+  padding: 8px;
+  background: var(--header-fundo);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  box-shadow: var(--sombra-forte);
 }
 
 
@@ -460,6 +506,17 @@ p {
 
   .tema-toggle {
     margin: 4px auto;
+  }
+
+  .nav__grupo summary {
+    display: flex;
+  }
+
+  .nav__submenu {
+    position: static;
+    margin-top: 4px;
+    text-align: center;
+    box-shadow: none;
   }
 
   .nav form,
@@ -601,6 +658,11 @@ p {
 .tag--alerta {
   background: var(--erro-fundo);
   color: var(--erro);
+}
+
+.tag--neutra {
+  background: var(--borda);
+  color: var(--texto-suave);
 }
 
 /* Formulários ------------------------------------------------------- */

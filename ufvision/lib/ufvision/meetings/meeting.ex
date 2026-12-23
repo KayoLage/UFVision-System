@@ -10,7 +10,7 @@ defmodule Ufvision.Meetings.Meeting do
   import Ecto.Changeset
 
   alias Ufvision.Accounts.{Sector, User}
-  alias Ufvision.Clock
+  alias Ufvision.{Clock, WebLink}
 
   schema "meetings" do
     field :title, :string
@@ -54,7 +54,7 @@ defmodule Ufvision.Meetings.Meeting do
     ])
     |> update_change(:title, &trim/1)
     |> update_change(:location, &trim/1)
-    |> update_change(:link, &normalize_link/1)
+    |> WebLink.validate(:link)
     # o formulário manda um "" junto, para "nenhum marcado" também chegar aqui
     |> update_change(:sector_names, fn names -> Enum.reject(names || [], &(&1 in ["", nil])) end)
     |> validate_required([:title, :starts_at_local, :duration_minutes], message: "é obrigatório")
@@ -63,9 +63,6 @@ defmodule Ufvision.Meetings.Meeting do
     |> validate_length(:location, max: 200, message: "use no máximo 200 caracteres")
     |> validate_length(:agenda, max: 2000, message: "use no máximo 2000 caracteres")
     |> validate_length(:notes, max: 1000, message: "use no máximo 1000 caracteres")
-    |> validate_length(:link, max: 500, message: "use no máximo 500 caracteres")
-    # só http(s): o link é clicável para a equipe toda
-    |> validate_format(:link, ~r/\Ahttps?:\/\/\S+\z/, message: "deve começar com https://")
     |> validate_number(:duration_minutes,
       greater_than_or_equal_to: 15,
       less_than_or_equal_to: 480,
@@ -114,13 +111,6 @@ defmodule Ufvision.Meetings.Meeting do
       _ ->
         changeset
     end
-  end
-
-  # "meet.google.com/abc" também serve: ganha o https:// que falta.
-  defp normalize_link(link) do
-    link = trim(link)
-
-    if link && link =~ ~r/\A[\w-]+(\.[\w-]+)+(\/\S*)?\z/, do: "https://" <> link, else: link
   end
 
   defp trim(nil), do: nil

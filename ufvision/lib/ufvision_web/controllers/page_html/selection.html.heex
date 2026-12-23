@@ -1,0 +1,75 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:selecao}>
+  <section class="secao">
+    <div class="container">
+      <div class="area-topo">
+        <div>
+          <h1>Processo Seletivo</h1>
+          <p class="texto-secundario" style="margin: 0;">
+            Todo ano a UFVision abre vagas para novos membros. Os editais são publicados aqui.
+          </p>
+        </div>
+        <.link
+          :if={Ufvision.Recruitment.can_manage?(@current_user)}
+          href={~p"/processo-seletivo/editais"}
+          class="btn"
+        >
+          Gerenciar editais
+        </.link>
+      </div>
+
+      <div :if={@current == []} class="card edital edital--vazio">
+        <h2>Não temos processo seletivo aberto no momento</h2>
+        <p>
+          Quando o próximo abrir, o edital e o link de inscrição aparecem nesta página.
+          Ficou com alguma dúvida? <.link href={~p"/" <> "#contato"}>Fale com a gente</.link>.
+        </p>
+      </div>
+
+      <article
+        :for={notice <- @current}
+        id={"edital-#{notice.id}"}
+        class="card edital edital--atual"
+      >
+        <.situacao notice={notice} />
+        <h2 class="edital__titulo">{notice.title}</h2>
+        <p class="edital__periodo">{periodo(notice)}</p>
+        <p :if={notice.description} class="edital__texto" phx-no-format>{notice.description}</p>
+        <a
+          :if={notice.apply_url && Ufvision.Recruitment.status(notice) == :open}
+          href={notice.apply_url}
+          class="btn"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Fazer inscrição
+        </a>
+        <a
+          href={notice.notice_url}
+          class="btn btn--contorno"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ler o edital
+        </a>
+      </article>
+
+      <h2 style="margin-top: 48px;">Onde você pode atuar</h2>
+      <div class="grade">
+        <div :for={setor <- setores()} :if={setor.nome != "Capitania"} class="card">
+          <h3>{setor.nome}</h3>
+          <p style="margin: 0;">{setor.descricao}</p>
+        </div>
+      </div>
+
+      <div :if={@past != []} id="editais-anteriores" style="margin-top: 48px;">
+        <h2>Editais anteriores</h2>
+        <ul class="edital__anteriores">
+          <li :for={notice <- @past}>
+            <a href={notice.notice_url} target="_blank" rel="noopener noreferrer">{notice.title}</a>
+            <span class="texto-secundario">{periodo(notice)}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

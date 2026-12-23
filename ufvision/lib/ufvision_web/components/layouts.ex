@@ -72,19 +72,35 @@ defmodule UfvisionWeb.Layouts do
             <.link href={~p"/reunioes"} class={nav_class(@active == :reunioes)}>Reuniões</.link>
             <.link href={~p"/horas"} class={nav_class(@active == :horas)}>Horas de sede</.link>
             <.link href={~p"/faltas"} class={nav_class(@active == :faltas)}>Faltas</.link>
-            <.link
+            <%!-- Quem administra tem mais páginas do que cabe na barra: ficam num submenu. --%>
+            <details
               :if={Accounts.can_create_users?(@current_user)}
-              href={~p"/usuarios"}
-              class={nav_class(@active == :usuarios)}
+              class="nav__grupo"
+              id="nav-equipe"
             >
-              Membros
-            </.link>
+              <summary class={nav_class(@active in [:usuarios, :mensagens, :selecao])}>
+                Equipe
+              </summary>
+              <div class="nav__submenu">
+                <.link href={~p"/usuarios"} class={nav_class(@active == :usuarios)}>Membros</.link>
+                <.link
+                  :if={Contact.can_read?(@current_user)}
+                  href={~p"/mensagens"}
+                  class={nav_class(@active == :mensagens)}
+                >
+                  Mensagens
+                </.link>
+                <.link href={~p"/processo-seletivo"} class={nav_class(@active == :selecao)}>
+                  Processo Seletivo
+                </.link>
+              </div>
+            </details>
             <.link
-              :if={Contact.can_read?(@current_user)}
-              href={~p"/mensagens"}
-              class={nav_class(@active == :mensagens)}
+              :if={!Accounts.can_create_users?(@current_user)}
+              href={~p"/processo-seletivo"}
+              class={nav_class(@active == :selecao)}
             >
-              Mensagens
+              Processo Seletivo
             </.link>
             <.link href={~p"/conta/senha"} class={nav_class(@active == :conta)}>Trocar senha</.link>
             <span class="nav__usuario">
@@ -98,6 +114,9 @@ defmodule UfvisionWeb.Layouts do
           <% else %>
             <.link href={~p"/"} class={nav_class(@active == :home)}>Início</.link>
             <.link href={~p"/sobre"} class={nav_class(@active == :about)}>Sobre</.link>
+            <.link href={~p"/processo-seletivo"} class={nav_class(@active == :selecao)}>
+              Processo Seletivo
+            </.link>
             <.link href={~p"/apoie"} class={nav_class(@active == :support)}>Apoie</.link>
             <.link href={~p"/sessions/new"} class={entrar_class(@active == :login)}>Entrar</.link>
           <% end %>
@@ -191,6 +210,7 @@ defmodule UfvisionWeb.Layouts do
              só sai dela clicando em "Sair"). --%>
         <span :if={!@current_user}>
           <.link href={~p"/sobre"}>Sobre</.link>
+          · <.link href={~p"/processo-seletivo"}>Processo Seletivo</.link>
           · <.link href={~p"/apoie"}>Apoie a equipe</.link>
           · <.link href={~p"/" <> "#contato"}>Contato</.link>
         </span>

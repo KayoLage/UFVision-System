@@ -1,4 +1,8 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:home}>
+  <.link :if={@open_notice} href={~p"/processo-seletivo"} class="faixa-edital">
+    <strong>Processo seletivo aberto!</strong>
+    Inscrições até {format_date(@open_notice.closes_on)}. Saiba como participar →
+  </.link>
   <section class="hero">
     <%!-- TODO: quando houver foto/vídeo do drone, adicionar aqui:
          <video class="hero__midia" src={~p"/images/hero.mp4"} autoplay muted loop playsinline></video> --%>

@@ -22,6 +22,7 @@ defmodule UfvisionWeb.Router do
     get "/", PageController, :home
     get "/sobre", PageController, :about
     get "/apoie", PageController, :support
+    get "/processo-seletivo", PageController, :selection
     post "/contato", ContactController, :create
     resources "/sessions", SessionController, only: [:new, :create, :delete]
   end
@@ -69,6 +70,10 @@ defmodule UfvisionWeb.Router do
       live "/reunioes/:id", ReunioesLive, :show
 
       live "/mensagens", MensagensLive
+
+      live "/processo-seletivo/editais", EditaisLive, :index
+      live "/processo-seletivo/editais/novo", EditaisLive, :new
+      live "/processo-seletivo/editais/:id", EditaisLive, :edit
     end
   end
 

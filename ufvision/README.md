@@ -57,6 +57,9 @@ Contas de demonstração (somente dev; senha `12345678`):
 - **Reuniões:** os capitães marcam e convidam qualquer combinação de setores; quem marcou e o capitão geral
   editam e cancelam. Todos veem todas.
 - **Setores:** ficam na tabela `sectors` (nome e cor). Não há tela para criar setor.
+- **Processo Seletivo:** só o capitão geral publica, edita e exclui editais (`/processo-seletivo/editais`). A situação
+  (em breve, aberto, encerrado) sai das datas, e o último dia de inscrição ainda conta como aberto. O PDF fica fora do
+  site (ex.: Google Drive); aqui vai só o link.
 - **Contato:** o formulário da página inicial grava em `contact_messages` (até 5 envios por IP a cada 10 minutos). Só o
   capitão lê e apaga, em Mensagens. Não há aviso por e-mail quando chega mensagem.
 

@@ -19,6 +19,7 @@ test.describe("Área da equipe", () => {
 
     // 1) Capitão cria a conta e recebe a senha provisória (mostrada uma única vez).
     await entrar(page, CONTAS.capitao);
+    await page.locator("#nav-equipe summary").click();
     await page.locator("#nav").getByRole("link", { name: "Membros" }).click();
     await page.getByRole("link", { name: "Novo membro" }).click();
 

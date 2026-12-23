@@ -4,7 +4,7 @@ defmodule UfvisionWeb.ContactController do
   """
   use UfvisionWeb, :controller
 
-  alias Ufvision.{Contact, RateLimiter}
+  alias Ufvision.{Contact, RateLimiter, Recruitment}
 
   # Anti-spam: no máximo 5 envios por IP a cada 10 minutos (contando também os
   # inválidos). ATENÇÃO: atrás de um proxy (ex.: Render) todos os acessos podem
@@ -41,7 +41,11 @@ defmodule UfvisionWeb.ContactController do
         # Reexibe a página inicial com o que foi digitado e os erros no cartão.
         conn
         |> put_view(html: UfvisionWeb.PageHTML)
-        |> render(:home, page_title: "Início", changeset: changeset)
+        |> render(:home,
+          page_title: "Início",
+          changeset: changeset,
+          open_notice: Recruitment.open_notice()
+        )
     end
   end
 

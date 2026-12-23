@@ -2,7 +2,30 @@ defmodule UfvisionWeb.PageHTML do
   @moduledoc "Páginas renderizadas pelo PageController (templates em page_html/)."
   use UfvisionWeb, :html
 
+  import UfvisionWeb.Formatters, only: [format_date: 1]
+
+  alias Ufvision.Recruitment
+
   embed_templates "page_html/*"
+
+  @doc "Etiqueta com a situação do edital."
+  attr :notice, Recruitment.Notice, required: true
+
+  def situacao(assigns) do
+    ~H"""
+    <span class={["tag", Recruitment.status(@notice) == :closed && "tag--neutra"]}>
+      {case Recruitment.status(@notice) do
+        :open -> "Inscrições abertas"
+        :upcoming -> "Em breve"
+        :closed -> "Encerrado"
+      end}
+    </span>
+    """
+  end
+
+  @doc ~S|"Inscrições de 01/02/2027 a 15/02/2027"|
+  def periodo(notice),
+    do: "Inscrições de #{format_date(notice.opens_on)} a #{format_date(notice.closes_on)}"
 
   @doc """
   Fotos do carrossel da Home, na ordem em que aparecem. `posicao` é o

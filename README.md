@@ -11,6 +11,7 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 **Público**
 - Página inicial: marca da equipe, carrossel de fotos, "Quem somos", setores (Software, Capitania, Gestão, Mecânica e Hardware), contato (redes sociais, e-mail com botão de copiar e formulário, lido pelo capitão em Mensagens)
 - Sobre a UFVision: história, orientadores, missão, visão, valores, linha do tempo e fotos
+- Processo Seletivo: edital aberto, com links para ler e se inscrever, e editais anteriores; a home avisa enquanto há inscrições abertas
 - Apoie: doações via Pix (informativo, sem pagamento integrado), patrocínio e patrocinadores atuais
 - Tema claro e escuro (segue o sistema; a escolha fica salva no navegador)
 
@@ -29,6 +30,7 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 - Reuniões: os capitães marcam para um, alguns ou todos os setores, presencial, online ou os dois, com pauta e observações; aparecem na página Reuniões, com filtro por setor
 - Aplicativo no celular: o site pode ser instalado pelo navegador ("Adicionar à tela inicial"); precisa de internet
 - Justificativa de faltas em reuniões, ligada à reunião marcada ou só a uma data
+- Editais do Processo Seletivo: publicados pelo Capitão Geral; abrem e encerram sozinhos pelas datas
 - Gestão de membros: cadastro feito só pelos capitães, com setores predefinidos (não há cadastro público), senha provisória com troca obrigatória no primeiro acesso, troca de senha e redefinição de senha
 
 Funcionalidades como galeria e doações com pagamento integrado fazem parte da visão futura do produto e não estão no MVP.

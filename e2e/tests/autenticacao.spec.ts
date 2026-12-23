@@ -25,7 +25,11 @@ test.describe("Login e acesso à área da equipe", () => {
     await entrar(page, CONTAS.capitao);
 
     const menu = page.locator("#nav");
+    await expect(menu.getByRole("link", { name: "Membros" })).toBeHidden();
+    await menu.getByText("Equipe", { exact: true }).click();
     await expect(menu.getByRole("link", { name: "Membros" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu.getByRole("link", { name: "Membros" })).toBeHidden();
     // Na área da equipe não há links para as páginas públicas.
     await expect(menu.getByRole("link", { name: "Sobre" })).toHaveCount(0);
 

@@ -32,6 +32,12 @@ const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
   hooks: {...colocatedHooks, Quadro, EnviarLocalizacao},
+  dom: {
+    // O submenu aberto pela pessoa continua aberto quando a página se atualiza.
+    onBeforeElUpdated(from, to) {
+      if (from.id === "nav-equipe") to.open = from.open
+    },
+  },
 })
 
 // Show progress bar on live navigation and form submits

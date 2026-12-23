@@ -12,6 +12,18 @@ function iniciarMenu() {
     const aberto = nav.classList.toggle("aberto")
     toggle.setAttribute("aria-expanded", String(aberto))
   })
+
+  // Submenu "Equipe": fecha com Esc ou clicando fora.
+  const grupo = document.getElementById("nav-equipe")
+  if (!grupo) return
+  document.addEventListener("click", (e) => {
+    if (!grupo.contains(e.target)) grupo.open = false
+  })
+  grupo.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return
+    grupo.open = false
+    grupo.querySelector("summary").focus()
+  })
 }
 
 // Carrossel Missão / Visão / Valores (página Sobre) -------------------

@@ -108,13 +108,17 @@ test.describe("Páginas públicas", () => {
     expect(await lerAreaDeTransferencia(page)).toBe("fly.vision@ufv.br");
   });
 
-  test("menu: navega entre Início, Sobre e Apoie", async ({ page }) => {
+  test("menu: navega entre as páginas públicas", async ({ page }) => {
     await page.goto("/");
     const menu = page.locator("#nav");
 
     await menu.getByRole("link", { name: "Sobre" }).click();
     await expect(page).toHaveURL(/\/sobre$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sobre a UFVision");
+
+    await menu.getByRole("link", { name: "Processo Seletivo" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Processo Seletivo");
+    await expect(page.getByText("Não temos processo seletivo aberto no momento")).toBeVisible();
 
     await menu.getByRole("link", { name: "Apoie" }).click();
     await expect(page).toHaveURL(/\/apoie$/);

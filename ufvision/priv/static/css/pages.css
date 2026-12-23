@@ -892,7 +892,64 @@
   height: auto;
 }
 
-/* Novo membro: o cargo só é perguntado para a Capitania. */
-#form-usuario:not(:has(option[value="Capitania"]:checked)) .campo--capitania {
+/* Setor e cargo do membro: o cargo só é perguntado para a Capitania. */
+.form-setor:not(:has(option[value="Capitania"]:checked)) .campo--capitania {
   display: none;
+}
+
+/* Processo seletivo ------------------------------------------------- */
+
+.edital {
+  margin-bottom: 18px;
+}
+
+.edital__titulo {
+  margin: 12px 0 4px;
+}
+
+.edital--atual {
+  border-left: 6px solid var(--link);
+}
+
+.edital--vazio {
+  padding: 40px 28px;
+  text-align: center;
+}
+
+.edital--vazio p {
+  margin: 0;
+}
+
+.edital__periodo {
+  font-weight: 600;
+}
+
+.edital__texto {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.edital__anteriores {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.edital__anteriores span {
+  margin-left: 10px;
+}
+
+/* Aviso no topo da home enquanto há inscrições abertas */
+.faixa-edital {
+  display: block;
+  padding: 12px 20px;
+  background: var(--cta);
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+}
+
+.faixa-edital:hover {
+  text-decoration: underline;
 }
