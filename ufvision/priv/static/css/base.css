@@ -9,6 +9,18 @@
   font-display: swap;
 }
 
+/* Troca de página com uma transição curta, nos navegadores que têm isso. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+}
+
 :root {
   --verde-jacare: #19410b;
   --jacare-escuro: #0e2207;
@@ -44,7 +56,6 @@
   --header-fundo: var(--verde-jacare);
   --header-ativo: var(--jacare-escuro);
   --footer-fundo: var(--jacare-escuro);
-  --hero-topo: var(--verde-claro);
 
   --raio: 10px;
   /* Sombras em camadas: uma curta e nítida (contato com a página) + uma longa
@@ -91,7 +102,6 @@
   --header-fundo: #102209;
   --header-ativo: #1f3d13;
   --footer-fundo: #070d05;
-  --hero-topo: #15240f;
   --erro: #f1a597;
   --erro-fundo: #3b1913;
   --sombra:

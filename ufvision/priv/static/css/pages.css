@@ -1,11 +1,33 @@
 /* Home: hero ------------------------------------------------------- */
 
+/* Cores da camisa e da bandeira da equipe: fundo quase preto, arranhões de
+   garra em verde vivo e o amarelo do olho. Iguais nos dois temas. */
 .hero {
   position: relative;
-  color: var(--texto);
-  background: linear-gradient(to bottom, var(--hero-topo), var(--fundo));
-  border-bottom: 1px solid var(--borda);
+  color: #fff;
+  background: radial-gradient(120% 140% at 85% 20%, #1c4a24 0%, #0f2611 45%, #080f07 100%);
   overflow: hidden;
+}
+
+/* Os arranhões: aparecem de cima para baixo quando a página abre. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -4% -2% -4% auto;
+  width: min(760px, 70%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 520' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2355e08a'/%3E%3Cstop offset='1' stop-color='%231f8f4a' stop-opacity='.15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M330-10C285 110 190 260 60 390 205 285 320 130 362-10Z'/%3E%3Cpath d='M470-10C420 150 300 340 130 500 315 370 460 170 512-10Z'/%3E%3Cpath d='M610-10C565 160 440 370 280 530 460 390 605 180 656-10Z'/%3E%3Cpath d='M740 20C700 170 600 340 470 480 620 360 735 200 772 30Z'/%3E%3C/g%3E%3C/svg%3E")
+    right center / 100% 100% no-repeat;
+  opacity: 0.5;
+  animation: hero-garra 0.8s 0.15s cubic-bezier(0.6, 0, 0.3, 1) backwards;
+}
+
+@keyframes hero-garra {
+  from {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
 }
 
 .hero__midia {
@@ -27,14 +49,14 @@
 }
 
 .hero h1 {
-  color: var(--titulo);
+  color: #fff;
   font-size: clamp(2.4rem, 6vw, 4rem);
   margin-bottom: 8px;
 }
 
 .hero__frase {
   font-size: clamp(1.1rem, 2.5vw, 1.5rem);
-  color: var(--acento-texto);
+  color: #cfe6c8;
   max-width: 560px;
   margin-bottom: 28px;
 }
@@ -45,9 +67,89 @@
   flex-wrap: wrap;
 }
 
-.hero__logo {
+/* O jacaré é verde-escuro: aqui fica branco (mesma imagem) e paira como o drone. */
+.hero .hero__logo {
   width: clamp(180px, 30vw, 360px);
-  filter: drop-shadow(0 10px 24px rgba(87, 255, 26, 0.25));
+  filter: brightness(0) invert(1) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
+  animation: hero-paira 6s ease-in-out infinite;
+}
+
+@keyframes hero-paira {
+  50% {
+    transform: translateY(-12px) rotate(-1.2deg);
+  }
+}
+
+/* O botão principal usa o amarelo do olho. */
+.hero .btn--destaque {
+  background: #f8b616;
+  border-color: #f8b616;
+  color: #15120e;
+}
+
+.hero .btn--destaque:hover {
+  background: #ffcb45;
+  border-color: #ffcb45;
+}
+
+.hero .btn--contorno {
+  border-color: rgba(255, 255, 255, 0.75);
+  background: transparent;
+  color: #fff;
+}
+
+.hero .btn--contorno:hover {
+  background: #fff;
+  color: var(--verde-jacare);
+}
+
+/* O olho pisca de vez em quando. */
+.hero .marca__olho {
+  animation: olho-pisca 6s 2s infinite;
+}
+
+@keyframes olho-pisca {
+  0%,
+  94%,
+  100% {
+    transform: translateY(0.05em) scaleY(1);
+  }
+  97% {
+    transform: translateY(0.05em) scaleY(0.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::before,
+  .hero .hero__logo,
+  .hero .marca__olho {
+    animation: none;
+  }
+}
+
+/* Páginas públicas: os blocos sobem de leve ao entrar na tela, só com CSS.
+   Onde o navegador não tem isso, eles simplesmente já estão lá. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .setor,
+    .destaque,
+    .contato__item,
+    .secao__titulo,
+    .linha-tempo li,
+    .patrocinadores__lista li {
+      /* "backwards": depois de entrar, o efeito de passar o mouse volta a valer */
+      animation: entra-na-tela linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes entra-na-tela {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
 }
 
 @media (max-width: 760px) {
@@ -68,6 +170,11 @@
   .hero__logo {
     margin: 0 auto;
     order: -1;
+  }
+
+  .hero::before {
+    width: 100%;
+    opacity: 0.35;
   }
 }
 
@@ -465,6 +572,16 @@
 .status-ponto__luz.dentro {
   background: var(--verde-azulado);
   box-shadow: 0 0 0 5px rgba(42, 111, 56, 0.2);
+  animation: luz-pulsa 2.4s ease-out infinite;
+}
+
+@keyframes luz-pulsa {
+  from {
+    box-shadow: 0 0 0 0 rgba(42, 111, 56, 0.45);
+  }
+  to {
+    box-shadow: 0 0 0 12px rgba(42, 111, 56, 0);
+  }
 }
 
 .resumo {
@@ -781,7 +898,7 @@
 .setor {
   position: relative;
   padding: 24px 22px;
-  border-top: 4px solid var(--cta);
+  border-top: 4px solid var(--cor-setor);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -799,8 +916,8 @@
   height: 48px;
   margin-bottom: 14px;
   border-radius: 12px;
-  background: var(--tag-fundo);
-  color: var(--tag-texto);
+  background: var(--cor-setor);
+  color: #fff;
 }
 
 .setor__icone svg {
@@ -835,10 +952,6 @@
    recorte, e desalinhava a página inteira entre os temas.) */
 :root[data-tema="escuro"] .logo-tema {
   filter: brightness(0) invert(0.96);
-}
-
-:root[data-tema="escuro"] .hero__logo {
-  filter: brightness(0) invert(0.96) drop-shadow(0 10px 24px rgba(87, 255, 26, 0.25));
 }
 
 /* Ícones pretos (e-mail, local) ficam claros no tema escuro. */
@@ -1096,7 +1209,22 @@
   width: 100%;
   max-width: 24px;
   border-radius: 4px 4px 0 0;
+  transform-origin: bottom;
   transition: height 0.3s ease-out;
+  animation: barra-cresce 0.5s ease-out backwards;
+}
+
+@keyframes barra-cresce {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grafico__coluna .grafico__barra,
+  .status-ponto__luz.dentro {
+    animation: none;
+  }
 }
 
 .grafico__coluna:hover,

@@ -70,31 +70,36 @@ defmodule UfvisionWeb.PageHTML do
     ]
   end
 
-  @doc "Setores da equipe, na ordem exibida na Home."
+  @doc "Setores da equipe, na ordem exibida na Home. `cor` é a mesma da tabela `sectors`."
   def setores do
     [
       %{
         nome: "Software",
+        cor: "#2f6fb0",
         icone: :software,
         descricao: "Programa o voo autônomo: visão computacional, navegação e controle."
       },
       %{
         nome: "Capitania",
+        cor: "#8a6500",
         icone: :capitania,
         descricao: "Coordena a equipe, define prioridades e lidera nas competições."
       },
       %{
         nome: "Gestão",
+        cor: "#8e4a9e",
         icone: :gestao,
         descricao: "Cuida de finanças, patrocínios, marketing e redes sociais."
       },
       %{
         nome: "Mecânica",
+        cor: "#b5482a",
         icone: :mecanica,
         descricao: "Projeta e fabrica a estrutura do drone, das peças à montagem."
       },
       %{
         nome: "Hardware",
+        cor: "#1f7a6b",
         icone: :hardware,
         descricao: "Eletrônica embarcada: sensores, placas, baterias e comunicação."
       }
