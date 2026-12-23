@@ -48,6 +48,21 @@ test.describe("Páginas públicas", () => {
     await expect(mensagem).toHaveCount(0);
   });
 
+  test("números da home contam até o valor certo ao aparecer", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const numeros = page.locator("[data-contar-de]");
+    // Guarda tudo o que o "8º lugar" mostrou: tem que descer a partir do 26º.
+    await numeros.nth(1).evaluate((el) => {
+      const vistos: string[] = ((window as any).vistos = []);
+      new MutationObserver(() => vistos.push(el.textContent!)).observe(el, { childList: true });
+    });
+    await numeros.nth(1).scrollIntoViewIfNeeded();
+    await expect.poll(() => page.evaluate(() => (window as any).vistos.length)).toBeGreaterThan(3);
+    await numeros.last().scrollIntoViewIfNeeded();
+    await expect(numeros).toHaveText(["14", "8º", "5", "2"]);
+  });
+
   test("carrossel de fotos: setas e bolinhas trocam a foto", async ({ page }) => {
     await page.goto("/");
 

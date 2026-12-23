@@ -202,6 +202,41 @@ function iniciarBotoesCopiar() {
   })
 }
 
+// Números da Home: ao aparecerem na tela, contam de data-contar-de até o valor
+// que já está no HTML (que é o que fica sem JavaScript ou com movimento reduzido).
+function iniciarNumeros() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+  const DURACAO = 1400
+  const animar = (el) => {
+    const final = el.textContent
+    const ate = parseInt(final, 10)
+    const de = Number(el.dataset.contarDe)
+    const sufixo = final.replace(/^\d+/, "")
+    let inicio = null
+
+    const passo = (agora) => {
+      inicio ??= agora
+      const t = Math.min((agora - inicio) / DURACAO, 1)
+      const suave = 1 - (1 - t) ** 3
+      el.textContent = Math.round(de + (ate - de) * suave) + sufixo
+      if (t < 1) requestAnimationFrame(passo)
+    }
+    requestAnimationFrame(passo)
+  }
+
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      entradas.filter((e) => e.isIntersecting).forEach(({ target }) => {
+        observador.unobserve(target)
+        animar(target)
+      })
+    },
+    { threshold: 0.6 }
+  )
+  document.querySelectorAll("[data-contar-de]").forEach((el) => observador.observe(el))
+}
+
 function iniciar() {
   iniciarTema()
   iniciarMenu()
@@ -209,6 +244,7 @@ function iniciar() {
   iniciarCarrosselFotos()
   iniciarCopiarPix()
   iniciarBotoesCopiar()
+  iniciarNumeros()
 }
 
 if (document.readyState === "loading") {
