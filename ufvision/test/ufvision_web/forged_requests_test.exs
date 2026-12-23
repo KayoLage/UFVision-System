@@ -3,7 +3,9 @@ defmodule UfvisionWeb.ForgedRequestsTest do
   Pedidos que o site nunca faria (endereço adulterado, formulário forjado, evento
   inventado) recebem uma recusa: não viram erro 500 nem derrubam a tela.
   """
-  use UfvisionWeb.ConnCase, async: true
+  # Sozinho, sem async: cada gravação avisa todas as telas abertas, e as centenas daqui
+  # sobrecarregariam as dos outros testes.
+  use UfvisionWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
   import Ufvision.AccountsFixtures
