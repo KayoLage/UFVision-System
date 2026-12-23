@@ -14,13 +14,22 @@ test("chefe marca reunião de dois setores, que aparece no quadro só dos convid
 
   const janela = page.getByRole("dialog");
   await janela.getByLabel("Título").fill(titulo);
-  await janela.getByLabel("Início").fill(`${amanha}T18:00`);
+  await janela.getByLabel("Data").fill(amanha);
+  // 24 h, sem AM/PM: digita só os números, e o ":" entra sozinho
+  await janela.getByLabel("Início").pressSequentially("19");
+  await janela.getByLabel("Início").blur();
+  await expect(janela.locator("#reuniao-periodo")).toContainText("19:00–20:00");
+  await expect(janela.getByLabel("Início")).toHaveValue("19:00");
+  await janela.getByLabel("Início").fill("");
+  await janela.getByLabel("Início").pressSequentially("1830");
+  await expect(janela.getByLabel("Início")).toHaveValue("18:30");
+  await expect(janela.locator("#reuniao-periodo")).toContainText("18:30–19:30");
   await expect(janela.getByLabel("Software")).toBeChecked();
   await janela.getByLabel("Hardware").check();
   await janela.getByRole("button", { name: "Marcar reunião" }).click();
 
   await expect(page.getByText("Reunião marcada.")).toBeVisible();
-  await expect(page.locator("#proximas")).toContainText(titulo);
+  await expect(page.locator("#proximas .reuniao", { hasText: titulo })).toContainText("18:30–19:30");
 
   for (const [setor, aparece] of [["Hardware", 1], ["Mecânica", 0]] as const) {
     await page.goto(`/tarefas?setor=${setor}`);

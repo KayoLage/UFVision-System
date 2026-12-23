@@ -237,6 +237,37 @@ function iniciarNumeros() {
   document.querySelectorAll("[data-contar-de]").forEach((el) => observador.observe(el))
 }
 
+// Campos de horário em 24 h (date_time_field.ex): só números, com o ":" sozinho.
+// Na captura, para o LiveView já ler o valor arrumado.
+function iniciarHorarios() {
+  const campo = (e) => e.target instanceof HTMLInputElement && "hora" in e.target.dataset && e.target
+
+  document.addEventListener(
+    "input",
+    (e) => {
+      const el = campo(e)
+      if (!el) return
+      let n = el.value.replace(/\D/g, "")
+      if (n[0] > "2" || /^\d:/.test(el.value)) n = "0" + n // "9" e "9:" viram "09"
+      el.value = n.length > 2 ? `${n.slice(0, 2)}:${n.slice(2, 4)}` : n
+    },
+    true
+  )
+
+  // Só a hora ("19") vira hora cheia ao sair do campo.
+  document.addEventListener(
+    "change",
+    (e) => {
+      const el = campo(e)
+      if (!el || !/^\d\d$/.test(el.value)) return
+      el.value += ":00"
+      // avisa o LiveView, que senão devolveria o valor antigo ao campo
+      el.dispatchEvent(new Event("input", { bubbles: true }))
+    },
+    true
+  )
+}
+
 function iniciar() {
   iniciarTema()
   iniciarMenu()
@@ -245,6 +276,7 @@ function iniciar() {
   iniciarCopiarPix()
   iniciarBotoesCopiar()
   iniciarNumeros()
+  iniciarHorarios()
 }
 
 if (document.readyState === "loading") {

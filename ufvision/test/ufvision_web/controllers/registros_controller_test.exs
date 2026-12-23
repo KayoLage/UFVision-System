@@ -101,8 +101,8 @@ defmodule UfvisionWeb.RegistrosControllerTest do
     test "cria registro manual", %{conn: conn, head: head, member: member} do
       params = %{
         "registro" => %{
-          "clock_in" => "2026-12-01T09:00",
-          "clock_out" => "2026-12-01T12:00",
+          "clock_in" => %{"data" => "2026-12-01", "hora" => "09:00"},
+          "clock_out" => %{"data" => "2026-12-01", "hora" => "12:00"},
           "reason" => "Esqueceu de bater a entrada"
         }
       }
@@ -199,8 +199,9 @@ defmodule UfvisionWeb.RegistrosControllerTest do
         |> get(~p"/horas/registros/#{entry.id}/editar")
         |> html_response(200)
 
-      assert html =~ ~s(value="2026-12-02T09:00")
-      assert html =~ ~s(value="2026-12-02T11:00")
+      assert html =~ ~s(value="2026-12-02")
+      assert html =~ ~s(value="09:00")
+      assert html =~ ~s(value="11:00")
     end
   end
 

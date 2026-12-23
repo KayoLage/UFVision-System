@@ -3,7 +3,7 @@ defmodule Ufvision.Attendance.EntryForm do
   Dados do formulário de correção/criação manual de um registro de ponto.
 
   Não é uma tabela: só valida o que foi digitado. `clock_in` e `clock_out` são
-  horários de Brasília (o que o `<input type="datetime-local">` envia); a
+  horários de Brasília ("AAAA-MM-DDTHH:MM"); a
   conversão para UTC acontece em `Ufvision.Attendance`.
 
   Regras: a justificativa é obrigatória (10+ caracteres); entrada e saída não

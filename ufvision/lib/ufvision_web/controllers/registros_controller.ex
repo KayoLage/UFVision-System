@@ -8,11 +8,12 @@ defmodule UfvisionWeb.RegistrosController do
   Id inexistente, malformado ou sem permissão têm a MESMA resposta, para não
   revelar quais ids existem.
 
-  Os formulários enviam horário de Brasília (`datetime-local`) e a justificativa.
+  Os formulários enviam horário de Brasília (`UfvisionWeb.DateTimeField`) e a justificativa.
   """
   use UfvisionWeb, :controller
 
   alias Ufvision.{Accounts, Attendance}
+  alias UfvisionWeb.DateTimeField
 
   # Página do membro: todos os registros + histórico de ajustes.
   def show(conn, %{"user_id" => user_id} = params) do
@@ -35,6 +36,8 @@ defmodule UfvisionWeb.RegistrosController do
   end
 
   def create(conn, %{"user_id" => user_id, "registro" => params}) when is_map(params) do
+    params = DateTimeField.join(params, ["clock_in", "clock_out"])
+
     with_target(conn, user_id, fn target ->
       case Attendance.create_entry(conn.assigns.current_user, target, params) do
         {:ok, _entry} ->
@@ -60,6 +63,8 @@ defmodule UfvisionWeb.RegistrosController do
   end
 
   def update(conn, %{"id" => id, "registro" => params}) when is_map(params) do
+    params = DateTimeField.join(params, ["clock_in", "clock_out"])
+
     with_entry(conn, id, fn entry ->
       case Attendance.update_entry(conn.assigns.current_user, entry, params) do
         {:ok, _entry} ->

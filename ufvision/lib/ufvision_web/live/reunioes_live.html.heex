@@ -54,18 +54,7 @@
           />
         </div>
         <div class="modal__dupla">
-          <div class="campo">
-            <label for={@form[:starts_at_local].id}>Início (horário de Brasília)</label>
-            <input
-              type="datetime-local"
-              id={@form[:starts_at_local].id}
-              name={@form[:starts_at_local].name}
-              value={
-                Phoenix.HTML.Form.normalize_value("datetime-local", @form[:starts_at_local].value)
-              }
-              required
-            />
-          </div>
+          <.data_hora field={@form[:starts_at_local]} hora="Início (Brasília)" />
           <div class="campo">
             <label for={@form[:duration_minutes].id}>Duração</label>
             <select id={@form[:duration_minutes].id} name={@form[:duration_minutes].name}>
@@ -76,6 +65,7 @@
             </select>
           </div>
         </div>
+        <p :if={@period} id="reuniao-periodo" class="texto-secundario">{@period}</p>
         <fieldset class="campo escolha-setores">
           <legend>Setores convidados</legend>
           <input type="hidden" name={@form[:sector_names].name <> "[]"} value="" />

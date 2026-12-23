@@ -1,11 +1,13 @@
 defmodule UfvisionWeb.RegistrosHTML do
   use UfvisionWeb, :html
 
+  import UfvisionWeb.DateTimeField, only: [data_hora: 1]
   import UfvisionWeb.Formatters
   import UfvisionWeb.Pagination, only: [pagination: 1]
   import UfvisionWeb.TeamComponents, only: [saida_nao_verificada: 1]
   alias Ufvision.Accounts
   alias Ufvision.Attendance
+  alias Ufvision.Clock
 
   embed_templates "registros_html/*"
 
@@ -13,14 +15,6 @@ defmodule UfvisionWeb.RegistrosHTML do
 
   def error_messages(%Ecto.Changeset{} = changeset),
     do: UfvisionWeb.FormErrors.messages(changeset, @labels)
-
-  @doc "Valor de um campo para o `<input type=\"datetime-local\">` (AAAA-MM-DDTHH:MM)."
-  def datetime_value(%NaiveDateTime{} = value), do: Calendar.strftime(value, "%Y-%m-%dT%H:%M")
-  def datetime_value(value) when is_binary(value), do: value
-  def datetime_value(_other), do: ""
-
-  @doc "Agora, em horário de Brasília, no formato do `max` do campo."
-  def now_value, do: datetime_value(Ufvision.Clock.to_local_naive(DateTime.utc_now()))
 
   def action_label(:edited), do: "Correção"
   def action_label(:created), do: "Registro manual"
@@ -41,26 +35,18 @@ defmodule UfvisionWeb.RegistrosHTML do
       method={@method}
       id="form-registro"
     >
-      <div class="campo">
-        <label for={f[:clock_in].id}>Entrada (horário de Brasília)</label>
-        <input
-          type="datetime-local"
-          id={f[:clock_in].id}
-          name={f[:clock_in].name}
-          value={datetime_value(f[:clock_in].value)}
-          max={now_value()}
-          required
+      <div class="modal__dupla">
+        <.data_hora
+          field={f[:clock_in]}
+          data="Data da entrada"
+          hora="Horário da entrada"
+          max={Date.to_iso8601(Clock.today())}
         />
-      </div>
-      <div class="campo">
-        <label for={f[:clock_out].id}>Saída (horário de Brasília)</label>
-        <input
-          type="datetime-local"
-          id={f[:clock_out].id}
-          name={f[:clock_out].name}
-          value={datetime_value(f[:clock_out].value)}
-          max={now_value()}
-          required
+        <.data_hora
+          field={f[:clock_out]}
+          data="Data da saída"
+          hora="Horário da saída"
+          max={Date.to_iso8601(Clock.today())}
         />
       </div>
       <div class="campo">

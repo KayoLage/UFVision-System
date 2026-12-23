@@ -22,6 +22,9 @@ defmodule UfvisionWeb.ReunioesLiveTest do
   defp local(days),
     do: "#{Date.add(Clock.today(), days)}T18:00"
 
+  # o formulário manda a data e a hora em campos separados
+  defp campos(days), do: %{data: String.slice(local(days), 0, 10), hora: "18:00"}
+
   defp meeting_fixture(actor, attrs \\ %{}, now \\ DateTime.utc_now()) do
     {:ok, meeting} =
       Meetings.create_meeting(
@@ -55,7 +58,7 @@ defmodule UfvisionWeb.ReunioesLiveTest do
     refute has_element?(view, "#form-reuniao input[value='Gestão'][checked]")
 
     view
-    |> form("#form-reuniao", reuniao: %{title: "Reunião de janeiro", starts_at_local: local(3)})
+    |> form("#form-reuniao", reuniao: %{title: "Reunião de janeiro", starts_at_local: campos(3)})
     |> render_change()
 
     view |> element("button", "Convidar todos") |> render_click()
@@ -74,7 +77,7 @@ defmodule UfvisionWeb.ReunioesLiveTest do
     html =
       view
       |> form("#form-reuniao",
-        reuniao: %{title: "Ontem", starts_at_local: local(-1), sector_names: [""]}
+        reuniao: %{title: "Ontem", starts_at_local: campos(-1), sector_names: [""]}
       )
       |> render_submit()
 

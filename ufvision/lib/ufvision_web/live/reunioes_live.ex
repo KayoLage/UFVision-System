@@ -5,11 +5,13 @@ defmodule UfvisionWeb.ReunioesLive do
   """
   use UfvisionWeb, :live_view
 
+  import UfvisionWeb.DateTimeField, only: [data_hora: 1]
   import UfvisionWeb.Formatters, only: [format_hours: 1, format_period: 2]
   import UfvisionWeb.TeamComponents
 
   alias Ufvision.{Accounts, Clock, Meetings}
   alias Ufvision.Meetings.Meeting
+  alias UfvisionWeb.DateTimeField
 
   @durations [30, 60, 90, 120, 180, 240]
   @labels %{
@@ -75,10 +77,12 @@ defmodule UfvisionWeb.ReunioesLive do
 
   @impl true
   def handle_event("validate", %{"reuniao" => params}, socket) do
+    params = DateTimeField.join(params, ["starts_at_local"])
     {:noreply, assign_form(socket, Meetings.change_meeting(socket.assigns.meeting, params))}
   end
 
   def handle_event("save", %{"reuniao" => params}, socket) do
+    params = DateTimeField.join(params, ["starts_at_local"])
     %{current_user: user, meeting: meeting} = socket.assigns
 
     {result, message} =
@@ -130,8 +134,20 @@ defmodule UfvisionWeb.ReunioesLive do
     assign(socket,
       form: to_form(changeset, as: :reuniao),
       errors: errors,
+      period: period(changeset),
       chosen: Ecto.Changeset.get_field(changeset, :sector_names)
     )
+  end
+
+  # Confirma por extenso o que foi escolhido, no formato brasileiro.
+  defp period(changeset) do
+    with %NaiveDateTime{} = local <- Ecto.Changeset.get_field(changeset, :starts_at_local),
+         minutes when is_integer(minutes) <-
+           Ecto.Changeset.get_field(changeset, :duration_minutes) do
+      local |> Clock.local_to_utc() |> format_period(minutes)
+    else
+      _ -> nil
+    end
   end
 
   defp close(socket, kind, message) do

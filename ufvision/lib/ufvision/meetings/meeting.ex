@@ -3,7 +3,7 @@ defmodule Ufvision.Meetings.Meeting do
   Reunião da equipe, com os setores convidados.
 
   Os campos virtuais são o que o formulário edita: `starts_at_local` é o horário
-  de Brasília do `<input type="datetime-local">` (no banco vai `starts_at`, em
+  de Brasília digitado (no banco vai `starts_at`, em
   UTC), e `sector_names`, os setores marcados.
   """
   use Ecto.Schema

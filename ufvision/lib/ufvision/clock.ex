@@ -26,7 +26,7 @@ defmodule Ufvision.Clock do
 
   @doc """
   Interpreta um `NaiveDateTime` digitado em horário de Brasília e devolve o
-  instante em UTC (é o que vem de um `<input type="datetime-local">`).
+  instante em UTC (é o que vem dos formulários).
   """
   def local_to_utc(%NaiveDateTime{} = naive) do
     case DateTime.from_naive(naive, @timezone) do
