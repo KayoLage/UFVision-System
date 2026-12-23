@@ -99,13 +99,15 @@
 }
 
 /* O botão principal usa o amarelo do olho. */
-.hero .btn--destaque {
+.hero .btn--destaque,
+.secao--foto .btn--destaque {
   background: #f8b616;
   border-color: #f8b616;
   color: #15120e;
 }
 
-.hero .btn--destaque:hover {
+.hero .btn--destaque:hover,
+.secao--foto .btn--destaque:hover {
   background: #ffcb45;
   border-color: #ffcb45;
 }
@@ -157,6 +159,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hero::before,
   .hero__logo,
+  .ajude__drone,
   .hero .marca__olho,
   .hero__palpebra {
     animation: none;
@@ -1041,6 +1044,105 @@
   }
 }
 
+
+/* Home: seções com foto borrada ao fundo (escuras nos dois temas) ----- */
+
+.secao--foto {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0f2611; /* enquanto a foto não chega */
+  color: #fff;
+}
+
+.secao__fundo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#setores .secao__fundo {
+  object-position: center 25%;
+}
+
+/* Escurece a foto, para o texto ficar legível em qualquer ponto dela */
+.secao--foto::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 26, 9, 0.8),
+      transparent 35%,
+      transparent 65%,
+      rgba(8, 26, 9, 0.8)
+    ),
+    linear-gradient(rgba(8, 26, 9, 0.72), rgba(8, 26, 9, 0.35));
+}
+
+.secao--foto h2 {
+  color: #fff;
+}
+
+.secao--foto .secao__titulo::after {
+  background: #f8b616;
+}
+
+.secao--foto .secao__subtitulo {
+  color: #dcebd6;
+}
+
+.secao--ceu {
+  background: #1f4a78;
+}
+
+.secao--ceu::before {
+  background: linear-gradient(90deg, rgba(9, 33, 60, 0.82) 35%, rgba(9, 33, 60, 0.15) 80%);
+}
+
+.ajude {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 48px;
+}
+
+.ajude p {
+  max-width: 560px;
+  margin-bottom: 24px;
+}
+
+.ajude__drone {
+  width: clamp(180px, 28vw, 340px);
+  height: auto;
+  animation: hero-paira 5s ease-in-out infinite;
+}
+
+@media (max-width: 760px) {
+  .secao--ceu::before {
+    background: linear-gradient(rgba(9, 33, 60, 0.2), rgba(9, 33, 60, 0.8) 45%);
+  }
+
+  .ajude {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    text-align: center;
+  }
+
+  .ajude p {
+    margin-inline: auto;
+  }
+
+  .ajude__drone {
+    order: -1;
+    margin: 0 auto;
+  }
+}
 
 /* Home: setores ------------------------------------------------------ */
 

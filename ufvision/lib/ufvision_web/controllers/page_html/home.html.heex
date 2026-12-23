@@ -175,7 +175,16 @@
     </div>
   </section>
 
-  <section class="secao secao--suave" id="setores">
+  <section class="secao secao--foto" id="setores">
+    <%!-- As fotos de fundo já são salvas borradas e pequenas (até 30 KB): borrar no
+         navegador deixaria a rolagem pesada no celular. --%>
+    <img
+      class="secao__fundo"
+      src={~p"/images/fundos/drone-perto.webp"}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
     <div class="container">
       <h2 class="secao__titulo">Nossos setores</h2>
       <p class="secao__subtitulo">
@@ -191,14 +200,32 @@
     </div>
   </section>
 
-  <section class="secao">
-    <div class="container" style="text-align: center;">
-      <h2>Ajude a UFVision a voar mais alto</h2>
-      <p style="max-width: 640px; margin: 0 auto 24px;">
-        Cada peça, cada bateria e cada viagem para competição é possível graças a apoiadores e patrocinadores.
-        <strong>Veja como contribuir com a equipe.</strong>
-      </p>
-      <.link href={~p"/apoie"} class="btn btn--destaque">Quero apoiar a UFVision</.link>
+  <section class="secao secao--foto secao--ceu" id="ajude">
+    <img
+      class="secao__fundo"
+      src={~p"/images/fundos/ceu.webp"}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="container ajude">
+      <div>
+        <h2>Ajude a UFVision a voar mais alto</h2>
+        <p>
+          Cada peça, cada bateria e cada viagem para competição é possível graças a apoiadores e patrocinadores.
+          <strong>Veja como contribuir com a equipe.</strong>
+        </p>
+        <.link href={~p"/apoie"} class="btn btn--destaque">Quero apoiar a UFVision</.link>
+      </div>
+      <img
+        class="ajude__drone"
+        src={~p"/images/fundos/drone-voando.webp"}
+        alt="Drone da equipe em voo, visto de baixo"
+        width="680"
+        height="590"
+        loading="lazy"
+        decoding="async"
+      />
     </div>
   </section>
 
