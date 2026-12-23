@@ -219,7 +219,7 @@ defmodule UfvisionWeb.Layouts do
     ~H"""
     <footer class="footer">
       <div class="footer__inner">
-        <span>© {Date.utc_today().year} UFVision</span>
+        <span>© UFVision</span>
         <%!-- Na área da equipe não há links para as páginas públicas (o membro
              só sai dela clicando em "Sair"). --%>
         <span :if={!@current_user}>
