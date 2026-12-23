@@ -1095,36 +1095,8 @@
     linear-gradient(rgba(8, 26, 9, 0.72), rgba(8, 26, 9, 0.35));
 }
 
-/* Sobre: alta e clara, para dar para reconhecer os prédios. Só escurece embaixo,
-   atrás do texto, e na altura que ele ocupar. */
-.secao--predio {
-  display: grid;
-  align-items: end;
-  min-height: clamp(560px, 42vw, 860px);
-}
-
-.secao--predio .secao__fundo {
-  object-position: center 62%;
-}
-
 .secao--predio::before {
-  content: none;
-}
-
-.secao--predio__texto {
-  padding: 180px 0 48px;
-  background: linear-gradient(transparent, rgba(8, 26, 9, 0.72) 170px, rgba(8, 26, 9, 0.88));
-  text-align: center;
-}
-
-@media (max-width: 760px) {
-  .secao--predio {
-    min-height: 820px;
-  }
-
-  .secao--predio .secao__fundo {
-    object-position: 38% center;
-  }
+  background: rgba(8, 26, 9, 0.62);
 }
 
 /* Login: o prédio ocupa todo o espaço entre o menu e o rodapé. O texto fica no
