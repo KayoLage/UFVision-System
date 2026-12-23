@@ -2,11 +2,11 @@
 
 Aplicação web da **UFVision**, equipe de competição de drones autônomos da Universidade Federal de Viçosa. O sistema divulga a equipe para o público externo e apoia a organização interna dos membros.
 
-Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV).
+Começou como projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV), já entregue, e continua como o site e o sistema da equipe.
 
-**Integrantes:** Kayo Lage, Thúlio Fernandes, Leonardo Scala e Matheus Souza.
+**Autores do projeto da disciplina:** Kayo Lage, Thúlio Fernandes, Leonardo Scala e Matheus Souza.
 
-## Funcionalidades (MVP)
+## Funcionalidades
 
 **Público**
 - Página inicial: marca da equipe, carrossel de fotos, "Quem somos", setores (Software, Capitania, Gestão, Mecânica e Hardware), contato (redes sociais, e-mail com botão de copiar e formulário, lido pelo capitão em Mensagens)
@@ -16,14 +16,11 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 - Tema claro e escuro (segue o sistema; a escolha fica salva no navegador)
 
 **Área da equipe (após login)**
-- Login com hierarquia de cargos (capitão geral, capitão de setor, membro, orientador)
-
-- Funções por cargo:
-  - Membro: bate seu ponto, visualiza seu registro e seu histórico de ponto e suas justificativas, envia justificativa de falta e altera sua própria senha.
-  - Capitão de setor (faz parte da Capitania): visualiza o registro de ponto e as justificativas de todos os membros, corrige ponto e altera senha de membros do setor, cria novos membros para o setor e desativa a conta de quem sai dele, além das funções de Membro.
-  - Capitão Geral: corrige ponto e altera senha de todos os membros, cria novos membros para qualquer equipe e desativa a conta de quem sai, além das funções de Capitão de setor.
-  - Orientador: acompanha tarefas, reuniões, horas, faltas e desempenho de todos, sem alterar nada; não bate ponto.
-
+- Login com hierarquia de cargos. Há um só Capitão Geral e um só capitão por setor:
+  - Membro: bate ponto, vê as próprias horas e faltas, justifica falta, cria e move tarefas do seu setor e edita a própria conta.
+  - Capitão de setor (faz parte da Capitania): além das funções de Membro, vê as horas e as justificativas de todos, marca reuniões, gerencia as tarefas do setor e, para os membros dele, corrige ponto, cria e desativa contas e redefine senhas.
+  - Capitão Geral: faz tudo isso em qualquer setor, troca setor e cargo das pessoas, publica os editais e lê as mensagens do site.
+  - Orientador: acompanha tarefas, reuniões, horas, faltas e desempenho de todos, sem alterar nada; não bate ponto e não tem setor.
 - Bater ponto: entrada só na sede, conferida pela localização do navegador; saída com localização, resumo de horas e histórico paginado; saída automática após 12 horas sem registrar a saída
 - Horas de sede: contribuição de cada membro por semana, mês ou total (visão da equipe restrita aos capitães)
 - Correção de registros de ponto pelo capitão geral (qualquer membro) ou capitão de setor (membros do próprio setor), com justificativa obrigatória e histórico de alterações
@@ -33,10 +30,10 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 - Calendário: prazos das tarefas e reuniões por mês, semana ou dia, com filtro por setor
 - Aplicativo no celular: o site pode ser instalado pelo navegador ("Adicionar à tela inicial"); precisa de internet
 - Justificativa de faltas em reuniões, ligada à reunião marcada ou só a uma data
-- Editais do Processo Seletivo: publicados pelo Capitão Geral; abrem e encerram sozinhos pelas datas
+- Editais do Processo Seletivo: publicados pelo Capitão Geral e acompanhados por toda a equipe; abrem e encerram sozinhos pelas datas
 - Gestão de membros: cadastro feito só pelos capitães, com setores predefinidos (não há cadastro público), troca de setor e cargo pelo Capitão Geral, matrícula UFV opcional, nome de exibição e foto opcionais em Minha conta, senha provisória com troca obrigatória no primeiro acesso, troca de senha e redefinição de senha
 
-Funcionalidades como galeria e doações com pagamento integrado fazem parte da visão futura do produto e não estão no MVP.
+Ainda não há página com os integrantes atuais e antigos, galeria nem doação com pagamento integrado.
 
 ## Tecnologias
 
@@ -61,7 +58,7 @@ Somente em desenvolvimento. Senha `12345678` para todas:
 
 | Cargo | E-mail |
 |---|---|
-| Capitão | `capitao@ufvision.com` |
+| Capitão Geral | `capitao@ufvision.com` |
 | Capitão Software | `software@ufvision.com` |
 | Capitão Mecânica | `mecanica@ufvision.com` |
 | Membro | `membro@ufvision.com` |
@@ -69,7 +66,8 @@ Somente em desenvolvimento. Senha `12345678` para todas:
 
 ## Testes
 
-**Unitários e de integração (ExUnit):** regras de negócio e requisições HTTP simuladas.
+**Unitários e de integração (ExUnit):** regras de negócio, requisições HTTP e telas LiveView. Incluem pedidos forjados
+contra todas as rotas, formulários e telas, e a conferência de quem enxerga os dados pessoais de quem.
 
 ```bash
 cd ufvision
@@ -90,7 +88,13 @@ npm test                          # ou: npm run test:ui (modo interativo)
 npm run report                    # relatório HTML da última execução
 ```
 
-No GitHub Actions os dois rodam a cada commit; o deploy no Render só acontece se ambos passarem.
+No GitHub Actions os dois rodam a cada push.
+
+## Publicação
+
+Um push na `main` que passe nos dois conjuntos de testes publica o site no Render, que roda `ufvision/build.sh` (compila,
+aplica as migrations e cria o primeiro Capitão Geral). Não é preciso Docker. As variáveis de ambiente e os cuidados estão
+em [ufvision/README.md](ufvision/README.md#produção-checklist), junto com as regras de negócio e de segurança.
 
 ## Estrutura
 

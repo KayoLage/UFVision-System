@@ -1,9 +1,9 @@
 # UFVision — sistema da equipe
 
-Área da equipe de drones autônomos da UFV: **bater ponto**, **horas de sede**, **correção de registros**,
-**justificativa de faltas** e **gestão de membros**, mais as páginas públicas (início, sobre, apoie e contato).
-Projeto da disciplina INF321 em **Elixir + Phoenix 1.8 + Ecto/PostgreSQL**, com front-end em HTML, CSS e
-JavaScript puro.
+Site e área da equipe de drones autônomos da UFV: **ponto**, **horas**, **faltas**, **tarefas**, **reuniões**,
+**calendário**, **desempenho** e **gestão de membros**, mais as páginas públicas (início, sobre, processo seletivo e
+apoie). Feito em **Elixir + Phoenix 1.8 + Ecto/PostgreSQL**; as telas interativas usam **Phoenix LiveView**, e o
+restante, HTML, CSS e JavaScript puro.
 
 ## Como rodar (desenvolvimento)
 
@@ -25,7 +25,7 @@ Contas de demonstração (somente dev; senha `12345678`):
 
 | E-mail | Cargo |
 |---|---|
-| capitao@ufvision.com | Capitão |
+| capitao@ufvision.com | Capitão Geral |
 | software@ufvision.com | Capitão Software |
 | mecanica@ufvision.com | Capitão Mecânica |
 | membro@ufvision.com | Membro |
@@ -42,10 +42,10 @@ Contas de demonstração (somente dev; senha `12345678`):
 - **Saída automática:** um registro aberto há mais de 12 horas é fechado com saída = entrada + 12h e marcado
   como `auto_closed` ("ajustado automaticamente" na tela). O fechamento acontece ao consultar ou registrar ponto.
 - **Histórico:** paginado, 30 registros por página (`?pagina=N`).
-- **Horas e faltas:** os capitães (geral e de setor) veem a equipe toda; membros veem só o que é seu.
+- **Horas e faltas:** os capitães (geral e de setor) e o orientador veem a equipe toda; membros veem só o que é seu.
+  A regra vive nos contextos (`Attendance`, `Absences`, `Accounts`), não nos controllers.
 - **Orientador:** cargo sem setor, dado só pelo capitão geral, e pode haver vários. Vê tarefas, reuniões, horas, faltas e
   o desempenho de todos, mas não altera nada: não bate ponto, não recebe tarefa e não entra na média da equipe.
-  A regra vive nos contextos (`Attendance`, `Absences`, `Accounts`), não nos controllers.
 - **Correção de registros:** o capitão geral corrige registros de qualquer membro; o capitão de setor, só de membros do
   próprio setor; ninguém corrige os próprios registros. Exige justificativa (10+ caracteres); a entrada não pode
   ser futura, a saída deve ser depois da entrada, a duração máxima é de 24h e não pode haver sobreposição com outros
@@ -81,27 +81,26 @@ Contas de demonstração (somente dev; senha `12345678`):
   faltas; editar e cancelar vale só para ela ou também para as próximas.
 - **Setores:** ficam na tabela `sectors` (nome e cor). Não há tela para criar setor.
 - **Processo Seletivo:** só o capitão geral publica, edita e exclui editais (`/processo-seletivo/editais`);
-  o resto da equipe acompanha na mesma página, só para leitura, e o público vê `/processo-seletivo`.
-  A situação
+  o resto da equipe acompanha na mesma página, só para leitura, e o público vê `/processo-seletivo`. A situação
   (em breve, aberto, encerrado) sai das datas, e o último dia de inscrição ainda conta como aberto. O PDF fica fora do
   site (ex.: Google Drive); aqui vai só o link.
-- **Contato:** o formulário da página inicial grava em `contact_messages` (até 5 envios por IP a cada 10 minutos). Só o
+- **Contato:** o formulário da página inicial grava em `contact_messages` (até 5 envios por visitante a cada 10 minutos). Só o
   capitão lê e apaga, em Mensagens. Não há aviso por e-mail quando chega mensagem.
 
 ## Estrutura
 
 ```
 lib/ufvision/            regras de negócio: Accounts, Attendance (+ EntryForm, EntryEdit), Absences, Tasks, Meetings,
-                         Contact, Clock, RateLimiter
-lib/ufvision_web/        camada web: router, Auth (plugs), controllers, templates HEEx, layouts,
-                         Pagination
+                         Performance, Recruitment, Contact, Clock, DateLimits, Headquarters, RateLimiter
+lib/ufvision_web/        camada web: router, Auth, plugs de segurança, controllers, templates HEEx, layouts
+lib/ufvision_web/live/   telas LiveView: ponto, tarefas, reuniões, calendário, desempenho, mensagens e editais
 priv/repo/               migrations, seeds e dados de exemplo (demo.exs)
 priv/static/css/         estilos (base.css: tokens de cor dos temas claro/escuro e componentes;
-                         pages.css: páginas)
+                         pages.css: páginas; quadro.css: tarefas, calendário, janelas e avatares)
 priv/static/images/      logo, fotos da equipe (fotos/) e logos de patrocinadores (patrocinadores/)
 priv/static/fonts/       Orbitron 800 da marca "UFVISION" (licença SIL OFL em OFL-Orbitron.txt)
-assets/js/ufvision.js    JavaScript puro: tema claro/escuro, carrossel, copiar chave Pix, menu
-test/                    testes de contexto, de controller e de acesso/segurança
+assets/js/               ufvision.js (tema, carrossel, menu, foto...), quadro.js (arrastar tarefas), ponto.js (localização)
+test/                    testes de contexto, de controller, de tela e de segurança
 ```
 
 ## Segurança
@@ -130,4 +129,5 @@ test/                    testes de contexto, de controller e de acesso/seguranç
 - `priv/repo/seeds.exs` e `demo.exs` (contas de demonstração) se recusam a rodar em produção.
 - Definir `ADMIN_EMAIL`, `ADMIN_PASSWORD` e, se quiser, `ADMIN_NAME`: o deploy cria essa conta como Capitão Geral, que
   troca a senha no primeiro acesso e cadastra os demais em **Equipe > Membros** (`Ufvision.Release.seed_admin/0`).
+  Se o e-mail já tem conta, nada muda; se for um e-mail novo, ele assume o cargo e quem era Capitão Geral vira membro.
   Para entregar o cargo a outra pessoa, use **Alterar cargo** depois que ela já tiver entrado no site.
