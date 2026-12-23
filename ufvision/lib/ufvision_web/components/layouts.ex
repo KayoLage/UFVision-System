@@ -230,19 +230,19 @@ defmodule UfvisionWeb.Layouts do
       %{
         name: "Instagram",
         label: "@ufvision",
-        icon: "instagram.svg",
+        icon: "instagram",
         url: "https://www.instagram.com/ufvision.team/"
       },
       %{
         name: "LinkedIn",
         label: "UFVision",
-        icon: "linkedin.svg",
+        icon: "linkedin",
         url: "https://www.linkedin.com/company/ufvision-eletroquad/?originalSubdomain=br"
       },
       %{
         name: "YouTube",
         label: "UFVision",
-        icon: "youtube.svg",
+        icon: "youtube",
         url: "https://www.youtube.com/@UFVsion"
       }
     ]
@@ -268,7 +268,7 @@ defmodule UfvisionWeb.Layouts do
         <div class="footer__redes">
           <a :for={network <- social_networks()} href={network.url} target="_blank" rel="noopener">
             <img
-              src={~p"/images/icons/#{network.icon}"}
+              src={~p"/images/icons/#{network.icon <> "-branco.svg"}"}
               alt={"UFVision no #{network.name}"}
               width="24"
               height="24"
