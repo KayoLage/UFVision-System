@@ -143,6 +143,39 @@ test.describe("Páginas públicas", () => {
     await expect(html).toHaveAttribute("data-tema", "claro");
   });
 
+  test("sobre: clicar num ano do histórico mostra só o que é dele", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/sobre");
+    const historico = page.locator(".historico");
+    const foto = historico.getByAltText(/segurando a bandeira da equipe/);
+    const altura = async () => (await historico.boundingBox())!.height;
+
+    // abre no ano mais recente, com as fotos
+    await expect(historico.getByText("8º lugar entre 26 equipes")).toBeVisible();
+    await expect(foto).toBeVisible();
+    const { width, height } = (await foto.boundingBox())!;
+    expect(width / height).toBeCloseTo(3 / 4, 2); // a proporção do arquivo: nem espremida nem esticada
+    const antes = await altura();
+
+    await historico.getByText("2024", { exact: true }).click();
+    await expect(historico.getByText("Criação da UFVision")).toBeVisible();
+    await expect(historico.getByText("Foto em breve").first()).toBeVisible();
+    await expect(historico.getByText("8º lugar entre 26 equipes")).toBeHidden();
+    await expect(foto).toBeHidden();
+    expect(await altura()).toBe(antes); // o resto da página não pula
+
+    // a seta do teclado passa para o ano seguinte
+    await page.keyboard.press("ArrowRight");
+    await expect(historico.getByText("13º lugar")).toBeVisible();
+    await expect(historico.getByText("Criação da UFVision")).toBeHidden();
+
+    // na horizontal também no celular, sem a página rolar para o lado
+    const anos = await historico.locator("label").evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+    expect(new Set(anos.map((ano) => ano.top)).size).toBe(1);
+    expect(anos.map((ano) => ano.left)).toEqual(anos.map((ano) => ano.left).sort((a, b) => a - b));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  });
+
   test("apoie: o botão do topo leva ao Pix, sem o menu cobrir o título", async ({ page }) => {
     await page.goto("/apoie");
     const titulo = page.getByRole("heading", { name: "Como contribuir" });

@@ -70,6 +70,39 @@ defmodule UfvisionWeb.PageHTML do
     ]
   end
 
+  @doc """
+  Histórico da página Sobre, do ano mais antigo ao mais novo. Para pôr uma foto:
+  coloque o arquivo em priv/static/images/fotos/ e acrescente-a na lista `fotos` do
+  ano, com a largura e a altura dela. Um ano sem fotos mostra "Foto em breve".
+  """
+  def historico do
+    [
+      %{ano: 2024, texto: "Criação da UFVision e formação dos primeiros setores.", fotos: []},
+      %{ano: 2025, texto: "Primeira participação na SAE EletroQuad: 13º lugar.", fotos: []},
+      %{
+        ano: 2026,
+        texto: "8º lugar entre 26 equipes na SAE EletroQuad 2026.",
+        fotos: [
+          %{
+            arquivo: "competicao.jpg",
+            largura: 900,
+            altura: 1200,
+            legenda: "A equipe em competição",
+            alt:
+              "Integrantes da UFVision em uma competição, segurando a bandeira da equipe e o drone"
+          },
+          %{
+            arquivo: "drone.jpg",
+            largura: 900,
+            altura: 1200,
+            legenda: "O drone na área de provas",
+            alt: "Drone da UFVision com proteções verdes nas hélices, pousado na área de provas"
+          }
+        ]
+      }
+    ]
+  end
+
   @doc "Setores da equipe, na ordem exibida na Home. `cor` é a mesma da tabela `sectors`."
   def setores do
     [
