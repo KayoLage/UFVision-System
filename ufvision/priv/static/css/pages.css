@@ -1176,6 +1176,20 @@
   mask-image: linear-gradient(90deg, transparent, #000 28%);
 }
 
+/* Para fotos quase quadradas: mais alta e menos larga, para não cortar tanto */
+.topo-foto--estreita {
+  min-height: 520px;
+}
+
+.topo-foto--estreita .topo-foto__imagem {
+  width: 46%;
+}
+
+/* O botão do topo rola até aqui; sem a folga, o menu fixo cobriria o título */
+#como-contribuir {
+  scroll-margin-top: 92px;
+}
+
 .topo-foto__texto {
   max-width: min(440px, 42%);
   padding: 48px 0;
@@ -1197,11 +1211,12 @@
 }
 
 @media (max-width: 760px) {
-  .topo-foto {
+  .topo-foto,
+  .topo-foto--estreita {
     min-height: 0;
   }
 
-  .topo-foto__imagem {
+  .topo-foto .topo-foto__imagem {
     position: static;
     width: 100%;
     height: auto;

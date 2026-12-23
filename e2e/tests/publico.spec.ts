@@ -99,6 +99,28 @@ test.describe("Páginas públicas", () => {
     await expect(html).toHaveAttribute("data-tema", "claro");
   });
 
+  test("apoie: o botão do topo leva ao Pix, sem o menu cobrir o título", async ({ page }) => {
+    await page.goto("/apoie");
+    const titulo = page.getByRole("heading", { name: "Como contribuir" });
+    await expect(titulo).not.toBeInViewport();
+    await page.getByRole("link", { name: "Quero contribuir" }).click();
+    await expect(page.getByRole("button", { name: "Copiar chave" })).toBeInViewport();
+
+    // a rolagem é suave: só vale medir depois que a página parar
+    let antes = -1;
+    await expect
+      .poll(async () => {
+        const agora = await page.evaluate(() => window.scrollY);
+        const parou = agora > 0 && agora === antes;
+        antes = agora;
+        return parou;
+      }, { intervals: [200] })
+      .toBe(true);
+
+    const menu = (await page.locator("header").boundingBox())!;
+    expect((await titulo.boundingBox())!.y).toBeGreaterThan(menu.y + menu.height);
+  });
+
   test("apoie: copia a chave Pix", async ({ page }) => {
     await page.goto("/apoie");
 

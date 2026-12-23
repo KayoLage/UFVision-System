@@ -1,12 +1,25 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:support}>
+  <section class="topo-foto topo-foto--estreita">
+    <img
+      class="topo-foto__imagem"
+      src={~p"/images/fotos/preparando-o-drone.webp"}
+      alt="Integrante da UFVision ajoelhado ao lado do drone, preparando-o para voar na área de provas"
+      width="1284"
+      height="1140"
+      fetchpriority="high"
+    />
+    <div class="container">
+      <div class="topo-foto__texto">
+        <h1>Apoie a UFVision</h1>
+        <p>Sua contribuição vira peças, baterias, ferramentas e viagens para competições.</p>
+        <a href="#como-contribuir" class="btn btn--destaque">Quero contribuir</a>
+      </div>
+    </div>
+  </section>
+
   <section class="secao">
     <div class="container">
-      <h1>Apoie a UFVision</h1>
-      <p class="texto-secundario">
-        Sua contribuição vira peças, baterias, ferramentas e viagens para competições.
-      </p>
-
-      <div class="grade" style="margin-top: 32px;">
+      <div class="grade">
         <div class="card">
           <h3>Por que apoiar?</h3>
           <p>
@@ -24,7 +37,7 @@
         </div>
       </div>
 
-      <div class="card" style="margin-top: 24px;">
+      <div class="card" id="como-contribuir" style="margin-top: 24px;">
         <h2>Como contribuir</h2>
 
         <h3>Pix</h3>
