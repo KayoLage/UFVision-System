@@ -80,10 +80,14 @@ defmodule Ufvision.AccountsManagementTest do
       assert {:error, changeset} = Accounts.create_user_by(captain, no_position)
       assert %{role: ["escolha o cargo na Capitania"]} = errors_on(changeset)
 
-      general = Map.put(no_position, "captaincy", "Capitania")
-
-      assert {:ok, %User{role: :captain, sector: "Capitania"}, _} =
-               Accounts.create_user_by(captain, general)
+      for {captaincy, message} <- [
+            {"Capitania", "já é Capitão Geral"},
+            {"Software", "já é Capitão Software"}
+          ] do
+        taken = Map.put(no_position, "captaincy", captaincy)
+        assert {:error, changeset} = Accounts.create_user_by(captain, taken)
+        assert hd(errors_on(changeset).role) =~ message
+      end
 
       forged = new_attrs(%{"role" => "captain", "captaincy" => "Capitania"})
 
@@ -139,22 +143,71 @@ defmodule Ufvision.AccountsManagementTest do
   end
 
   describe "change_position_by/3" do
-    test "o capitão geral promove, troca de setor e rebaixa", ctx do
+    test "promove para um cargo vago, troca de setor e volta a membro", ctx do
       change = &Accounts.change_position_by(ctx.captain, &1, &2)
 
-      {:ok, user} = change.(ctx.member, %{"sector" => "Capitania", "captaincy" => "Software"})
-      assert %User{role: :sector_head, sector: "Software"} = user
-      assert Accounts.position_params(user) == %{"sector" => "Capitania", "captaincy" => "Software"}
+      {:ok, user, []} = change.(ctx.member, %{"sector" => "Capitania", "captaincy" => "Gestão"})
+      assert %User{role: :sector_head, sector: "Gestão"} = user
+      assert Accounts.position_params(user) == %{"sector" => "Capitania", "captaincy" => "Gestão"}
 
-      {:ok, user} = change.(user, %{"sector" => "Capitania", "captaincy" => "Capitania"})
-      assert %User{role: :captain, sector: "Capitania"} = user
+      {:ok, user, []} =
+        change.(user, %{"sector" => "Hardware", "name" => "X", "role" => "captain"})
 
-      {:ok, user} = change.(user, %{"sector" => "Gestão", "name" => "Outro", "role" => "captain"})
-      assert %User{role: :member, sector: "Gestão"} = user
+      assert %User{role: :member, sector: "Hardware"} = user
       assert user.name == ctx.member.name
 
       assert {:error, %Ecto.Changeset{}} = change.(user, %{"sector" => "Capitania"})
       assert {:error, %Ecto.Changeset{}} = change.(user, %{"sector" => "Marketing"})
+    end
+
+    test "só há um capitão por setor: quem estava no cargo vira membro do setor", ctx do
+      attrs = %{"sector" => "Capitania", "captaincy" => "Software"}
+      assert {:ok, user, [replaced]} = Accounts.change_position_by(ctx.captain, ctx.member, attrs)
+      assert %User{role: :sector_head, sector: "Software"} = user
+      assert replaced.id == ctx.head.id
+      assert %User{role: :member, sector: "Software"} = Accounts.get_user(ctx.head.id)
+
+      # salvar de novo o mesmo cargo não tira ninguém
+      assert {:ok, _, []} = Accounts.change_position_by(ctx.captain, user, attrs)
+    end
+
+    test "o capitão geral passa o cargo e fica no setor que escolheu", ctx do
+      attrs = %{
+        "sector" => "Capitania",
+        "captaincy" => "Capitania",
+        "outgoing_sector" => "Gestão"
+      }
+
+      for sector <- [nil, "Capitania", "Marketing"] do
+        wrong = Map.put(attrs, "outgoing_sector", sector)
+        assert {:error, changeset} = Accounts.change_position_by(ctx.captain, ctx.head, wrong)
+        assert %{outgoing_sector: [_]} = errors_on(changeset)
+      end
+
+      assert {:ok, user, [replaced]} = Accounts.change_position_by(ctx.captain, ctx.head, attrs)
+      assert %User{role: :captain, sector: "Capitania"} = user
+      assert %User{role: :member, sector: "Gestão"} = replaced
+      assert replaced.id == ctx.captain.id
+
+      # quem saiu já não manda, mesmo com uma tela antiga aberta
+      assert {:error, :forbidden} = Accounts.change_position_by(ctx.captain, ctx.member, attrs)
+      assert [%{holder: %{id: id}} | _] = Accounts.list_captaincies()
+      assert id == ctx.head.id
+    end
+
+    test "não passa o cargo de capitão geral para quem nunca entrou no site", ctx do
+      {:ok, newcomer, _temp} = Accounts.create_user_by(ctx.captain, new_attrs())
+
+      attrs = %{
+        "sector" => "Capitania",
+        "captaincy" => "Capitania",
+        "outgoing_sector" => "Gestão"
+      }
+
+      assert {:error, changeset} = Accounts.change_position_by(ctx.captain, newcomer, attrs)
+      assert %{role: [message]} = errors_on(changeset)
+      assert message =~ "precisa entrar no site"
+      assert Accounts.get_user(ctx.captain.id).role == :captain
     end
 
     test "mais ninguém troca cargos, e o capitão geral não troca o próprio", ctx do

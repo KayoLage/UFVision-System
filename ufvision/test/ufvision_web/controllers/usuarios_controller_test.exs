@@ -103,14 +103,34 @@ defmodule UfvisionWeb.UsuariosControllerTest do
       conn = login(ctx.conn, ctx.captain)
       html = conn |> get(~p"/usuarios/novo") |> html_response(200)
 
-      for name <- ~w(Gestão Hardware Mecânica Software),
-          do: assert(html =~ ~r/value="#{name}">\s*Capitão #{name}/)
+      for name <- ~w(Gestão Hardware Mecânica),
+          do: assert(html =~ ~r/value="#{name}">\s*Capitão #{name}\s*</)
 
-      assert html =~ ~r/value="Capitania">\s*Capitão Geral/
+      # cargos ocupados não podem ser escolhidos no cadastro
+      assert html =~ ~r/value="Capitania" disabled>\s*Capitão Geral \(hoje: Cap\)/
+      assert html =~ ~r/value="Software" disabled>\s*Capitão Software \(hoje: Chefe Soft\)/
 
-      choice = %{"sector" => "Capitania", "captaincy" => "Software", "email" => ctx.member.email}
+      choice = %{"sector" => "Capitania", "captaincy" => "Gestão", "email" => ctx.member.email}
       html = conn |> recycle() |> post(~p"/usuarios", form(choice)) |> html_response(200)
-      assert html =~ ~r/value="Software" selected>\s*Capitão Software/
+      assert html =~ ~r/value="Gestão" selected>\s*Capitão Gestão/
+    end
+
+    test "passa o cargo de capitão geral e perde o acesso na hora", ctx do
+      conn = login(ctx.conn, ctx.captain)
+
+      for user <- [ctx.captain, ctx.head],
+          do: UfvisionWeb.Endpoint.subscribe("users_sessions:#{user.id}")
+
+      choice = %{"sector" => "Capitania", "captaincy" => "Capitania"}
+      path = ~p"/usuarios/#{ctx.head}/cargo"
+      html = conn |> put(path, usuario: choice) |> html_response(200)
+      assert html =~ "Seu novo setor: escolha em que setor você vai ficar"
+
+      conn = put(conn, path, usuario: Map.put(choice, "outgoing_sector", "Hardware"))
+      assert redirected_to(conn) == "/ponto"
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Cap agora é Membro (Hardware)."
+      for _ <- 1..2, do: assert_receive(%{event: "disconnect"})
+      assert conn |> get(~p"/usuarios") |> redirected_to() == "/ponto"
     end
 
     test "redefine a senha de um membro", %{conn: conn, captain: captain, member: member} do
@@ -181,7 +201,9 @@ defmodule UfvisionWeb.UsuariosControllerTest do
       for id <- [ctx.member.id, ctx.head.id, 0, "abc"] do
         choice = %{"sector" => "Capitania", "captaincy" => "Capitania"}
         assert conn |> get(~p"/usuarios/#{id}/cargo") |> redirected_to() == "/ponto"
-        assert conn |> put(~p"/usuarios/#{id}/cargo", usuario: choice) |> redirected_to() == "/ponto"
+
+        assert conn |> put(~p"/usuarios/#{id}/cargo", usuario: choice) |> redirected_to() ==
+                 "/ponto"
       end
 
       assert Accounts.get_user(ctx.member.id).role == :member

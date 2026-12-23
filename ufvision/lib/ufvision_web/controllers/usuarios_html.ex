@@ -5,21 +5,19 @@ defmodule UfvisionWeb.UsuariosHTML do
 
   embed_templates "usuarios_html/*"
 
-  @labels %{name: "Nome", email: "E-mail", role: "Cargo", sector: "Setor"}
-
-  @doc "Cargos da Capitania: o capitão geral e o de cada setor, como {setor, rótulo}."
-  def captaincies(sectors) do
-    general = Accounts.captaincy()
-
-    [
-      {general, "Capitão Geral"}
-      | for(%{name: name} <- sectors, name != general, do: {name, "Capitão #{name}"})
-    ]
-  end
+  @labels %{
+    name: "Nome",
+    email: "E-mail",
+    role: "Cargo",
+    sector: "Setor",
+    outgoing_sector: "Seu novo setor"
+  }
 
   @doc "Escolha do setor e, na Capitania, do cargo (o formulário leva a classe form-setor)."
   attr :sectors, :list, required: true
+  attr :captaincies, :list, required: true
   attr :params, :map, required: true
+  attr :target, :any, default: nil, doc: "quem vai trocar de cargo; nil no cadastro"
 
   def campos_setor(assigns) do
     ~H"""
@@ -42,19 +40,29 @@ defmodule UfvisionWeb.UsuariosHTML do
       <select id="usuario_captaincy" name="usuario[captaincy]">
         <option value="">Escolha o cargo</option>
         <option
-          :for={{sector, label} <- captaincies(@sectors)}
-          value={sector}
-          selected={@params["captaincy"] == sector}
+          :for={position <- @captaincies}
+          value={position.sector}
+          selected={@params["captaincy"] == position.sector}
+          disabled={is_nil(@target) && position.holder != nil}
         >
-          {label}
+          {position.label}{holder_note(position.holder, @target)}
         </option>
       </select>
       <p class="texto-secundario" style="margin: 6px 0 0;">
-        O Capitão Geral tem acesso a tudo. O de um setor cuida só dos membros e das tarefas dele.
+        <%= if @target do %>
+          Cada cargo é de uma pessoa só: quem estiver nele hoje vira membro do setor.
+        <% else %>
+          Cada cargo é de uma pessoa só. Para substituir alguém, crie a pessoa como membro de um setor
+          e depois use “Alterar cargo” na lista de Membros.
+        <% end %>
       </p>
     </div>
     """
   end
+
+  defp holder_note(nil, _target), do: ""
+  defp holder_note(%{id: id}, %{id: id}), do: " (cargo atual)"
+  defp holder_note(holder, _target), do: " (hoje: #{holder.name})"
 
   def error_messages(%Ecto.Changeset{} = changeset),
     do: UfvisionWeb.FormErrors.messages(changeset, @labels)

@@ -26,6 +26,9 @@ defmodule Ufvision.Release do
   (nem a senha). A conta nasce com `must_change_password`, então a senha das
   variáveis só serve para o primeiro acesso.
 
+  Só existe um capitão geral: com um `ADMIN_EMAIL` ainda sem conta, quem estava no
+  cargo vira membro. É a saída se o capitão geral perder o acesso.
+
   Sem Shell no Render (plano gratuito), este é o jeito de criar a conta inicial.
   Também roda numa release: `bin/ufvision eval "Ufvision.Release.seed_admin()"`.
   """
@@ -75,15 +78,10 @@ defmodule Ufvision.Release do
           name: present(env["ADMIN_NAME"]) || "Capitão",
           email: email,
           password: password,
-          role: :captain,
           sector: present(env["ADMIN_SECTOR"]) || "Capitania"
         }
 
-        %Ufvision.Accounts.User{}
-        |> Ufvision.Accounts.User.registration_changeset(attrs)
-        |> Ecto.Changeset.put_change(:must_change_password, true)
-        |> Ufvision.Repo.insert()
-        |> case do
+        case Ufvision.Accounts.register_captain(attrs) do
           {:ok, user} -> {:ok, :created, user}
           {:error, changeset} -> {:error, changeset}
         end

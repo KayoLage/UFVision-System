@@ -62,16 +62,17 @@ defmodule UfvisionWeb.UsuariosController do
 
   def update_position(conn, %{"id" => raw_id, "usuario" => params}) when is_map(params) do
     with %Accounts.User{} = target <- position_target(conn, raw_id),
-         {:ok, user} <- Accounts.change_position_by(conn.assigns.current_user, target, params) do
-      # As telas abertas da pessoa ainda valem para o cargo antigo.
-      UfvisionWeb.Auth.disconnect_live(user)
+         {:ok, user, replaced} <-
+           Accounts.change_position_by(conn.assigns.current_user, target, params) do
+      # As telas abertas dessas pessoas ainda valem para o cargo antigo.
+      Enum.each([user | replaced], &UfvisionWeb.Auth.disconnect_live/1)
+
+      # Quem passou o cargo de capitão geral adiante já não abre a lista de membros.
+      left? = Enum.any?(replaced, &(&1.id == conn.assigns.current_user.id))
 
       conn
-      |> put_flash(
-        :info,
-        "#{user.name} agora é #{Accounts.role_label(user)} (#{Accounts.sector_label(user)})."
-      )
-      |> redirect(to: ~p"/usuarios")
+      |> put_flash(:info, Enum.map_join([user | replaced], " ", &position_message/1))
+      |> redirect(to: if(left?, do: ~p"/ponto", else: ~p"/usuarios"))
     else
       {:error, %Ecto.Changeset{} = changeset} ->
         render_position(conn, changeset.data, params, changeset)
@@ -84,6 +85,9 @@ defmodule UfvisionWeb.UsuariosController do
   def update_position(conn, _params), do: forbidden(conn)
 
   # ---------------------------------------------------------------- Auxiliares
+
+  defp position_message(user),
+    do: "#{user.name} agora é #{Accounts.role_label(user)} (#{Accounts.sector_label(user)})."
 
   # `nil` para id inválido, inexistente ou de quem não pode ter o cargo trocado.
   defp position_target(conn, raw_id) do
@@ -102,7 +106,8 @@ defmodule UfvisionWeb.UsuariosController do
       target: target,
       params: params,
       changeset: changeset,
-      sectors: Accounts.list_sectors()
+      sectors: Accounts.list_sectors(),
+      captaincies: Accounts.list_captaincies()
     )
   end
 
@@ -120,7 +125,8 @@ defmodule UfvisionWeb.UsuariosController do
       page_title: "Novo membro",
       changeset: changeset,
       params: params,
-      sectors: Accounts.list_sectors()
+      sectors: Accounts.list_sectors(),
+      captaincies: Accounts.list_captaincies()
     )
   end
 

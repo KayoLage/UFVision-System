@@ -162,7 +162,7 @@ defmodule Ufvision.Accounts do
 
   O capitão geral escolhe um dos setores existentes. Na Capitania, `"captaincy"`
   diz o cargo: `"Capitania"` é o capitão geral, e o nome de outro setor, o capitão
-  dele. Nos demais setores, a conta é sempre de membro. O capitão de setor só cria
+  dele, e o cargo precisa estar vago. Nos demais setores, a conta é sempre de membro. O capitão de setor só cria
   MEMBRO do PRÓPRIO setor, não importa o que o formulário envie.
   """
   def create_user_by(%User{} = creator, attrs) when is_map(attrs) do
@@ -175,10 +175,19 @@ defmodule Ufvision.Accounts do
         |> then(&Map.merge(Map.take(&1, @profile_fields), position(&1, creator)))
         |> Map.put("password", temp_password)
 
-      %User{}
-      |> User.registration_changeset(attrs)
-      |> Ecto.Changeset.put_change(:must_change_password, true)
-      |> Repo.insert()
+      Repo.transaction(fn ->
+        lock_positions()
+
+        %User{}
+        |> User.registration_changeset(attrs)
+        |> Ecto.Changeset.put_change(:must_change_password, true)
+        |> validate_vacant()
+        |> Repo.insert()
+        |> case do
+          {:ok, user} -> user
+          {:error, changeset} -> Repo.rollback(changeset)
+        end
+      end)
       |> case do
         {:ok, user} -> {:ok, user, temp_password}
         {:error, changeset} -> {:error, changeset}
@@ -188,18 +197,153 @@ defmodule Ufvision.Accounts do
     end
   end
 
+  # Conta nova só entra em cargo vago; substituir é em `change_position_by/3`.
+  defp validate_vacant(changeset) do
+    role = Ecto.Changeset.get_field(changeset, :role)
+
+    case role && holders(role, Ecto.Changeset.get_field(changeset, :sector)) do
+      [holder | _] ->
+        message = "#{holder.name} já é #{role_label(holder)}"
+        Ecto.Changeset.add_error(changeset, :role, message)
+
+      _ ->
+        changeset
+    end
+  end
+
+  # ---------------------------------------------------- Cargos da Capitania
+  # Só existe UM capitão geral e UM capitão por setor. Toda mudança de cargo passa
+  # por uma trava única no banco, então vale até com duas ao mesmo tempo.
+
+  @doc """
+  Cargos da Capitania, o geral primeiro: `%{sector: _, label: _, holder: user | nil}`.
+  `sector` é o valor de `"captaincy"` nos formulários.
+  """
+  def list_captaincies do
+    general = %{sector: @captaincy, label: "Capitão Geral", holder: List.first(holders(:captain))}
+
+    [
+      general
+      | for %{name: name} <- list_sectors(), name != @captaincy do
+          holder = List.first(holders(:sector_head, name))
+          %{sector: name, label: "Capitão #{name}", holder: holder}
+        end
+    ]
+  end
+
+  defp holders(role, sector \\ nil)
+  defp holders(:member, _sector), do: []
+
+  defp holders(:captain, _sector),
+    do: Repo.all(from u in User, where: u.role == :captain, order_by: u.id)
+
+  defp holders(:sector_head, sector) do
+    Repo.all(
+      from u in User, where: u.role == :sector_head and u.sector == ^sector, order_by: u.id
+    )
+  end
+
+  defp lock_positions,
+    do: Repo.query!("SELECT pg_advisory_xact_lock(hashtext('ufvision.positions'))")
+
+  # Quem estava no cargo de `user` vira membro: do setor que comandava ou, no caso
+  # do capitão geral, de `next_sector`.
+  defp replace_holders(%User{} = user, next_sector) do
+    for holder <- holders(user.role, user.sector), holder.id != user.id do
+      holder
+      |> Ecto.Changeset.change(role: :member, sector: next_sector || holder.sector)
+      |> Repo.update!()
+    end
+  end
+
   @doc """
   Troca o setor e o cargo de `target`, com a mesma escolha do cadastro (`"sector"`
-  e, na Capitania, `"captaincy"`). Só o capitão geral, e nunca o próprio cargo:
-  assim a equipe não fica sem capitão geral.
+  e, na Capitania, `"captaincy"`). Só o capitão geral, e nunca o próprio cargo.
+
+  Se o cargo já é de alguém, é uma SUBSTITUIÇÃO: quem sai vira membro na mesma
+  operação. Para passar o cargo de capitão geral, `"outgoing_sector"` é o setor em
+  que quem sai vai ficar, e `target` precisa já ter entrado no site (senão a equipe
+  poderia ficar sem ninguém com acesso).
+
+  Retorna `{:ok, user, substituídos}`, `{:error, :forbidden}` ou `{:error, changeset}`.
   """
   def change_position_by(%User{} = actor, %User{} = target, attrs) do
-    if can_change_position?(actor, target) do
-      attrs = Map.merge(Map.take(attrs, ["sector"]), position(attrs, actor))
-      target |> User.changeset(attrs) |> Repo.update()
-    else
-      {:error, :forbidden}
+    Repo.transaction(fn ->
+      lock_positions()
+      # O cargo de quem pede pode ter mudado enquanto a trava estava com outra pessoa.
+      [actor, target] = for user <- [actor, target], do: get_user!(user.id)
+      if !can_change_position?(actor, target), do: Repo.rollback(:forbidden)
+
+      changeset =
+        target
+        |> User.changeset(Map.merge(Map.take(attrs, ["sector"]), position(attrs, actor)))
+        |> validate_handover(attrs["outgoing_sector"])
+
+      case Repo.update(changeset) do
+        {:ok, %User{role: :captain} = user} ->
+          {user, replace_holders(user, attrs["outgoing_sector"])}
+
+        {:ok, user} ->
+          {user, replace_holders(user, nil)}
+
+        {:error, changeset} ->
+          Repo.rollback(changeset)
+      end
+    end)
+    |> case do
+      {:ok, {user, replaced}} -> {:ok, user, replaced}
+      {:error, reason} -> {:error, reason}
     end
+  end
+
+  defp validate_handover(changeset, next_sector) do
+    sectors = for %{name: name} <- list_sectors(), name != @captaincy, do: name
+
+    cond do
+      Ecto.Changeset.get_field(changeset, :role) != :captain ->
+        changeset
+
+      changeset.data.must_change_password ->
+        Ecto.Changeset.add_error(
+          changeset,
+          :role,
+          "a pessoa precisa entrar no site e criar a própria senha antes de ser Capitão Geral"
+        )
+
+      next_sector not in sectors ->
+        Ecto.Changeset.add_error(
+          changeset,
+          :outgoing_sector,
+          "escolha em que setor você vai ficar"
+        )
+
+      true ->
+        changeset
+    end
+  end
+
+  @doc """
+  Cria o capitão geral a partir da configuração do servidor (`Ufvision.Release`).
+  Serve para a primeira conta e para recuperar o acesso: se já houver um capitão
+  geral, ele vira membro.
+  """
+  def register_captain(attrs) do
+    Repo.transaction(fn ->
+      lock_positions()
+
+      %User{}
+      |> User.registration_changeset(Map.put(attrs, :role, :captain))
+      |> Ecto.Changeset.put_change(:must_change_password, true)
+      |> Repo.insert()
+      |> case do
+        {:ok, user} ->
+          replace_holders(user, nil)
+          user
+
+        {:error, changeset} ->
+          Repo.rollback(changeset)
+      end
+    end)
   end
 
   def can_change_position?(%User{role: role} = actor, %User{} = target),

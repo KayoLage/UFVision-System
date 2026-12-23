@@ -40,7 +40,7 @@
           </div>
 
           <%= if @current_user.role == :captain do %>
-            <.campos_setor sectors={@sectors} params={@params} />
+            <.campos_setor sectors={@sectors} captaincies={@captaincies} params={@params} />
           <% else %>
             <p class="texto-secundario">
               Será criado como <strong>Membro</strong>
