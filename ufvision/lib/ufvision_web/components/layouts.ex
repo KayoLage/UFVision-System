@@ -227,7 +227,16 @@ defmodule UfvisionWeb.Layouts do
     ~H"""
     <footer class="footer">
       <div class="footer__inner">
-        <span>© UFVision</span>
+        <div class="footer__marca">
+          <%!-- Versão toda em branco, a que o manual da UFV indica para fundo escuro. --%>
+          <img
+            src={~p"/images/ufv-branco.webp"}
+            alt="Universidade Federal de Viçosa"
+            width="76"
+            height="60"
+          />
+          <span>© UFVision</span>
+        </div>
         <%!-- Na área da equipe não há links para as páginas públicas (o membro
              só sai dela clicando em "Sair"). --%>
         <span :if={!@current_user}>

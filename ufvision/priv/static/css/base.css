@@ -605,9 +605,17 @@ p {
 .footer__inner {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 16px;
   flex-wrap: wrap;
   padding: 0 24px;
+}
+
+/* 24px em volta do logo da UFV: a margem livre que o manual da marca pede */
+.footer__marca {
+  display: flex;
+  align-items: center;
+  gap: 24px;
 }
 
 .footer a {
