@@ -235,6 +235,12 @@
   grid-column: 1 / -1;
 }
 
+/* Asterisco vermelho nos campos obrigatórios */
+.contato form .campo:has(:required) label::after {
+  content: " *";
+  color: var(--erro);
+}
+
 .contato form .campo textarea {
   min-height: 80px;
   resize: vertical;
