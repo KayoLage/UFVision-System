@@ -9,6 +9,7 @@ defmodule UfvisionWeb.TarefasLive do
   """
   use UfvisionWeb, :live_view
 
+  import UfvisionWeb.DateTimeField, only: [data: 1, parse_dates: 2]
   import UfvisionWeb.Formatters, only: [format_date: 1]
   import UfvisionWeb.TeamComponents
 
@@ -80,10 +81,12 @@ defmodule UfvisionWeb.TarefasLive do
 
   @impl true
   def handle_event("validate", %{"tarefa" => params}, socket) do
+    params = parse_dates(params, ["due_on"])
     {:noreply, assign_form(socket, Tasks.change_task(socket.assigns.task, params))}
   end
 
   def handle_event("save", %{"tarefa" => params}, socket) do
+    params = parse_dates(params, ["due_on"])
     %{current_user: user, task: task} = socket.assigns
 
     {result, message} =

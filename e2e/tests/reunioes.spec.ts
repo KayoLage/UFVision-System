@@ -14,7 +14,20 @@ test("chefe marca reunião de dois setores, que aparece só para os convidados",
 
   const janela = page.getByRole("dialog");
   await janela.getByLabel("Título").fill(titulo);
-  await janela.getByLabel("Data").fill(amanha);
+  // dd/mm/aaaa, mesmo com o navegador em inglês; as barras entram sozinhas
+  const [ano, mes, dia] = amanha.split("-");
+  const data = janela.getByLabel("Data", { exact: true });
+  await data.pressSequentially(dia + mes + ano.slice(2));
+  await data.blur();
+  await expect(data).toHaveValue(`${dia}/${mes}/${ano}`);
+  // o calendário do navegador preenche o mesmo campo
+  await janela.locator('input[type="date"]').evaluate((el: HTMLInputElement) => {
+    el.value = "2027-03-31";
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await expect(data).toHaveValue("31/03/2027");
+  await data.fill(amanha);
+  await expect(data).toHaveValue(`${dia}/${mes}/${ano}`);
   // 24 h, sem AM/PM: digita só os números, e o ":" entra sozinho
   await janela.getByLabel("Início").pressSequentially("19");
   await janela.getByLabel("Início").blur();

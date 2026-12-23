@@ -1,6 +1,8 @@
 defmodule UfvisionWeb.FaltasHTML do
   use UfvisionWeb, :html
 
+  import UfvisionWeb.DateTimeField, only: [data: 1]
+
   import UfvisionWeb.Formatters
 
   embed_templates "faltas_html/*"

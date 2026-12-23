@@ -199,7 +199,7 @@ defmodule UfvisionWeb.RegistrosControllerTest do
         |> get(~p"/horas/registros/#{entry.id}/editar")
         |> html_response(200)
 
-      assert html =~ ~s(value="2026-12-02")
+      assert html =~ ~s(value="02/12/2026")
       assert html =~ ~s(value="09:00")
       assert html =~ ~s(value="11:00")
     end

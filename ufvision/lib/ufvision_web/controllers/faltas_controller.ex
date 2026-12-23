@@ -8,12 +8,15 @@ defmodule UfvisionWeb.FaltasController do
   use UfvisionWeb, :controller
 
   alias Ufvision.{Absences, Accounts, Clock, Meetings}
+  alias UfvisionWeb.DateTimeField
 
   def index(conn, _params) do
     render_index(conn, Absences.change_justification())
   end
 
   def create(conn, %{"justification" => params}) when is_map(params) do
+    params = DateTimeField.parse_dates(params, ["meeting_date"])
+
     case Absences.create_justification(conn.assigns.current_user, params) do
       {:ok, _justification} ->
         conn

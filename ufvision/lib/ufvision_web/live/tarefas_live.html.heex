@@ -122,12 +122,7 @@
           </div>
           <div class="campo">
             <label for={@form[:due_on].id}>Prazo</label>
-            <input
-              type="date"
-              id={@form[:due_on].id}
-              name={@form[:due_on].name}
-              value={Phoenix.HTML.Form.normalize_value("date", @form[:due_on].value)}
-            />
+            <.data id={@form[:due_on].id} name={@form[:due_on].name} value={@form[:due_on].value} />
           </div>
         </div>
 

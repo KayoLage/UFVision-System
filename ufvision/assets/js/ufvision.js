@@ -251,6 +251,67 @@ function iniciarNumeros() {
 
 // Campos de horário em 24 h (date_time_field.ex): só números, com o ":" sozinho.
 // Na captura, para o LiveView já ler o valor arrumado.
+// Datas em dd/mm/aaaa (campo data, em date_time_field.ex) ----------------
+const isoParaBr = (iso) => iso.replace(/^(\d{4})-(\d\d)-(\d\d)$/, "$3/$2/$1")
+const brParaIso = (br) => br.replace(/^(\d\d)\/(\d\d)\/(\d{4})$/, "$3-$2-$1")
+
+function iniciarDatas() {
+  const campo = (e) => e.target instanceof HTMLInputElement && "data" in e.target.dataset && e.target
+  // O calendário emprestado, dentro do mesmo campo-data
+  const calendario = (e) =>
+    e.target instanceof HTMLInputElement && e.target.matches('.campo-data input[type="date"]')
+
+  const preencher = (el, valor) => {
+    el.value = valor
+    // avisa o LiveView, que senão devolveria o valor antigo ao campo
+    el.dispatchEvent(new Event("input", { bubbles: true }))
+  }
+
+  document.addEventListener(
+    "input",
+    (e) => {
+      if (calendario(e)) return e.stopPropagation() // quem conta é o campo de texto
+      const el = campo(e)
+      if (!el) return
+      const colada = isoParaBr(el.value.trim())
+      const n = colada.replace(/\D/g, "").slice(0, 8)
+      const partes = [n.slice(0, 2), n.slice(2, 4), n.slice(4)].filter(Boolean)
+      const valor = partes.join("/")
+      if (valor !== el.value) el.value = valor
+    },
+    true
+  )
+
+  document.addEventListener(
+    "change",
+    (e) => {
+      if (calendario(e)) {
+        e.stopPropagation()
+        const texto = e.target.closest(".campo-data").querySelector("[data-data]")
+        return preencher(texto, isoParaBr(e.target.value))
+      }
+      const el = campo(e)
+      // "24/12/26" vira "24/12/2026" ao sair do campo
+      if (el && /^\d\d\/\d\d\/\d\d$/.test(el.value)) {
+        preencher(el, el.value.replace(/(\d\d)$/, "20$1"))
+      }
+    },
+    true
+  )
+
+  document.addEventListener("click", (e) => {
+    const caixa = e.target.closest?.("[data-calendario]")?.closest(".campo-data")
+    if (!caixa) return
+    const nativo = caixa.querySelector('input[type="date"]')
+    nativo.value = brParaIso(caixa.querySelector("[data-data]").value)
+    try {
+      nativo.showPicker()
+    } catch {
+      nativo.focus() // navegador antigo
+    }
+  })
+}
+
 function iniciarHorarios() {
   const campo = (e) => e.target instanceof HTMLInputElement && "hora" in e.target.dataset && e.target
 
@@ -289,6 +350,7 @@ function iniciar() {
   iniciarBotoesCopiar()
   iniciarNumeros()
   iniciarHorarios()
+  iniciarDatas()
 }
 
 if (document.readyState === "loading") {

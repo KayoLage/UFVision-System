@@ -2,6 +2,7 @@ defmodule UfvisionWeb.EditaisLive do
   @moduledoc "Onde o capitão geral publica, edita e exclui os editais do processo seletivo."
   use UfvisionWeb, :live_view
 
+  import UfvisionWeb.DateTimeField, only: [data: 1, parse_dates: 2]
   import UfvisionWeb.PageHTML, only: [situacao: 1, periodo: 1]
   import UfvisionWeb.TeamComponents, only: [janela: 1, parse_id: 1]
 
@@ -51,10 +52,12 @@ defmodule UfvisionWeb.EditaisLive do
 
   @impl true
   def handle_event("validate", %{"edital" => params}, socket) do
+    params = parse_dates(params, ["opens_on", "closes_on"])
     {:noreply, assign_form(socket, Recruitment.change_notice(socket.assigns.notice, params))}
   end
 
   def handle_event("save", %{"edital" => params}, socket) do
+    params = parse_dates(params, ["opens_on", "closes_on"])
     %{current_user: user, notice: notice} = socket.assigns
 
     case Recruitment.save_notice(user, notice, params) do
@@ -89,7 +92,6 @@ defmodule UfvisionWeb.EditaisLive do
 
   attr :field, Phoenix.HTML.FormField, required: true
   attr :label, :string, required: true
-  attr :type, :string, default: "text"
   attr :rest, :global, include: ~w(required maxlength placeholder)
 
   defp campo(assigns) do
@@ -97,10 +99,10 @@ defmodule UfvisionWeb.EditaisLive do
     <div class="campo">
       <label for={@field.id}>{@label}</label>
       <input
-        type={@type}
+        type="text"
         id={@field.id}
         name={@field.name}
-        value={Phoenix.HTML.Form.normalize_value(@type, @field.value)}
+        value={Phoenix.HTML.Form.normalize_value("text", @field.value)}
         {@rest}
       />
     </div>
@@ -153,12 +155,22 @@ defmodule UfvisionWeb.EditaisLive do
             required
           />
           <div class="modal__dupla">
-            <.campo field={@form[:opens_on]} label="Abertura das inscrições" type="date" required />
-            <.campo field={@form[:closes_on]} label="Último dia de inscrição" type="date" required />
+            <div
+              :for={
+                {field, label} <- [
+                  {@form[:opens_on], "Abertura das inscrições"},
+                  {@form[:closes_on], "Último dia de inscrição"}
+                ]
+              }
+              class="campo"
+            >
+              <label for={field.id}>{label}</label>
+              <.data id={field.id} name={field.name} value={field.value} required />
+            </div>
           </div>
           <.campo
             field={@form[:notice_url]}
-            label="Link do edital (PDF no Google Drive, por exemplo)"
+            label="Link do edital"
             maxlength="500"
             required
           />

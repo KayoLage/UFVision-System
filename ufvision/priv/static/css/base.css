@@ -715,6 +715,55 @@ p {
   border-color: var(--link);
 }
 
+/* Data: campo de texto com um botão que abre o calendário do navegador */
+.campo-data {
+  position: relative;
+}
+
+.campo-data input[data-data] {
+  padding-right: 48px;
+}
+
+.campo-data__botao {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--texto-suave);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.campo-data__botao:hover {
+  background: var(--superficie-suave);
+  color: var(--titulo);
+}
+
+.campo-data__botao svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Fica invisível atrás do botão: serve só de âncora para o calendário. */
+.campo-data input[type="date"] {
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  width: 38px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .campo textarea {
   min-height: 120px;
   resize: vertical;

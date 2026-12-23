@@ -162,6 +162,21 @@ defmodule UfvisionWeb.TarefasLiveTest do
       assert has_element?(view, "#coluna-Hardware-todo", "Soldar ESC")
     end
 
+    test "o prazo é digitado e mostrado em dd/mm/aaaa", ctx do
+      {:ok, view, _} = ctx.conn |> login(ctx.head) |> live(~p"/tarefas/nova")
+      wrong = %{title: "Voo", due_on: "31/02/2027"}
+
+      assert view |> form("#form-tarefa", tarefa: wrong) |> render_submit() =~
+               "Prazo: valor inválido"
+
+      assert has_element?(view, "#form-tarefa input[value='31/02/2027']")
+
+      view |> form("#form-tarefa", tarefa: %{due_on: "28/02/2027"}) |> render_submit()
+      assert [%{due_on: ~D[2027-02-28]} = task] = Tasks.list_tasks("Software")
+      {:ok, view, _} = live(ctx.conn |> login(ctx.head), ~p"/tarefas/#{task}")
+      assert has_element?(view, "#form-tarefa input[value='28/02/2027']")
+    end
+
     test "trocar o setor troca os possíveis responsáveis", ctx do
       {:ok, view, _} = ctx.conn |> login(ctx.captain) |> live(~p"/tarefas/nova?setor=Hardware")
       refute has_element?(view, "#form-tarefa option", "Ana Souza")

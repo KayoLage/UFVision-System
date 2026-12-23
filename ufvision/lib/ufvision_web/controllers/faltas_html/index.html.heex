@@ -28,8 +28,7 @@
               <label for={f[:meeting_date].id}>
                 Data da reunião{if @meetings != [], do: " (só se ela não estiver na lista)"}
               </label>
-              <input
-                type="date"
+              <.data
                 id={f[:meeting_date].id}
                 name={f[:meeting_date].name}
                 value={f[:meeting_date].value}
