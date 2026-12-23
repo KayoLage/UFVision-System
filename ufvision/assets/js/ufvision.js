@@ -341,6 +341,15 @@ function iniciarHorarios() {
   )
 }
 
+// Os dois olhos da Home piscam juntos. O navegador pode começar uma animação
+// alguns quadros depois da outra, e numa piscada isso aparece.
+function iniciarPiscada() {
+  const piscadas = (document.getAnimations?.() ?? []).filter((a) => /-pisca$/.test(a.animationName))
+  Promise.all(piscadas.map((a) => a.ready))
+    .then(() => piscadas.forEach((a) => (a.startTime = piscadas[0].startTime)))
+    .catch(() => {}) // animação cancelada: não há o que acertar
+}
+
 function iniciar() {
   iniciarTema()
   iniciarMenu()
@@ -351,6 +360,7 @@ function iniciar() {
   iniciarNumeros()
   iniciarHorarios()
   iniciarDatas()
+  iniciarPiscada()
 }
 
 if (document.readyState === "loading") {

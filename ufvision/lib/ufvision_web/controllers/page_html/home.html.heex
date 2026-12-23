@@ -17,11 +17,25 @@
           <.link href={~p"/sobre"} class="btn btn--contorno">Conheça a equipe</.link>
         </div>
       </div>
-      <img
-        src={~p"/images/LogoGreen.png"}
-        alt="Jacaré, mascote do UFVision"
-        class="hero__logo logo-tema"
-      />
+      <div class="hero__logo">
+        <img src={~p"/images/LogoGreen.png"} alt="Jacaré, mascote do UFVision" />
+        <%!-- O olho é um recorte na imagem. A pálpebra desce por cima dele, na mesma
+             escala da imagem (2160 x 2160), e só aparece dentro do recorte. --%>
+        <svg viewBox="0 0 2160 2160" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="jacare-olho"><path d="M908 980 1003 808 1262 831V838Z" /></clipPath>
+          </defs>
+          <g clip-path="url(#jacare-olho)">
+            <g class="hero__palpebra">
+              <path d="M880 1000 990 790H1290V835Z" fill="#fff" />
+              <path
+                d="M921 971C1010 900 1130 848 1242 838L1081 901Z"
+                fill="#173a1c"
+              />
+            </g>
+          </g>
+        </svg>
+      </div>
     </div>
   </section>
 

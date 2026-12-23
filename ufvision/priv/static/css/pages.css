@@ -68,10 +68,28 @@
 }
 
 /* O jacaré é verde-escuro: aqui fica branco (mesma imagem) e paira como o drone. */
-.hero .hero__logo {
+.hero__logo {
+  position: relative;
   width: clamp(180px, 30vw, 360px);
-  filter: brightness(0) invert(1) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
   animation: hero-paira 6s ease-in-out infinite;
+}
+
+.hero__logo img {
+  display: block;
+  width: 100%;
+  filter: brightness(0) invert(1) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
+}
+
+.hero__logo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Aberta: recolhida acima do recorte do olho (medidas na escala do SVG). */
+.hero__palpebra {
+  transform: translateY(-200px);
 }
 
 @keyframes hero-paira {
@@ -103,9 +121,15 @@
   color: var(--verde-jacare);
 }
 
-/* O olho pisca de vez em quando. */
-.hero .marca__olho {
+/* O olho da marca e o do jacaré piscam juntos, de vez em quando (iniciarPiscada,
+   em ufvision.js, acerta os dois no mesmo instante). */
+.hero .marca__olho,
+.hero__palpebra {
   animation: olho-pisca 6s 2s infinite;
+}
+
+.hero__palpebra {
+  animation-name: palpebra-pisca;
 }
 
 @keyframes olho-pisca {
@@ -119,10 +143,22 @@
   }
 }
 
+@keyframes palpebra-pisca {
+  0%,
+  94%,
+  100% {
+    transform: translateY(-200px);
+  }
+  97% {
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero::before,
-  .hero .hero__logo,
-  .hero .marca__olho {
+  .hero__logo,
+  .hero .marca__olho,
+  .hero__palpebra {
     animation: none;
   }
 }

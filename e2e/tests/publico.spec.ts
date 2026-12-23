@@ -150,3 +150,18 @@ test.describe("Páginas públicas", () => {
     });
   });
 });
+
+test("o jacaré e o olho da marca piscam no mesmo instante", async ({ page }) => {
+  // os testes rodam com as animações desligadas (playwright.config.ts)
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const inicios = () =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => /-pisca$/.test((a as CSSAnimation).animationName))
+        .map((a) => a.startTime),
+    );
+  await expect.poll(async () => new Set(await inicios()).size).toBe(1);
+  expect(await inicios()).toHaveLength(2);
+});
