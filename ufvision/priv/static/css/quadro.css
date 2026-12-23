@@ -303,16 +303,24 @@ button.setor-card__resumo:focus-visible {
   font-size: 0.85rem;
 }
 
-/* A lista ocupa a coluna toda: soltar em qualquer altura funciona. */
+/* A lista ocupa a coluna toda: soltar em qualquer altura funciona. Passando da
+   altura máxima ela rola, para as concluídas não esticarem o quadro. */
 .coluna__lista {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-height: 96px;
-  margin: 0;
-  padding: 0;
+  max-height: 520px;
+  margin: 0 -6px;
+  padding: 2px 6px 4px; /* espaço para a sombra e o foco dos cartões */
+  overflow-y: auto;
+  scrollbar-width: thin;
   list-style: none;
+}
+
+.coluna__lista > * {
+  flex-shrink: 0;
 }
 
 .coluna__lista:not(:has(.tarefa))::before {
