@@ -597,7 +597,7 @@ p {
 .footer {
   background: var(--footer-fundo);
   color: var(--verde-claro);
-  padding: 28px 0;
+  padding: 20px 0;
   font-size: 0.9rem;
 }
 
@@ -610,11 +610,32 @@ p {
   padding: 0 24px;
 }
 
-/* 24px em volta do logo da UFV: a margem livre que o manual da marca pede */
-.footer__marca {
+.footer__logos {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 12px;
+  color: #fff;
+  font-size: 1.6rem;
+}
+
+/* O traço junta os dois logos num conjunto só */
+.footer__ufv {
+  margin-left: 6px;
+  padding-left: 18px;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Telas menores: só o jacaré e a UFV, para a barra não ganhar mais uma linha */
+@media (max-width: 960px) {
+  .footer__logos .marca__letras,
+  .footer__logos .marca__olho {
+    display: none;
+  }
+
+  .footer__ufv {
+    margin-left: 0;
+    padding-left: 16px;
+  }
 }
 
 .footer a {

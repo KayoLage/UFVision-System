@@ -230,15 +230,18 @@ defmodule UfvisionWeb.Layouts do
     ~H"""
     <footer class="footer">
       <div class="footer__inner">
-        <div class="footer__marca">
-          <%!-- Versão toda em branco, a que o manual da UFV indica para fundo escuro. --%>
+        <div class="footer__logos">
+          <img src={~p"/images/LogoLight.png"} alt="" height="38" />
+          <.marca id="rodape" />
+          <%!-- Versão horizontal toda em branco: a que o manual da UFV indica para fundo
+               escuro. 38px (1 cm) é a menor altura que ele permite. --%>
           <img
             src={~p"/images/ufv-branco.webp"}
             alt="Universidade Federal de Viçosa"
-            width="76"
-            height="60"
+            class="footer__ufv"
+            width="219"
+            height="38"
           />
-          <span>© UFVision</span>
         </div>
         <%!-- Na área da equipe não há links para as páginas públicas (o membro
              só sai dela clicando em "Sair"). --%>
