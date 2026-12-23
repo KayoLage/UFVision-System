@@ -3,6 +3,8 @@ defmodule Ufvision.Tasks.Task do
   use Ecto.Schema
   import Ecto.Changeset
 
+  alias Ufvision.{Clock, DateLimits}
+
   @statuses [:todo, :doing, :done]
 
   schema "tasks" do
@@ -25,7 +27,7 @@ defmodule Ufvision.Tasks.Task do
   def statuses, do: @statuses
 
   @doc "Dados do formulário. Quem criou e a posição vêm do servidor, nunca daqui."
-  def changeset(task, attrs) do
+  def changeset(task, attrs, today \\ Clock.today()) do
     task
     |> cast(attrs, [:title, :description, :due_on, :sector, :assignee_id])
     |> update_change(:title, &trim/1)
@@ -33,6 +35,7 @@ defmodule Ufvision.Tasks.Task do
     |> validate_length(:title, min: 3, message: "use pelo menos 3 caracteres")
     |> validate_length(:title, max: 120, message: "use no máximo 120 caracteres")
     |> validate_length(:description, max: 2000, message: "use no máximo 2000 caracteres")
+    |> DateLimits.validate_from_today(:due_on, today)
     |> foreign_key_constraint(:sector, message: "não existe")
     |> foreign_key_constraint(:assignee_id, message: "não existe")
   end

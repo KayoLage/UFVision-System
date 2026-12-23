@@ -165,7 +165,13 @@ defmodule UfvisionWeb.EditaisLive do
               class="campo"
             >
               <label for={field.id}>{label}</label>
-              <.data id={field.id} name={field.name} value={field.value} required />
+              <.data
+                id={field.id}
+                name={field.name}
+                value={field.value}
+                min={Date.to_iso8601(Ufvision.Clock.today())}
+                required
+              />
             </div>
           </div>
           <.campo

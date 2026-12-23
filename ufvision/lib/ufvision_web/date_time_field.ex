@@ -13,6 +13,7 @@ defmodule UfvisionWeb.DateTimeField do
   attr :id, :string, required: true
   attr :name, :string, required: true
   attr :value, :any, required: true
+  attr :min, :string, default: nil, doc: "menor data do calendário (AAAA-MM-DD)"
   attr :max, :string, default: nil, doc: "maior data do calendário (AAAA-MM-DD)"
   attr :required, :boolean, default: false
 
@@ -47,7 +48,7 @@ defmodule UfvisionWeb.DateTimeField do
         </svg>
       </button>
       <%!-- Só empresta o calendário: sem nome, não vai no formulário. --%>
-      <input type="date" max={@max} tabindex="-1" aria-hidden="true" />
+      <input type="date" min={@min} max={@max} tabindex="-1" aria-hidden="true" />
     </div>
     """
   end
@@ -55,7 +56,8 @@ defmodule UfvisionWeb.DateTimeField do
   attr :field, Phoenix.HTML.FormField, required: true
   attr :data, :string, default: "Data", doc: "rótulo da data"
   attr :hora, :string, default: "Horário", doc: "rótulo da hora"
-  attr :max, :string, default: nil, doc: "maior data aceita (AAAA-MM-DD)"
+  attr :min, :string, default: nil, doc: "menor data do calendário (AAAA-MM-DD)"
+  attr :max, :string, default: nil, doc: "maior data do calendário (AAAA-MM-DD)"
 
   def data_hora(assigns) do
     {date, time} = split(assigns.field.value)
@@ -64,7 +66,14 @@ defmodule UfvisionWeb.DateTimeField do
     ~H"""
     <div class="campo">
       <label for={"#{@field.id}_data"}>{@data}</label>
-      <.data id={"#{@field.id}_data"} name={"#{@field.name}[data]"} value={@date} max={@max} required />
+      <.data
+        id={"#{@field.id}_data"}
+        name={"#{@field.name}[data]"}
+        value={@date}
+        min={@min}
+        max={@max}
+        required
+      />
     </div>
     <div class="campo">
       <label for={"#{@field.id}_hora"}>{@hora}</label>

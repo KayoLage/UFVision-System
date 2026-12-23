@@ -14,7 +14,7 @@ defmodule Ufvision.Tasks do
   """
   import Ecto.Query, warn: false
 
-  alias Ufvision.{Accounts, Repo}
+  alias Ufvision.{Accounts, Clock, Repo}
   alias Ufvision.Accounts.User
   alias Ufvision.Tasks.Task
 
@@ -56,19 +56,19 @@ defmodule Ufvision.Tasks do
   Cria uma tarefa no fim da coluna "A fazer". O setor escolhido
   só vale se a pessoa participa dele; senão, a tarefa vai para o setor dela.
   """
-  def create_task(%User{} = actor, attrs) do
+  def create_task(%User{} = actor, attrs, today \\ Clock.today()) do
     %Task{creator_id: actor.id, position: next_position(:todo)}
-    |> Task.changeset(restrict_sector(attrs, actor))
+    |> Task.changeset(restrict_sector(attrs, actor), today)
     |> validate_assignee()
     |> Repo.insert()
     |> notify()
   end
 
   @doc "Edita a tarefa. `{:error, :forbidden}` para quem não gerencia o setor dela."
-  def update_task(%User{} = actor, %Task{} = task, attrs) do
+  def update_task(%User{} = actor, %Task{} = task, attrs, today \\ Clock.today()) do
     if can_manage?(actor, task.sector) do
       task
-      |> Task.changeset(restrict_sector(attrs, actor))
+      |> Task.changeset(restrict_sector(attrs, actor), today)
       |> validate_assignee()
       |> Repo.update(stale_error_field: :title, stale_error_message: "a tarefa foi excluída")
       |> notify()

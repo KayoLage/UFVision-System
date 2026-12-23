@@ -40,10 +40,10 @@ defmodule Ufvision.Recruitment do
   def change_notice(%Notice{} = notice, attrs \\ %{}), do: Notice.changeset(notice, attrs)
 
   @doc "Publica um edital novo ou salva as mudanças de um que já existe."
-  def save_notice(%User{} = user, %Notice{} = notice, attrs) do
+  def save_notice(%User{} = user, %Notice{} = notice, attrs, today \\ Clock.today()) do
     if can_manage?(user) do
       notice
-      |> Notice.changeset(attrs)
+      |> Notice.changeset(attrs, today)
       |> Repo.insert_or_update(
         stale_error_field: :title,
         stale_error_message: "o edital foi excluído"

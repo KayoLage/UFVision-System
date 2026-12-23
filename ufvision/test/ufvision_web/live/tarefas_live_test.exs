@@ -4,7 +4,7 @@ defmodule UfvisionWeb.TarefasLiveTest do
   import Phoenix.LiveViewTest
   import Ufvision.AccountsFixtures
 
-  alias Ufvision.{Accounts, Tasks}
+  alias Ufvision.{Accounts, Clock, Tasks}
 
   setup do
     %{
@@ -39,13 +39,21 @@ defmodule UfvisionWeb.TarefasLiveTest do
     end
 
     # O WebSocket não passa pelos plugs: a tranca precisa valer sozinha.
-    test "on_mount barra a conexão sem login e com senha provisória", ctx do
-      {:ok, reset, _temp} = Accounts.reset_password_by(ctx.head, ctx.member)
+    test "on_mount barra a conexão sem login, vencida e com senha provisória", ctx do
+      valid = build_conn() |> login(ctx.outsider) |> get_session()
+      {:ok, reset, temp} = Accounts.reset_password_by(ctx.head, ctx.member)
+
+      provisional =
+        build_conn()
+        |> post(~p"/sessions", session: %{email: reset.email, password: temp})
+        |> get_session()
 
       for {session, to} <- [
             {%{}, "/sessions/new"},
-            {%{"user_id" => 0}, "/sessions/new"},
-            {%{"user_id" => reset.id}, "/conta/senha"}
+            {%{"user_id" => ctx.outsider.id}, "/sessions/new"},
+            {%{valid | "user_id" => 0}, "/sessions/new"},
+            {%{valid | "logged_in_at" => valid["logged_in_at"] - 12 * 3600}, "/sessions/new"},
+            {provisional, "/conta/senha"}
           ] do
         assert {:halt, %{redirected: {:redirect, %{to: ^to}}}} =
                  UfvisionWeb.Auth.on_mount(
@@ -95,7 +103,8 @@ defmodule UfvisionWeb.TarefasLiveTest do
     test "o resumo conta por andamento e avisa das atrasadas", ctx do
       task = task_fixture(ctx.member, "Pronta")
       {:ok, _} = Tasks.move_task(ctx.member, task.id, :done)
-      {:ok, _} = Tasks.create_task(ctx.member, %{"title" => "Velha", "due_on" => "2020-01-31"})
+      old = %{"title" => "Velha", "due_on" => "2020-01-31"}
+      {:ok, _} = Tasks.create_task(ctx.member, old, ~D[2020-01-01])
       {:ok, view, _} = ctx.conn |> login(ctx.member) |> live(~p"/tarefas")
 
       for text <- ["1 a fazer", "0 em andamento", "1 atrasada", "1 de 2 concluídas"] do
@@ -141,13 +150,24 @@ defmodule UfvisionWeb.TarefasLiveTest do
       html =
         view
         |> form("#form-tarefa",
-          tarefa: %{title: "Soldar ESC", assignee_id: ctx.member.id, due_on: "2020-01-31"}
+          tarefa: %{title: "Soldar ESC", assignee_id: ctx.member.id, due_on: "31/01/2020"}
+        )
+        |> render_submit()
+
+      assert html =~ "Prazo: não pode ser antes de hoje"
+
+      due_on = Clock.today() |> Date.add(5) |> Calendar.strftime("%d/%m/%Y")
+
+      html =
+        view
+        |> form("#form-tarefa",
+          tarefa: %{title: "Soldar ESC", assignee_id: ctx.member.id, due_on: due_on}
         )
         |> render_submit()
 
       assert html =~ "Tarefa criada."
       assert html =~ "Soldar ESC"
-      assert html =~ "Atrasada · 31/01/2020"
+      assert html =~ due_on
       assert html =~ "AS"
       refute has_element?(view, "#modal-tarefa")
     end
@@ -175,6 +195,8 @@ defmodule UfvisionWeb.TarefasLiveTest do
 
     test "o prazo é digitado e mostrado em dd/mm/aaaa", ctx do
       {:ok, view, _} = ctx.conn |> login(ctx.head) |> live(~p"/tarefas/nova")
+      due_on = Date.add(Clock.today(), 40)
+      typed = Calendar.strftime(due_on, "%d/%m/%Y")
       wrong = %{title: "Voo", due_on: "31/02/2027"}
 
       assert view |> form("#form-tarefa", tarefa: wrong) |> render_submit() =~
@@ -182,10 +204,10 @@ defmodule UfvisionWeb.TarefasLiveTest do
 
       assert has_element?(view, "#form-tarefa input[value='31/02/2027']")
 
-      view |> form("#form-tarefa", tarefa: %{due_on: "28/02/2027"}) |> render_submit()
-      assert [%{due_on: ~D[2027-02-28]} = task] = Tasks.list_tasks("Software")
+      view |> form("#form-tarefa", tarefa: %{due_on: typed}) |> render_submit()
+      assert [%{due_on: ^due_on} = task] = Tasks.list_tasks("Software")
       {:ok, view, _} = live(ctx.conn |> login(ctx.head), ~p"/tarefas/#{task}")
-      assert has_element?(view, "#form-tarefa input[value='28/02/2027']")
+      assert has_element?(view, "#form-tarefa input[value='#{typed}']")
     end
 
     test "trocar o setor troca os possíveis responsáveis", ctx do

@@ -7,13 +7,13 @@ defmodule Ufvision.Attendance.EntryForm do
   conversão para UTC acontece em `Ufvision.Attendance`.
 
   Regras: a justificativa é obrigatória (10+ caracteres); entrada e saída não
-  podem estar no futuro; a saída vem depois da entrada; e a visita não pode
+  podem estar no futuro nem a mais de 2 anos; a saída vem depois da entrada; e a visita não pode
   passar de #{24}h (evita erro de digitação, como o dia errado).
   """
   use Ecto.Schema
   import Ecto.Changeset
 
-  alias Ufvision.Clock
+  alias Ufvision.{Clock, DateLimits}
 
   @max_hours 24
 
@@ -34,6 +34,8 @@ defmodule Ufvision.Attendance.EntryForm do
     |> validate_length(:reason, max: 1000, message: "use no máximo 1000 caracteres")
     |> validate_not_in_future(:clock_in, now)
     |> validate_not_in_future(:clock_out, now)
+    |> DateLimits.validate_near(:clock_in, Clock.today(now))
+    |> DateLimits.validate_near(:clock_out, Clock.today(now))
     |> validate_order()
   end
 

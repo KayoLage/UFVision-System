@@ -54,7 +54,11 @@
           />
         </div>
         <div class="modal__dupla">
-          <.data_hora field={@form[:starts_at_local]} hora="Horário Início (Brasília)" />
+          <.data_hora
+            field={@form[:starts_at_local]}
+            hora="Horário Início (Brasília)"
+            min={Date.to_iso8601(Ufvision.Clock.today())}
+          />
           <div class="campo">
             <label for={@form[:duration_minutes].id}>Duração</label>
             <select id={@form[:duration_minutes].id} name={@form[:duration_minutes].name}>

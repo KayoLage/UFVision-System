@@ -10,7 +10,7 @@ defmodule Ufvision.Meetings.Meeting do
   import Ecto.Changeset
 
   alias Ufvision.Accounts.{Sector, User}
-  alias Ufvision.{Clock, WebLink}
+  alias Ufvision.{Clock, DateLimits, WebLink}
 
   schema "meetings" do
     field :title, :string
@@ -71,6 +71,7 @@ defmodule Ufvision.Meetings.Meeting do
     |> validate_sectors()
     |> validate_place()
     |> put_starts_at(now)
+    |> DateLimits.validate_near(:starts_at_local, Clock.today(now))
   end
 
   defp validate_sectors(changeset) do

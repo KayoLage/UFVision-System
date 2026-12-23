@@ -122,7 +122,12 @@
           </div>
           <div class="campo">
             <label for={@form[:due_on].id}>Prazo</label>
-            <.data id={@form[:due_on].id} name={@form[:due_on].name} value={@form[:due_on].value} />
+            <.data
+              id={@form[:due_on].id}
+              name={@form[:due_on].name}
+              value={@form[:due_on].value}
+              min={Date.to_iso8601(@today)}
+            />
           </div>
         </div>
 

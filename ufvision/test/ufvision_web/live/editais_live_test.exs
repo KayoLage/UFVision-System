@@ -4,7 +4,7 @@ defmodule UfvisionWeb.EditaisLiveTest do
   import Phoenix.LiveViewTest
   import Ufvision.AccountsFixtures
 
-  alias Ufvision.{Clock, Recruitment}
+  alias Ufvision.{Clock, Recruitment, Repo}
   alias Ufvision.Recruitment.Notice
 
   defp login(conn, user) do
@@ -42,6 +42,9 @@ defmodule UfvisionWeb.EditaisLiveTest do
     assert view |> form("#form-edital", edital: wrong) |> render_submit() =~
              "Link do edital: deve"
 
+    assert view |> form("#form-edital", edital: attrs(-10, -1)) |> render_submit() =~
+             "Encerramento: não pode ser antes de hoje"
+
     assert view |> form("#form-edital", edital: attrs(0, 10)) |> render_submit() =~ "publicado"
 
     html = build_conn() |> get(~p"/processo-seletivo") |> html_response(200)
@@ -61,7 +64,11 @@ defmodule UfvisionWeb.EditaisLiveTest do
     assert html =~ "Em breve"
     refute html =~ "Fazer inscrição"
 
-    {:ok, _} = Recruitment.save_notice(ctx.captain, notice, attrs(-10, -1))
+    # o tempo passou: hoje já é depois do último dia
+    notice
+    |> Ecto.Changeset.change(Map.take(attrs(-10, -1), [:opens_on, :closes_on]))
+    |> Repo.update!()
+
     html = ctx.conn |> get(~p"/processo-seletivo") |> html_response(200)
     assert html =~ "Não temos processo seletivo aberto"
     assert html =~ "Editais anteriores"
