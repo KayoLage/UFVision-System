@@ -88,6 +88,5 @@ No GitHub Actions os dois rodam a cada commit; o deploy no Render só acontece s
 ```
 ├── ufvision/     Aplicação Phoenix (front-end + back-end) — ver ufvision/README.md
 ├── e2e/          Testes end-to-end (Playwright)
-└── front-end/    Protótipo estático inicial (HTML/CSS/JS com dados simulados em localStorage),
-                  mantido como referência; o site atual é o da pasta ufvision/
+└── docs/         Proposta do projeto final (INF 321) e paleta de cores (PDF)
 ```
