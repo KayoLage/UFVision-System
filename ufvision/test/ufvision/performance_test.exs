@@ -34,22 +34,48 @@ defmodule Ufvision.PerformanceTest do
     }
   end
 
-  test "separa por semana de Brasília e deixa de fora o que é anterior", ctx do
+  defp report(user, period), do: elem(Performance.report(user, user.id, period, @now), 1)
+
+  test "a semana vai de domingo a sábado, em dias de Brasília", ctx do
     # sábado 23h30 em Brasília, já domingo em UTC: ainda é a semana anterior
     delivered(ctx.member, ~U[2026-12-13 02:30:00Z])
     delivered(ctx.member, ~U[2026-12-13 03:30:00Z])
-    delivered(ctx.member, ~U[2026-12-06 02:59:59Z])
-    visit(ctx.member, ~U[2026-12-07 12:00:00Z], 3)
     visit(ctx.member, ~U[2026-12-15 12:00:00Z], 2)
 
-    {:ok, report} = Performance.report(ctx.member, ctx.member.id, 2, @now)
+    report = report(ctx.member, :week)
+    assert report.unit == :day and report.tasks == 1 and report.hours == 2.0
+    assert Enum.map(report.buckets, & &1.tasks) == [1, 0, 0, 0, 0, 0, 0]
+    assert Enum.map(report.buckets, & &1.hours) == [0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0]
+    assert hd(report.buckets).start == ~D[2026-12-13]
+  end
 
-    assert [
-             %{start: ~D[2026-12-06], tasks: 1, hours: 3.0},
-             %{start: ~D[2026-12-13], tasks: 1, hours: 2.0}
-           ] = report.weeks
+  test "mês por dia, semestre por semana e ano por mês, sem o que é anterior", ctx do
+    for day <- ~w(2025-12-31 2026-01-01 2026-06-21 2026-11-30 2026-12-01),
+        do: delivered(ctx.member, DateTime.new!(Date.from_iso8601!(day), ~T[15:00:00]))
 
-    assert report.tasks == 2 and report.hours == 5.0
+    month = report(ctx.member, :month)
+    assert {month.unit, length(month.buckets), month.tasks} == {:day, 31, 1}
+
+    semester = report(ctx.member, :semester)
+    assert {semester.unit, length(semester.buckets), semester.tasks} == {:week, 26, 3}
+    assert %{start: ~D[2026-06-21], finish: ~D[2026-06-27], tasks: 1} = hd(semester.buckets)
+
+    year = report(ctx.member, :year)
+    assert {year.unit, length(year.buckets), year.tasks} == {:month, 12, 4}
+    assert %{start: ~D[2026-12-01], finish: ~D[2026-12-31]} = List.last(year.buckets)
+  end
+
+  test "tudo começa na primeira entrega, e vira por ano quando é muito tempo", ctx do
+    assert [%{start: ~D[2026-12-01], tasks: 0}] = report(ctx.member, :all).buckets
+
+    visit(ctx.member, ~U[2026-09-10 12:00:00Z], 1)
+
+    assert %{unit: :month, buckets: [%{start: ~D[2026-09-01]}, _, _, _]} =
+             report(ctx.member, :all)
+
+    delivered(ctx.member, ~U[2022-05-01 12:00:00Z])
+    assert %{unit: :year, tasks: 1, buckets: buckets} = report(ctx.member, :all)
+    assert Enum.map(buckets, & &1.start.year) == [2022, 2023, 2024, 2025, 2026]
   end
 
   test "no prazo: o próprio dia do prazo ainda conta", ctx do
@@ -57,7 +83,7 @@ defmodule Ufvision.PerformanceTest do
     delivered(ctx.member, ~U[2026-12-16 12:00:00Z], ~D[2026-12-15])
     delivered(ctx.member, ~U[2026-12-16 12:00:00Z])
 
-    {:ok, report} = Performance.report(ctx.member, ctx.member.id, 4, @now)
+    {:ok, report} = Performance.report(ctx.member, ctx.member.id, :week, @now)
     assert {report.on_time, report.with_deadline, report.tasks} == {1, 2, 3}
   end
 
@@ -66,13 +92,15 @@ defmodule Ufvision.PerformanceTest do
     delivered(ctx.other, @now)
     visit(ctx.other, ~U[2026-12-15 12:00:00Z], 4)
 
-    {:ok, team} = Performance.report(ctx.member, :team, 4, @now)
+    {:ok, team} = Performance.report(ctx.member, :team, :week, @now)
     assert team.tasks == 2 and team.hours == 4.0
     assert %{tasks: 1, hours: nil} = Enum.find(team.sectors, &(&1.name == "Mecânica"))
-    assert {:error, :forbidden} = Performance.report(ctx.member, ctx.other.id, 4, @now)
+    assert {:error, :forbidden} = Performance.report(ctx.member, ctx.other.id, :week, @now)
 
-    {:ok, team} = Performance.report(ctx.head, :team, 4, @now)
+    {:ok, team} = Performance.report(ctx.head, :team, :week, @now)
     assert %{hours: 4.0} = Enum.find(team.sectors, &(&1.name == "Mecânica"))
-    assert {:ok, %{tasks: 1, hours: 4.0}} = Performance.report(ctx.head, ctx.other.id, 4, @now)
+
+    assert {:ok, %{tasks: 1, hours: 4.0}} =
+             Performance.report(ctx.head, ctx.other.id, :week, @now)
   end
 end

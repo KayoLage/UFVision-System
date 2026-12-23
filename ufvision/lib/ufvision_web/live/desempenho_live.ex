@@ -1,19 +1,26 @@
 defmodule UfvisionWeb.DesempenhoLive do
   @moduledoc """
-  Gráficos de entregas por semana (tarefas e horas na sede), da pessoa ou da
+  Gráficos de entregas (tarefas e horas na sede), da pessoa ou da
   equipe. Quem pode ver o quê vive em `Ufvision.Performance`. Os gráficos são HTML
   e CSS, sem biblioteca.
 
-  `?ver=` é `eu`, `equipe` ou o id de uma pessoa; `?semanas=`, o período.
+  `?ver=` é `eu`, `equipe` ou o id de uma pessoa; `?periodo=`, o período.
   """
   use UfvisionWeb, :live_view
 
-  import UfvisionWeb.Formatters, only: [format_hours: 1]
+  import UfvisionWeb.Formatters, only: [format_hours: 1, month_abbr: 1, weekday_abbr: 1]
   import UfvisionWeb.TeamComponents, only: [parse_id: 1]
 
   alias Ufvision.{Accounts, Performance, Tasks}
 
-  @periods [4, 12, 26]
+  @periods [
+    {:week, "semana", "Semana"},
+    {:month, "mes", "Mês"},
+    {:semester, "semestre", "Semestre"},
+    {:year, "ano", "Ano"},
+    {:all, "tudo", "Tudo"}
+  ]
+  @units %{day: "dia", week: "semana", month: "mês", year: "ano"}
 
   @impl true
   def mount(_params, _session, socket) do
@@ -31,15 +38,16 @@ defmodule UfvisionWeb.DesempenhoLive do
 
   @impl true
   def handle_params(params, _uri, socket) do
-    weeks = Enum.find(@periods, 12, &(to_string(&1) == params["semanas"]))
+    {period, _, _} =
+      Enum.find(@periods, {:semester, nil, nil}, &(elem(&1, 1) == params["periodo"]))
 
     {:noreply,
-     socket |> assign(weeks: weeks, scope: parse_scope(params["ver"], socket)) |> load()}
+     socket |> assign(period: period, scope: parse_scope(params["ver"], socket)) |> load()}
   end
 
   @impl true
   def handle_event("person", %{"ver" => ver}, socket),
-    do: {:noreply, push_patch(socket, to: page_path(ver, socket.assigns.weeks))}
+    do: {:noreply, push_patch(socket, to: page_path(ver, socket.assigns.period))}
 
   @impl true
   def handle_info(:tasks_changed, socket), do: {:noreply, load(socket)}
@@ -56,14 +64,17 @@ defmodule UfvisionWeb.DesempenhoLive do
   end
 
   defp load(socket) do
-    %{current_user: user, scope: scope, weeks: weeks} = socket.assigns
-    {:ok, report} = Performance.report(user, scope, weeks)
-    assign(socket, report: report)
+    %{current_user: user, scope: scope, period: period} = socket.assigns
+    {:ok, report} = Performance.report(user, scope, period)
+    assign(socket, report: report, unit: @units[report.unit])
   end
 
   # ------------------------------------------------------------- Para o template
 
-  defp page_path(ver, weeks), do: ~p"/desempenho?#{[ver: ver, semanas: weeks]}"
+  defp page_path(ver, period) do
+    {_, param, _} = List.keyfind(@periods, period, 0)
+    ~p"/desempenho?#{[ver: ver, periodo: param]}"
+  end
 
   defp scope_param(:team, _user), do: "equipe"
   defp scope_param(id, %{id: id}), do: "eu"
@@ -71,7 +82,26 @@ defmodule UfvisionWeb.DesempenhoLive do
 
   defp short_date(date), do: Calendar.strftime(date, "%d/%m")
 
-  defp week_label(start), do: "#{short_date(start)} a #{short_date(Date.add(start, 6))}"
+  # Rótulo curto, embaixo da coluna.
+  defp axis_label(%{start: date}, :week), do: weekday_abbr(date)
+  defp axis_label(%{start: date, finish: date}, _period), do: short_date(date)
+  defp axis_label(bucket, :semester), do: short_date(bucket.start)
+
+  defp axis_label(bucket, _period) do
+    if whole_year?(bucket), do: "#{bucket.start.year}", else: month_label(bucket.start)
+  end
+
+  # Rótulo completo, na dica e na tabela.
+  defp bucket_label(%{start: date, finish: date}, _period),
+    do: "#{weekday_abbr(date)}, #{short_date(date)}"
+
+  defp bucket_label(bucket, :semester),
+    do: "#{short_date(bucket.start)} a #{short_date(bucket.finish)}"
+
+  defp bucket_label(bucket, period), do: axis_label(bucket, period)
+
+  defp whole_year?(%{start: start, finish: finish}), do: start.month == 1 and finish.month == 12
+  defp month_label(date), do: "#{month_abbr(date)}/#{Calendar.strftime(date, "%y")}"
 
   defp count_label(1), do: "1 tarefa"
   defp count_label(count), do: "#{count} tarefas"
@@ -94,13 +124,14 @@ defmodule UfvisionWeb.DesempenhoLive do
 
   attr :id, :string, required: true
   attr :title, :string, required: true
-  attr :weeks, :list, required: true
+  attr :buckets, :list, required: true
+  attr :period, :atom, required: true
   attr :field, :atom, required: true
   attr :format, :any, required: true, doc: "valor -> texto"
   attr :unit, :string, required: true
 
   defp colunas(assigns) do
-    max = assigns.weeks |> Enum.map(& &1[assigns.field]) |> Enum.max()
+    max = assigns.buckets |> Enum.map(& &1[assigns.field]) |> Enum.max()
     ticks = ticks(max)
 
     assigns =
@@ -108,9 +139,9 @@ defmodule UfvisionWeb.DesempenhoLive do
         max: max,
         ticks: ticks,
         top: List.last(ticks),
-        # no máximo uns seis rótulos no eixo, contando da semana atual para trás
-        label_step: ceil(length(assigns.weeks) / 6),
-        last: length(assigns.weeks) - 1
+        # no máximo uns sete rótulos no eixo, contando do mais recente para trás
+        label_step: ceil(length(assigns.buckets) / 7),
+        last: length(assigns.buckets) - 1
       )
 
     ~H"""
@@ -129,17 +160,17 @@ defmodule UfvisionWeb.DesempenhoLive do
           <span>{tick}</span>
         </span>
         <ol class="grafico__colunas">
-          <li :for={{week, index} <- Enum.with_index(@weeks)} class="grafico__coluna" tabindex="0">
-            <span class="grafico__barra" style={"height: #{percent(week[@field], @top)}%"}></span>
+          <li :for={{bucket, index} <- Enum.with_index(@buckets)} class="grafico__coluna" tabindex="0">
+            <span class="grafico__barra" style={"height: #{percent(bucket[@field], @top)}%"}></span>
             <span
               :if={rem(@last - index, @label_step) == 0}
-              class="grafico__semana"
+              class="grafico__rotulo"
               aria-hidden="true"
             >
-              {short_date(week.start)}
+              {axis_label(bucket, @period)}
             </span>
             <span class={["grafico__dica", index > @last / 2 && "grafico__dica--esquerda"]}>
-              <strong>{@format.(week[@field])}</strong> {week_label(week.start)}
+              <strong>{@format.(bucket[@field])}</strong> {bucket_label(bucket, @period)}
             </span>
           </li>
         </ol>
@@ -184,18 +215,18 @@ defmodule UfvisionWeb.DesempenhoLive do
         <div class="container">
           <h1>Desempenho</h1>
           <p class="texto-secundario">
-            Tarefas entregues e horas na sede, por semana. A tarefa conta para quem é o responsável por ela.
+            Tarefas entregues e horas na sede. A tarefa conta para quem é o responsável por ela.
           </p>
 
           <div class="desempenho__filtros">
             <nav class="filtros" aria-label="De quem">
               <.link
-                patch={page_path("eu", @weeks)}
+                patch={page_path("eu", @period)}
                 aria-current={@scope == @current_user.id && "true"}
               >
                 Eu
               </.link>
-              <.link patch={page_path("equipe", @weeks)} aria-current={@scope == :team && "true"}>
+              <.link patch={page_path("equipe", @period)} aria-current={@scope == :team && "true"}>
                 Equipe toda
               </.link>
             </nav>
@@ -208,11 +239,11 @@ defmodule UfvisionWeb.DesempenhoLive do
             </form>
             <nav class="filtros" aria-label="Período">
               <.link
-                :for={weeks <- @periods}
-                patch={page_path(scope_param(@scope, @current_user), weeks)}
-                aria-current={@weeks == weeks && "true"}
+                :for={{period, _param, label} <- @periods}
+                patch={page_path(scope_param(@scope, @current_user), period)}
+                aria-current={@period == period && "true"}
               >
-                {weeks} semanas
+                {label}
               </.link>
             </nav>
           </div>
@@ -242,17 +273,19 @@ defmodule UfvisionWeb.DesempenhoLive do
           <div class="desempenho__graficos">
             <.colunas
               id="grafico-tarefas"
-              title="Tarefas entregues por semana"
+              title={"Tarefas entregues por #{@unit}"}
               unit="tarefas"
-              weeks={@report.weeks}
+              buckets={@report.buckets}
+              period={@period}
               field={:tasks}
               format={&count_label/1}
             />
             <.colunas
               id="grafico-horas"
-              title="Horas na sede por semana"
+              title={"Horas na sede por #{@unit}"}
               unit="horas"
-              weeks={@report.weeks}
+              buckets={@report.buckets}
+              period={@period}
               field={:hours}
               format={&format_hours/1}
             />
@@ -278,16 +311,16 @@ defmodule UfvisionWeb.DesempenhoLive do
               <table class="tabela">
                 <thead>
                   <tr>
-                    <th>Semana</th>
+                    <th>Período</th>
                     <th>Tarefas entregues</th>
                     <th>Horas na sede</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr :for={week <- Enum.reverse(@report.weeks)}>
-                    <td>{week_label(week.start)}</td>
-                    <td>{week.tasks}</td>
-                    <td>{format_hours(week.hours)}</td>
+                  <tr :for={bucket <- Enum.reverse(@report.buckets)}>
+                    <td>{bucket_label(bucket, @period)}</td>
+                    <td>{bucket.tasks}</td>
+                    <td>{format_hours(bucket.hours)}</td>
                   </tr>
                 </tbody>
               </table>

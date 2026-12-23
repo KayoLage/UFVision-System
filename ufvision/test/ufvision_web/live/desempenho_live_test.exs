@@ -29,15 +29,15 @@ defmodule UfvisionWeb.DesempenhoLiveTest do
 
   test "o membro vê a equipe, mas não outra pessoa nem horas por setor", ctx do
     conn = login(ctx.conn, ctx.member)
-    {:ok, view, _} = live(conn, ~p"/desempenho?ver=equipe&semanas=4")
+    {:ok, view, _} = live(conn, ~p"/desempenho?ver=equipe&periodo=semana")
     assert has_element?(view, "#grafico-setores-tarefas")
     refute has_element?(view, "#grafico-setores-horas")
     refute has_element?(view, "#form-pessoa")
-    assert view |> render() |> String.split("grafico__coluna\"") |> length() == 2 * 4 + 1
+    assert view |> render() |> String.split("grafico__coluna\"") |> length() == 2 * 7 + 1
 
-    {:ok, view, _} = live(conn, ~p"/desempenho?ver=#{ctx.head.id}&semanas=x")
+    {:ok, view, _} = live(conn, ~p"/desempenho?ver=#{ctx.head.id}&periodo=x")
     assert has_element?(view, ".filtros [aria-current]", "Eu")
-    assert has_element?(view, ".filtros [aria-current]", "12 semanas")
+    assert has_element?(view, ".filtros [aria-current]", "Semestre")
   end
 
   test "o capitão escolhe uma pessoa", ctx do
@@ -45,8 +45,23 @@ defmodule UfvisionWeb.DesempenhoLiveTest do
     assert has_element?(view, "#grafico-setores-horas")
 
     view |> form("#form-pessoa", ver: ctx.member.id) |> render_change()
-    assert_patch(view, ~p"/desempenho?semanas=12&ver=#{ctx.member.id}")
+    assert_patch(view, ~p"/desempenho?periodo=semestre&ver=#{ctx.member.id}")
     assert has_element?(view, "#ver option[selected]", "Ana Membro")
+  end
+
+  test "cada período abre, com ou sem dados", %{conn: conn, member: member} do
+    conn = login(conn, member)
+
+    for {param, unit} <- [
+          {"semana", "dia"},
+          {"mes", "dia"},
+          {"semestre", "semana"},
+          {"ano", "mês"},
+          {"tudo", "mês"}
+        ] do
+      {:ok, view, _} = live(conn, ~p"/desempenho?periodo=#{param}")
+      assert has_element?(view, "#grafico-tarefas h2", "Tarefas entregues por #{unit}")
+    end
   end
 
   test "o eixo usa números redondos que cobrem o maior valor" do

@@ -29,11 +29,14 @@ defmodule UfvisionWeb.Formatters do
   @doc ~S|"dez"|
   def month_abbr(%Date{month: month}), do: Enum.at(@months, month - 1)
 
+  @doc ~S|"qui"|
+  def weekday_abbr(%Date{} = date), do: Enum.at(@weekdays, Date.day_of_week(date) - 1)
+
   @doc ~S|"qui, 03/12/2026 · 18:00–19:30"|
   def format_period(%DateTime{} = starts_at, minutes) do
     starts_at = to_local(starts_at)
     ends_at = DateTime.add(starts_at, minutes, :minute)
-    weekday = Enum.at(@weekdays, Date.day_of_week(starts_at) - 1)
+    weekday = starts_at |> DateTime.to_date() |> weekday_abbr()
 
     "#{weekday}, #{Calendar.strftime(starts_at, "%d/%m/%Y · %H:%M")}–#{Calendar.strftime(ends_at, "%H:%M")}"
   end

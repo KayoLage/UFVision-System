@@ -1234,7 +1234,7 @@
   background: color-mix(in srgb, var(--grafico) 14%, transparent);
 }
 
-.grafico__semana {
+.grafico__rotulo {
   position: absolute;
   top: calc(100% + 8px);
   left: 50%;
