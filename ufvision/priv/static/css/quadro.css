@@ -38,6 +38,11 @@
   font-weight: 700;
 }
 
+.avatar--vazio {
+  border: 1.5px dashed var(--borda-forte);
+  background: none;
+}
+
 /* Filtro por setor -------------------------------------------------- */
 
 .setores-filtro {
@@ -71,45 +76,240 @@
   color: #fff;
 }
 
+/* Card de cada setor ------------------------------------------------ */
+
+.link-botao {
+  display: block;
+  margin: 0 0 12px auto;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.setores-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 18px;
+}
+
+.setor-card {
+  overflow: hidden;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-top: 4px solid var(--cor-setor);
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.setor-card:not(.setor-card--aberto):hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-forte);
+}
+
+.setor-card--aberto {
+  grid-column: 1 / -1;
+}
+
+.setor-card__topo {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.setor-card__resumo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 2px 14px;
+  align-items: center;
+  width: 100%;
+  padding: 18px 20px;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+}
+
+button.setor-card__resumo {
+  padding-right: 52px;
+  cursor: pointer;
+}
+
+button.setor-card__resumo:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: -5px;
+  border-radius: 14px;
+}
+
+.setor-card__icone {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: var(--cor-setor);
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.setor-card__icone svg {
+  width: 24px;
+  height: 24px;
+}
+
+.setor-card__nome {
+  color: var(--titulo);
+  font-size: 1.2rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.setor-card__contagem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.setor-card__contagem strong {
+  color: var(--texto);
+}
+
+.setor-card__progresso {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 1.6em; /* mesma altura no setor sem tarefas */
+  margin-top: 14px;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.setor-card__barra {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-setor) 18%, var(--superficie));
+}
+
+.setor-card__barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cor-setor);
+  transition: width 0.4s ease-out;
+}
+
+/* Seta que gira ao abrir */
+.setor-card__seta {
+  position: absolute;
+  top: 34px;
+  right: 24px;
+  width: 10px;
+  height: 10px;
+  border: solid var(--texto-suave);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+
+[aria-expanded="true"] > .setor-card__seta {
+  transform: translateY(5px) rotate(-135deg);
+}
+
+.setor-card__corpo {
+  padding: 0 20px 18px;
+  animation: setor-abre 0.22s ease-out;
+}
+
+@keyframes setor-abre {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.setor-card__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-top: 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 /* Colunas ----------------------------------------------------------- */
 
 .quadro {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  align-items: start;
+  gap: 14px;
 }
 
 .coluna {
-  background: var(--superficie-suave);
-  border-radius: 14px;
-  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--cor-setor) 9%, var(--superficie));
 }
 
 .coluna__titulo {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin: 0 4px 12px;
-  font-size: 1rem;
+  gap: 8px;
+  margin: 2px 4px 12px;
+  color: var(--texto);
+  font-size: 0.92rem;
+}
+
+/* Bolinha do andamento: vazia, pela metade e cheia */
+.coluna__titulo::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--cor-setor);
+  border-radius: 50%;
+}
+
+.coluna--doing .coluna__titulo::before {
+  background: linear-gradient(90deg, var(--cor-setor) 50%, transparent 50%);
+}
+
+.coluna--done .coluna__titulo::before {
+  background: var(--cor-setor);
 }
 
 .coluna__total {
-  min-width: 26px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--superficie);
+  margin-left: auto;
   color: var(--texto-suave);
-  font-size: 0.8rem;
-  text-align: center;
+  font-size: 0.85rem;
 }
 
-/* Altura mínima: a coluna vazia continua sendo um alvo fácil para soltar. */
+/* A lista ocupa a coluna toda: soltar em qualquer altura funciona. */
 .coluna__lista {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 140px;
+  min-height: 96px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -117,17 +317,20 @@
 
 .coluna__lista:not(:has(.tarefa))::before {
   content: attr(data-vazio);
-  margin: auto;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--borda-forte);
+  border-radius: 10px;
   color: var(--texto-suave);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 /* Cartão ------------------------------------------------------------ */
 
 .tarefa {
   position: relative;
-  padding: 14px 14px 12px 18px;
-  overflow: hidden;
+  padding: 12px 14px;
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
@@ -136,16 +339,8 @@
   transition: box-shadow 0.15s, border-color 0.15s;
 }
 
-.tarefa::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 5px;
-  background: var(--cor-setor);
-}
-
 .tarefa:hover {
-  border-color: var(--borda-forte);
+  border-color: var(--cor-setor);
   box-shadow: var(--sombra);
 }
 
@@ -169,6 +364,11 @@
   overflow-wrap: anywhere;
 }
 
+.tarefa--feita .tarefa__titulo {
+  color: var(--texto-suave);
+  text-decoration: line-through;
+}
+
 /* O link cobre o cartão inteiro: clicar em qualquer parte abre a tarefa. */
 .tarefa__titulo::after {
   content: "";
@@ -185,16 +385,17 @@
   outline: none;
 }
 
-.tarefa__info {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  margin-top: 8px;
-}
-
-.tarefa__info:empty {
-  display: none;
+/* Começo da descrição, em até duas linhas */
+.tarefa__resumo {
+  display: -webkit-box;
+  margin: 4px 0 0;
+  overflow: hidden;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .prazo {
@@ -221,8 +422,9 @@
 
 .tarefa__rodape {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  gap: 6px 10px;
   min-height: 32px;
   margin-top: 10px;
 }
@@ -249,8 +451,9 @@
 }
 
 .tarefa__mover:hover {
-  background: var(--superficie-suave);
-  color: var(--titulo);
+  background: var(--cor-setor);
+  border-color: var(--cor-setor);
+  color: #fff;
 }
 
 /* Janela da tarefa -------------------------------------------------- */
@@ -371,6 +574,14 @@
 
 /* Celular: uma coluna por vez, deslizando para o lado. */
 @media (max-width: 760px) {
+  .setores-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .setor-card__corpo {
+    padding: 0 14px 16px;
+  }
+
   .quadro {
     grid-template-columns: repeat(3, 84%);
     gap: 12px;
@@ -390,7 +601,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .modal__caixa {
+  .modal__caixa,
+  .setor-card__corpo {
     animation: none;
   }
 }
@@ -486,19 +698,6 @@
 .reuniao__subtitulo {
   margin: 20px 0 4px;
   font-size: 1rem;
-}
-
-/* No quadro de tarefas: até três, lado a lado. */
-.proximas {
-  margin-bottom: 24px;
-}
-
-.proximas__titulo {
-  font-size: 1rem;
-}
-
-.reunioes--lado {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
 .escolha-setores {

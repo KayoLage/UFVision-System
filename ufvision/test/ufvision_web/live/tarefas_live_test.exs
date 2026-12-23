@@ -65,24 +65,43 @@ defmodule UfvisionWeb.TarefasLiveTest do
   end
 
   describe "quadro" do
-    test "começa no próprio setor e filtra pela URL", ctx do
+    test "um card por setor: o próprio começa aberto, e os outros abrem e fecham", ctx do
       task_fixture(ctx.member, "Tarefa de software")
       task_fixture(ctx.outsider, "Tarefa de mecânica")
-      conn = login(ctx.conn, ctx.member)
+      {:ok, view, html} = ctx.conn |> login(ctx.member) |> live(~p"/tarefas")
 
-      {:ok, view, html} = live(conn, ~p"/tarefas")
       assert html =~ "Tarefa de software"
       refute html =~ "Tarefa de mecânica"
+      # fechado, o card ainda resume o setor
+      assert has_element?(view, "#setor-Mecanica [aria-expanded=false]", "0 de 1 concluídas")
 
-      html = view |> element(".setores-filtro a", "Todos") |> render_click()
-      assert html =~ "Tarefa de software"
-      assert html =~ "Tarefa de mecânica"
+      toggle = element(view, "#setor-Mecanica button[aria-expanded]")
+      assert render_click(toggle) =~ "Tarefa de mecânica"
+      refute render_click(toggle) =~ "Tarefa de mecânica"
+
+      assert view |> element("#abrir-todos") |> render_click() =~ "Tarefa de mecânica"
+      refute view |> element("#abrir-todos") |> render_click() =~ "Tarefa de software"
+      assert render_hook(view, "toggle", %{"sector" => "inventado"})
     end
 
-    test "o capitão começa vendo todos os setores", ctx do
+    test "o filtro mostra só um setor", ctx do
       task_fixture(ctx.member, "Tarefa de software")
-      {:ok, _view, html} = ctx.conn |> login(ctx.captain) |> live(~p"/tarefas")
-      assert html =~ "Tarefa de software"
+      {:ok, view, _} = ctx.conn |> login(ctx.outsider) |> live(~p"/tarefas?setor=Software")
+
+      assert has_element?(view, "#setor-Software", "Tarefa de software")
+      refute has_element?(view, "#setor-Mecanica")
+    end
+
+    test "o resumo conta por andamento e avisa das atrasadas", ctx do
+      task = task_fixture(ctx.member, "Pronta")
+      {:ok, _} = Tasks.move_task(ctx.member, task.id, :done)
+      {:ok, _} = Tasks.create_task(ctx.member, %{"title" => "Velha", "due_on" => "2020-01-31"})
+      {:ok, view, _} = ctx.conn |> login(ctx.member) |> live(~p"/tarefas")
+
+      for text <- ["1 a fazer", "0 em andamento", "1 atrasada", "1 de 2 concluídas"] do
+        summary = view |> element("#setor-Software .setor-card__topo") |> render()
+        assert summary |> LazyHTML.from_fragment() |> LazyHTML.text() =~ text
+      end
     end
 
     test "o botão move, e quem está com o quadro aberto vê na hora", ctx do
@@ -92,13 +111,13 @@ defmodule UfvisionWeb.TarefasLiveTest do
 
       view |> element("#tarefa-#{task.id} button[phx-value-status=doing]") |> render_click()
 
-      assert has_element?(view, "#coluna-doing #tarefa-#{task.id}")
-      assert has_element?(other, "#coluna-doing #tarefa-#{task.id}")
+      assert has_element?(view, "#coluna-Software-doing #tarefa-#{task.id}")
+      assert has_element?(other, "#coluna-Software-doing #tarefa-#{task.id}")
     end
 
     test "de outro setor: sem botões, e o evento forjado é recusado", ctx do
       task = task_fixture(ctx.member, "Testar pouso")
-      {:ok, view, _} = ctx.conn |> login(ctx.outsider) |> live(~p"/tarefas?setor=todos")
+      {:ok, view, _} = ctx.conn |> login(ctx.outsider) |> live(~p"/tarefas?setor=Software")
 
       assert has_element?(view, "#tarefa-#{task.id}.tarefa--fixa")
       refute has_element?(view, "#tarefa-#{task.id} button")
@@ -131,6 +150,16 @@ defmodule UfvisionWeb.TarefasLiveTest do
       assert html =~ "Atrasada · 31/01/2020"
       assert html =~ "AS"
       refute has_element?(view, "#modal-tarefa")
+    end
+
+    test "o capitão cria a partir do card de um setor, que fica aberto", ctx do
+      {:ok, view, _} = ctx.conn |> login(ctx.captain) |> live(~p"/tarefas")
+      view |> element("#setor-Hardware button[aria-expanded]") |> render_click()
+      view |> element("#setor-Hardware a", "Nova tarefa") |> render_click()
+      assert has_element?(view, "#form-tarefa option[selected]", "Hardware")
+
+      view |> form("#form-tarefa", tarefa: %{title: "Soldar ESC"}) |> render_submit()
+      assert has_element?(view, "#coluna-Hardware-todo", "Soldar ESC")
     end
 
     test "trocar o setor troca os possíveis responsáveis", ctx do

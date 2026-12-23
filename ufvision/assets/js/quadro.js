@@ -6,7 +6,7 @@ import Sortable from "../vendor/sortable"
 export const Quadro = {
   mounted() {
     this.sortable = Sortable.create(this.el, {
-      group: "quadro",
+      group: this.el.dataset.grupo, // só entre as colunas do mesmo setor
       animation: 160,
       filter: ".tarefa--fixa", // de outro setor: não arrasta
       preventOnFilter: false, // ...mas continua clicável

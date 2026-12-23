@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { CONTAS, entrar } from "./helpers";
 
-test("chefe marca reunião de dois setores, que aparece no quadro só dos convidados", async ({
+test("chefe marca reunião de dois setores, que aparece só para os convidados", async ({
   page,
 }) => {
   const titulo = `Integração ${Date.now()}`;
@@ -36,8 +36,8 @@ test("chefe marca reunião de dois setores, que aparece no quadro só dos convid
   await expect(page.locator("#proximas .reuniao", { hasText: titulo })).toContainText("Sala 3 · Online");
 
   for (const [setor, aparece] of [["Hardware", 1], ["Mecânica", 0]] as const) {
-    await page.goto(`/tarefas?setor=${setor}`);
+    await page.goto(`/reunioes?setor=${setor}`);
     await expect(page.locator(".setores-filtro [aria-current]")).toHaveText(setor);
-    await expect(page.locator(".proximas").getByText(titulo)).toHaveCount(aparece);
+    await expect(page.locator(".reunioes").getByText(titulo)).toHaveCount(aparece);
   }
 });

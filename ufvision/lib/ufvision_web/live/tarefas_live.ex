@@ -1,6 +1,7 @@
 defmodule UfvisionWeb.TarefasLive do
   @moduledoc """
-  Quadro de tarefas (Kanban). As regras de quem pode o quê vivem em
+  Tarefas em um card por setor, que abre e mostra o quadro (Kanban) dele; o
+  filtro mostra um setor só. As regras de quem pode o quê vivem em
   `Ufvision.Tasks`; aqui elas só decidem o que mostrar.
 
   O filtro (`?setor=`) e a tarefa aberta ficam na URL, então dá para recarregar a
@@ -8,14 +9,14 @@ defmodule UfvisionWeb.TarefasLive do
   """
   use UfvisionWeb, :live_view
 
-  import UfvisionWeb.Formatters, only: [format_date: 1, format_period: 2]
+  import UfvisionWeb.Formatters, only: [format_date: 1]
   import UfvisionWeb.TeamComponents
 
-  alias Ufvision.{Accounts, Clock, Meetings, Tasks}
+  alias Ufvision.{Accounts, Clock, Tasks}
+  alias Ufvision.Accounts.Sector
   alias Ufvision.Tasks.Task
 
   @columns [todo: "A fazer", doing: "Em andamento", done: "Concluído"]
-  @meetings_shown 3
   @labels %{
     title: "Título",
     description: "Descrição",
@@ -26,28 +27,26 @@ defmodule UfvisionWeb.TarefasLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    if connected?(socket) do
-      Tasks.subscribe()
-      Meetings.subscribe()
-    end
+    if connected?(socket), do: Tasks.subscribe()
 
     {:ok,
      assign(socket,
        columns: @columns,
        sectors: Map.new(Accounts.list_sectors(), &{&1.name, &1}),
+       # setores com o card aberto; cada um começa vendo o seu
+       open: MapSet.new([socket.assigns.current_user.sector]),
        announcement: nil
      )}
   end
 
   @impl true
   def handle_params(params, _uri, socket) do
-    %{sectors: sectors, current_user: user, live_action: action} = socket.assigns
+    %{sectors: sectors, live_action: action} = socket.assigns
 
     socket =
       socket
-      |> assign(filter: parse_filter(params["setor"], sectors, user))
+      |> assign(filter: if(is_map_key(sectors, params["setor"]), do: params["setor"]))
       |> load_board()
-      |> load_meetings()
 
     {:noreply, apply_action(socket, action, params)}
   end
@@ -55,9 +54,11 @@ defmodule UfvisionWeb.TarefasLive do
   defp apply_action(socket, :index, _params),
     do: assign(socket, page_title: "Tarefas", task: nil, form: nil)
 
-  defp apply_action(socket, :new, _params) do
-    %{current_user: user, filter: filter} = socket.assigns
-    sector = if user.role == :captain && filter, do: filter, else: user.sector
+  # `?para=` é o setor do card onde clicaram em "Nova tarefa".
+  defp apply_action(socket, :new, params) do
+    %{current_user: user, filter: filter, sectors: sectors} = socket.assigns
+    chosen = if is_map_key(sectors, params["para"]), do: params["para"], else: filter
+    sector = if user.role == :captain && chosen, do: chosen, else: user.sector
 
     socket
     |> assign(page_title: "Nova tarefa", task: %Task{sector: sector})
@@ -91,7 +92,7 @@ defmodule UfvisionWeb.TarefasLive do
         else: {Tasks.create_task(user, params), "Tarefa criada."}
 
     case result do
-      {:ok, _task} -> {:noreply, close(socket, :info, message)}
+      {:ok, task} -> {:noreply, socket |> open_sector(task.sector) |> close(:info, message)}
       {:error, %Ecto.Changeset{} = changeset} -> {:noreply, assign_form(socket, changeset)}
       {:error, _reason} -> {:noreply, denied(socket)}
     end
@@ -102,6 +103,18 @@ defmodule UfvisionWeb.TarefasLive do
       {:ok, _task} -> {:noreply, close(socket, :info, "Tarefa excluída.")}
       {:error, _reason} -> {:noreply, denied(socket)}
     end
+  end
+
+  def handle_event("toggle", %{"sector" => sector}, socket) do
+    if sector in socket.assigns.open,
+      do: {:noreply, update(socket, :open, &MapSet.delete(&1, sector))},
+      else: {:noreply, open_sector(socket, sector)}
+  end
+
+  def handle_event("toggle_all", _params, socket) do
+    %{open: open, sectors: sectors} = socket.assigns
+    all = sectors |> Map.keys() |> MapSet.new()
+    {:noreply, assign(socket, :open, if(MapSet.equal?(open, all), do: MapSet.new(), else: all))}
   end
 
   # Vem do arrastar (hook Quadro) e dos botões do cartão. O hook usa a resposta
@@ -122,7 +135,6 @@ defmodule UfvisionWeb.TarefasLive do
 
   @impl true
   def handle_info(:tasks_changed, socket), do: {:noreply, load_board(socket)}
-  def handle_info(:meetings_changed, socket), do: {:noreply, load_meetings(socket)}
 
   # ---------------------------------------------------------------- Auxiliares
 
@@ -135,15 +147,14 @@ defmodule UfvisionWeb.TarefasLive do
   end
 
   defp load_board(socket) do
-    tasks = Enum.group_by(Tasks.list_tasks(socket.assigns.filter), & &1.status)
+    tasks = Enum.group_by(Tasks.list_tasks(socket.assigns.filter), & &1.sector)
     assign(socket, tasks: tasks, today: Clock.today())
   end
 
-  # As próximas reuniões aparecem junto das tarefas do setor.
-  defp load_meetings(socket) do
-    upcoming = Meetings.list_upcoming(socket.assigns.filter)
-    assign(socket, meetings: Enum.take(upcoming, @meetings_shown))
-  end
+  defp open_sector(socket, sector) when is_map_key(socket.assigns.sectors, sector),
+    do: update(socket, :open, &MapSet.put(&1, sector))
+
+  defp open_sector(socket, _unknown), do: socket
 
   defp assign_form(socket, changeset) do
     sector = Ecto.Changeset.get_field(changeset, :sector)
@@ -166,8 +177,45 @@ defmodule UfvisionWeb.TarefasLive do
   # ------------------------------------------------------------- Para o template
 
   defp board_path(filter), do: ~p"/tarefas?#{[setor: filter_param(filter)]}"
-  defp new_path(filter), do: ~p"/tarefas/nova?#{[setor: filter_param(filter)]}"
+
+  defp new_path(filter, sector \\ nil),
+    do:
+      ~p"/tarefas/nova?#{[setor: filter_param(filter)] ++ if(sector, do: [para: sector], else: [])}"
+
   defp task_path(task, filter), do: ~p"/tarefas/#{task.id}?#{[setor: filter_param(filter)]}"
+
+  # Os cards da tela: só o do filtro, ou todos, com o da própria pessoa primeiro.
+  defp shown_sectors(sectors, nil, user) do
+    sectors |> Map.values() |> Enum.sort_by(&{&1.name != user.sector, &1.name})
+  end
+
+  defp shown_sectors(sectors, filter, _user), do: [sectors[filter]]
+
+  defp summary(tasks, today) do
+    count = fn status -> Enum.count(tasks, &(&1.status == status)) end
+    {done, total} = {count.(:done), length(tasks)}
+
+    %{
+      total: total,
+      todo: count.(:todo),
+      doing: count.(:doing),
+      done: done,
+      late: Enum.count(tasks, &late?(&1, today)),
+      percent: if(total == 0, do: 0, else: round(done * 100 / total))
+    }
+  end
+
+  defp late?(%Task{status: :done}, _today), do: false
+  defp late?(%Task{due_on: nil}, _today), do: false
+  defp late?(%Task{due_on: due_on}, today), do: Date.before?(due_on, today)
+
+  # Id de HTML para o setor: "Mecânica" -> "Mecanica".
+  defp slug(name) do
+    name
+    |> String.normalize(:nfd)
+    |> String.replace(~r/\p{Mn}/u, "")
+    |> String.replace(~r/[^\w]+/, "-")
+  end
 
   # Colunas vizinhas de `status`, para os botões de mover: {anterior, próxima}.
   defp neighbors(:todo), do: {nil, :doing}
@@ -184,6 +232,130 @@ defmodule UfvisionWeb.TarefasLive do
       1 -> {"Vence amanhã", "prazo--proximo"}
       _ -> {format_date(due_on), nil}
     end
+  end
+
+  # -------------------------------------------------------------- Card do setor
+
+  attr :sector, Sector, required: true
+  attr :tasks, :list, required: true
+  attr :today, Date, required: true
+
+  defp resumo(assigns) do
+    icon = Enum.find(UfvisionWeb.PageHTML.setores(), &(&1.nome == assigns.sector.name))
+    assigns = assign(assigns, icon: icon, summary: summary(assigns.tasks, assigns.today))
+
+    ~H"""
+    <span class="setor-card__icone" aria-hidden="true">
+      <UfvisionWeb.PageHTML.setor_icone :if={@icon} nome={@icon.icone} />
+      {if !@icon, do: String.first(@sector.name)}
+    </span>
+    <span class="setor-card__nome">{@sector.name}</span>
+    <span class="setor-card__contagem">
+      <span :if={@summary.total == 0}>Nenhuma tarefa</span>
+      <span :if={@summary.total > 0}><strong>{@summary.todo}</strong> a fazer</span>
+      <span :if={@summary.total > 0}><strong>{@summary.doing}</strong> em andamento</span>
+      <span :if={@summary.late > 0} class="prazo prazo--atrasado">
+        {@summary.late} {if @summary.late == 1, do: "atrasada", else: "atrasadas"}
+      </span>
+    </span>
+    <span class="setor-card__progresso">
+      <span class="setor-card__barra"><span style={"width: #{@summary.percent}%"}></span></span>
+      <span :if={@summary.total > 0}>{@summary.done} de {@summary.total} concluídas</span>
+    </span>
+    """
+  end
+
+  attr :sector, Sector, required: true
+  attr :tasks, :list, required: true
+  attr :columns, :list, required: true
+  attr :today, Date, required: true
+  attr :filter, :string, required: true
+  attr :can_move, :boolean, required: true
+
+  defp quadro(assigns) do
+    assigns =
+      assign(assigns,
+        by_status: Enum.group_by(assigns.tasks, & &1.status),
+        slug: slug(assigns.sector.name)
+      )
+
+    ~H"""
+    <div class="quadro">
+      <section :for={{status, label} <- @columns} class={["coluna", "coluna--#{status}"]}>
+        <h3 class="coluna__titulo" id={"titulo-#{@slug}-#{status}"}>
+          {label} <span class="coluna__total">{length(@by_status[status] || [])}</span>
+        </h3>
+        <ol
+          class="coluna__lista"
+          id={"coluna-#{@slug}-#{status}"}
+          aria-labelledby={"titulo-#{@slug}-#{status}"}
+          phx-hook="Quadro"
+          data-grupo={@slug}
+          data-status={status}
+          data-vazio={if @can_move, do: "Solte um cartão aqui", else: "Nada por aqui"}
+        >
+          <.cartao
+            :for={task <- @by_status[status] || []}
+            :key={task.id}
+            task={task}
+            sector={@sector}
+            columns={@columns}
+            today={@today}
+            filter={@filter}
+            can_move={@can_move}
+          />
+        </ol>
+      </section>
+    </div>
+    """
+  end
+
+  attr :task, Task, required: true
+  attr :sector, Sector, required: true
+  attr :columns, :list, required: true
+  attr :today, Date, required: true
+  attr :filter, :string, required: true
+  attr :can_move, :boolean, required: true
+
+  defp cartao(assigns) do
+    {previous, next} = neighbors(assigns.task.status)
+    assigns = assign(assigns, previous: previous, next: next)
+
+    ~H"""
+    <li
+      id={"tarefa-#{@task.id}"}
+      data-id={@task.id}
+      class={["tarefa", !@can_move && "tarefa--fixa", @task.status == :done && "tarefa--feita"]}
+    >
+      <.link patch={task_path(@task, @filter)} class="tarefa__titulo" draggable="false">
+        {@task.title}
+      </.link>
+      <p :if={@task.description} class="tarefa__resumo">{@task.description}</p>
+      <div class="tarefa__rodape">
+        <.avatar :if={@task.assignee} name={@task.assignee.name} sector={@sector} />
+        <span :if={!@task.assignee} class="avatar avatar--vazio" title="Sem responsável">
+          <span class="sr-only">Sem responsável</span>
+        </span>
+        <.prazo :if={@task.due_on} task={@task} today={@today} />
+        <div :if={@can_move} class="tarefa__botoes">
+          <.botao_mover
+            :if={@previous}
+            task={@task}
+            status={@previous}
+            label={@columns[@previous]}
+            arrow="←"
+          />
+          <.botao_mover
+            :if={@next}
+            task={@task}
+            status={@next}
+            label={@columns[@next]}
+            arrow="→"
+          />
+        </div>
+      </div>
+    </li>
+    """
   end
 
   attr :task, Task, required: true

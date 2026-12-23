@@ -5,7 +5,7 @@
         <div>
           <h1>Tarefas</h1>
           <p class="texto-secundario" style="margin: 0;">
-            Arraste os cartões ou use as setas para mudar o andamento.
+            Abra um setor para ver as tarefas dele. Arraste os cartões ou use as setas para mudar o andamento.
           </p>
         </div>
         <.link patch={new_path(@filter)} class="btn">Nova tarefa</.link>
@@ -13,89 +13,62 @@
 
       <.filtro_setores path={~p"/tarefas"} filter={@filter} sectors={@sectors} />
 
-      <section :if={@meetings != []} class="proximas" aria-labelledby="titulo-proximas">
-        <h2 id="titulo-proximas" class="proximas__titulo">Próximas reuniões</h2>
-        <ul class="reunioes reunioes--lado">
-          <li :for={meeting <- @meetings} :key={meeting.id} class="reuniao">
-            <.data_reuniao date={Clock.today(meeting.starts_at)} />
-            <div class="reuniao__corpo">
-              <.link
-                navigate={~p"/reunioes/#{meeting}?#{[setor: filter_param(@filter)]}"}
-                class="reuniao__titulo"
-              >
-                {meeting.title}
-              </.link>
-              <p class="texto-secundario" style="margin: 0;">
-                {format_period(meeting.starts_at, meeting.duration_minutes)}
-              </p>
-            </div>
-          </li>
-        </ul>
-      </section>
-
       <p class="sr-only" role="status">{@announcement}</p>
 
-      <div class="quadro">
-        <section :for={{status, label} <- @columns} class="coluna">
-          <h2 class="coluna__titulo" id={"titulo-#{status}"}>
-            {label} <span class="coluna__total">{length(@tasks[status] || [])}</span>
-          </h2>
-          <ol
-            class="coluna__lista"
-            id={"coluna-#{status}"}
-            aria-labelledby={"titulo-#{status}"}
-            phx-hook="Quadro"
-            data-status={status}
-            data-vazio="Nenhuma tarefa aqui."
-          >
-            <li
-              :for={task <- @tasks[status] || []}
-              :key={task.id}
-              id={"tarefa-#{task.id}"}
-              data-id={task.id}
-              class={[
-                "tarefa",
-                !Tasks.can_contribute?(@current_user, task.sector) && "tarefa--fixa"
-              ]}
-              style={"--cor-setor: #{@sectors[task.sector].color}"}
+      <button
+        :if={is_nil(@filter)}
+        type="button"
+        id="abrir-todos"
+        class="link-botao"
+        phx-click="toggle_all"
+      >
+        {if MapSet.size(@open) == map_size(@sectors), do: "Fechar todos", else: "Abrir todos"}
+      </button>
+
+      <div class="setores-cards">
+        <section
+          :for={sector <- shown_sectors(@sectors, @filter, @current_user)}
+          :key={sector.name}
+          id={"setor-#{slug(sector.name)}"}
+          class={["setor-card", (@filter || sector.name in @open) && "setor-card--aberto"]}
+          style={"--cor-setor: #{sector.color}"}
+        >
+          <h2 class="setor-card__topo">
+            <span :if={@filter} class="setor-card__resumo">
+              <.resumo sector={sector} tasks={@tasks[sector.name] || []} today={@today} />
+            </span>
+            <button
+              :if={is_nil(@filter)}
+              type="button"
+              class="setor-card__resumo"
+              phx-click="toggle"
+              phx-value-sector={sector.name}
+              aria-expanded={to_string(sector.name in @open)}
             >
-              <.link patch={task_path(task, @filter)} class="tarefa__titulo" draggable="false">
-                {task.title}
+              <.resumo sector={sector} tasks={@tasks[sector.name] || []} today={@today} />
+              <span class="setor-card__seta" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <div :if={@filter || sector.name in @open} class="setor-card__corpo">
+            <.quadro
+              sector={sector}
+              tasks={@tasks[sector.name] || []}
+              columns={@columns}
+              today={@today}
+              filter={@filter}
+              can_move={Tasks.can_contribute?(@current_user, sector.name)}
+            />
+            <div class="setor-card__acoes">
+              <.link
+                :if={Tasks.can_contribute?(@current_user, sector.name)}
+                patch={new_path(@filter, sector.name)}
+              >
+                + Nova tarefa em {sector.name}
               </.link>
-              <div class="tarefa__info">
-                <.setor_tag :if={is_nil(@filter)} sector={@sectors[task.sector]} />
-                <.prazo :if={task.due_on} task={task} today={@today} />
-              </div>
-              <div class="tarefa__rodape">
-                <.avatar
-                  :if={task.assignee}
-                  name={task.assignee.name}
-                  sector={@sectors[task.sector]}
-                />
-                <span :if={!task.assignee} class="texto-secundario">Sem responsável</span>
-                <div
-                  :if={Tasks.can_contribute?(@current_user, task.sector)}
-                  class="tarefa__botoes"
-                >
-                  <% {previous, next} = neighbors(status) %>
-                  <.botao_mover
-                    :if={previous}
-                    task={task}
-                    status={previous}
-                    label={@columns[previous]}
-                    arrow="←"
-                  />
-                  <.botao_mover
-                    :if={next}
-                    task={task}
-                    status={next}
-                    label={@columns[next]}
-                    arrow="→"
-                  />
-                </div>
-              </div>
-            </li>
-          </ol>
+              <.link :if={is_nil(@filter)} patch={board_path(sector.name)}>Ver só este setor</.link>
+              <.link :if={@filter} patch={board_path(nil)}>Ver todos os setores</.link>
+            </div>
+          </div>
         </section>
       </div>
     </div>

@@ -49,8 +49,8 @@ defmodule UfvisionWeb.ReunioesLiveTest do
     end
   end
 
-  test "chefe marca uma reunião geral, e todos os quadros abertos mostram", ctx do
-    {:ok, board, _} = build_conn() |> login(ctx.outsider) |> live(~p"/tarefas")
+  test "chefe marca uma reunião geral, e quem está com a página aberta vê", ctx do
+    {:ok, other, _} = build_conn() |> login(ctx.outsider) |> live(~p"/reunioes")
     {:ok, view, _} = ctx.conn |> login(ctx.head) |> live(~p"/reunioes/nova")
 
     # o próprio setor já vem marcado
@@ -68,7 +68,7 @@ defmodule UfvisionWeb.ReunioesLiveTest do
     html = view |> form("#form-reuniao") |> render_submit()
     assert html =~ "Reunião marcada."
     assert has_element?(view, "#proximas .tag", "Geral")
-    assert render(board) =~ "Reunião de janeiro"
+    assert render(other) =~ "Reunião de janeiro"
   end
 
   test "mostra os erros do formulário", ctx do
