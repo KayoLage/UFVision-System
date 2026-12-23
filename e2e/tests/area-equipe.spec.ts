@@ -2,21 +2,6 @@ import { expect, test } from "@playwright/test";
 import { CONTAS, entrar, preencherLogin, sair } from "./helpers";
 
 test.describe("Área da equipe", () => {
-  test("membro registra entrada e saída no ponto", async ({ page }) => {
-    await entrar(page, CONTAS.chefeSoftware);
-    await expect(page.getByText("Você está fora da sede")).toBeVisible();
-
-    await page.getByRole("button", { name: "Registrar entrada" }).click();
-    await expect(page.getByText("Entrada registrada.")).toBeVisible();
-    await expect(page.getByText("Você está na sede")).toBeVisible();
-    await expect(page.locator(".tabela .registro-aberto")).toContainText("em andamento");
-
-    await page.getByRole("button", { name: "Registrar saída" }).click();
-    await expect(page.getByText("Saída registrada.")).toBeVisible();
-    await expect(page.getByText("Você está fora da sede")).toBeVisible();
-    await expect(page.locator(".tabela .registro-aberto")).toHaveCount(0);
-  });
-
   test("capitão cria um membro, que troca a senha provisória no 1º acesso", async ({ page }) => {
     // E-mail único: o teste pode rodar de novo sem recriar o banco (ex.: retry no CI).
     const email = `novo.membro.${Date.now()}@ufvision.com`;

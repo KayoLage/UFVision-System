@@ -590,6 +590,11 @@ p {
   font-weight: 600;
 }
 
+.tag--alerta {
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
 /* Formulários ------------------------------------------------------- */
 
 .campo {

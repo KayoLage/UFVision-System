@@ -57,6 +57,12 @@ config :phoenix, :json_library, Jason
 # Banco de fusos horários (Tz): usado para exibir horários de Brasília
 config :elixir, :time_zone_database, Tz.TimeZoneDatabase
 
+# Sede (LABENGE, UFV): onde a entrada do ponto é aceita. Ver Ufvision.Headquarters.
+config :ufvision, Ufvision.Headquarters,
+  latitude: -20.765253747523502,
+  longitude: -42.86829557764488,
+  radius_m: 200
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"

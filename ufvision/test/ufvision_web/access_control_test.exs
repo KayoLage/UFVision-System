@@ -15,7 +15,7 @@ defmodule UfvisionWeb.AccessControlTest do
       end
     end
 
-    for path <- ["/ponto/entrada", "/ponto/saida", "/faltas"] do
+    for path <- ["/faltas"] do
       test "POST #{path} sem login é barrado", %{conn: conn} do
         conn = post(conn, unquote(path), %{})
         assert redirected_to(conn) == "/sessions/new"

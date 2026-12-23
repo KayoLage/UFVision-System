@@ -103,6 +103,21 @@ defmodule UfvisionWeb.TeamComponents do
     """
   end
 
+  # --------------------------------------------------------------------- Ponto
+
+  @doc "Etiqueta para a saída batida sem confirmar que a pessoa estava na sede."
+  attr :entry, Ufvision.Attendance.TimeEntry, required: true
+
+  def saida_nao_verificada(assigns) do
+    ~H"""
+    <span :if={@entry.clock_out_verified == false} class="tag tag--alerta">
+      saída não verificada ({if @entry.clock_out_distance_m,
+        do: "a #{UfvisionWeb.Formatters.format_distance(@entry.clock_out_distance_m)} da sede",
+        else: "sem localização"})
+    </span>
+    """
+  end
+
   # ------------------------------------------------------------------ Reuniões
 
   attr :date, Date, required: true

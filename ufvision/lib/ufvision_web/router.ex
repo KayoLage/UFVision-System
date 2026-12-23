@@ -23,6 +23,10 @@ defmodule UfvisionWeb.Router do
     get "/sobre", PageController, :about
     get "/apoie", PageController, :support
     resources "/sessions", SessionController, only: [:new, :create, :delete]
+
+    # Ponto na sede: links assinados, sem login (ver UfvisionWeb.CheckinQr)
+    get "/ponto/qr/:token", QrController, :scan
+    live "/sede/:key", SedeLive
   end
 
   # Trocar a própria senha: precisa estar logado, mas fica FORA do bloqueio de
@@ -38,9 +42,6 @@ defmodule UfvisionWeb.Router do
   scope "/", UfvisionWeb do
     pipe_through [:browser, :authenticate_user, :require_password_change]
 
-    get "/ponto", PontoController, :index
-    post "/ponto/entrada", PontoController, :clock_in
-    post "/ponto/saida", PontoController, :clock_out
     get "/horas", HorasController, :index
     # Correção de registros (capitão / chefe de setor; permissão no contexto)
     get "/horas/membros/:user_id", RegistrosController, :show
@@ -60,6 +61,8 @@ defmodule UfvisionWeb.Router do
     # Telas LiveView. Os plugs acima só valem para o carregamento da página; o
     # on_mount repete a checagem quando o WebSocket conecta.
     live_session :team, on_mount: {UfvisionWeb.Auth, :require_team_member} do
+      live "/ponto", PontoLive
+
       live "/tarefas", TarefasLive, :index
       live "/tarefas/nova", TarefasLive, :new
       live "/tarefas/:id", TarefasLive, :show

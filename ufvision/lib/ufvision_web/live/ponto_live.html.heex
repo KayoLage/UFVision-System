@@ -5,9 +5,18 @@
         <div>
           <h1>Bater ponto</h1>
           <p class="texto-secundario" style="margin: 0;">
-            Registre sua entrada e saída da sede. Registros esquecidos abertos por mais de {Attendance.max_open_hours()}h são fechados automaticamente.
+            Leia o QR Code da sede ao chegar e registre a saída antes de ir embora. Registros esquecidos abertos por mais de {Attendance.max_open_hours()}h são fechados automaticamente.
           </p>
         </div>
+        <a
+          :if={@screen_key}
+          href={~p"/sede/#{@screen_key}"}
+          target="_blank"
+          class="btn btn--contorno"
+          title="Abre em outra aba e funciona sem login: num computador da sede, saia da sua conta depois."
+        >
+          Abrir QR Code da sede
+        </a>
       </div>
 
       <div class="card status-ponto">
@@ -21,17 +30,31 @@
             Entrada registrada em {format_datetime(@open_entry.clock_in_at)}.
           </p>
           <p :if={!@open_entry} class="texto-secundario" style="margin: 6px 0 0;">
-            Registre sua entrada ao chegar na sede.
+            {if @scanned,
+              do: "QR Code lido. Permita a localização e registre a entrada.",
+              else: "Para registrar a entrada, aponte a câmera do celular para o QR Code da sede."}
           </p>
         </div>
 
-        <%!-- POST + redirect: o <.form> inclui o token CSRF automaticamente. --%>
-        <.form :if={@open_entry} for={%{}} action={~p"/ponto/saida"}>
-          <button type="submit" class="btn btn--destaque btn--saida">Registrar saída</button>
-        </.form>
-        <.form :if={!@open_entry} for={%{}} action={~p"/ponto/entrada"}>
-          <button type="submit" class="btn btn--destaque">Registrar entrada</button>
-        </.form>
+        <button
+          :if={@open_entry}
+          type="button"
+          id="btn-saida"
+          class="btn btn--destaque btn--saida"
+          phx-hook="EnviarLocalizacao"
+          data-evento="clock_out"
+        >Registrar saída</button>
+        <button
+          :if={!@open_entry && @scanned}
+          type="button"
+          id="btn-entrada"
+          class="btn btn--destaque"
+          phx-hook="EnviarLocalizacao"
+          data-evento="clock_in"
+        >Registrar entrada</button>
+        <p :if={!@open_entry && !@scanned} class="status-ponto__qr">
+          Leia o QR Code na tela da sede
+        </p>
       </div>
 
       <div class="resumo">
@@ -78,6 +101,7 @@
                 >
                   fechado automaticamente
                 </span>
+                <.saida_nao_verificada entry={entry} />
               </td>
               <td>
                 {format_hours(Attendance.duration_hours(entry, @now))}

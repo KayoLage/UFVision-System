@@ -41,6 +41,7 @@
                 <span :if={is_nil(entry.clock_out_at)} class="tag">em andamento</span>
                 <span :if={entry.auto_closed} class="tag">fechado automaticamente</span>
                 <span :if={entry.edits != []} class="tag">ajustado</span>
+                <.saida_nao_verificada entry={entry} />
               </td>
               <td>
                 <a :if={entry.clock_out_at} href={~p"/horas/registros/#{entry.id}/editar"}>Corrigir</a>

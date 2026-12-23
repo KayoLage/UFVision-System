@@ -22,7 +22,7 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
   - Chefe de setor: visualiza o registro de ponto e as justificativas de todos os membros, corrige ponto e altera senha de membros do setor e cria novos membros para o setor, além das funções de Membro.
   - Capitão: corrige ponto e altera senha de todos os membros e cria novos membros para qualquer equipe, além das funções de Chefe de setor.
 
-- Bater ponto: entrada e saída da sede, resumo de horas e histórico paginado; saída automática após 12 horas sem registrar a saída
+- Bater ponto: entrada só na sede, com QR Code que muda a cada minuto e localização; saída com localização, resumo de horas e histórico paginado; saída automática após 12 horas sem registrar a saída
 - Horas de sede: contribuição de cada membro por semana, mês ou total (visão da equipe restrita a chefes e capitão)
 - Correção de registros de ponto pelo capitão (qualquer membro) ou chefe de setor (membros do próprio setor), com justificativa obrigatória e histórico de alterações
 - Quadro de tarefas (Kanban) por setor: cartões com responsável e prazo, arrastar entre "A fazer", "Em andamento" e "Concluído", com atualização ao vivo para quem está com o quadro aberto
@@ -30,7 +30,7 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 - Justificativa de faltas em reuniões, ligada à reunião marcada ou só a uma data
 - Gestão de membros: cadastro feito só por capitão ou chefe de setor (não há cadastro público), senha provisória com troca obrigatória no primeiro acesso, troca de senha e redefinição de senha
 
-Funcionalidades como galeria, ponto por QR Code e doações com pagamento integrado fazem parte da visão futura do produto e não estão no MVP.
+Funcionalidades como galeria e doações com pagamento integrado fazem parte da visão futura do produto e não estão no MVP.
 
 ## Tecnologias
 

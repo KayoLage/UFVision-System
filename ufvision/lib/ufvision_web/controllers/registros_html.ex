@@ -3,6 +3,7 @@ defmodule UfvisionWeb.RegistrosHTML do
 
   import UfvisionWeb.Formatters
   import UfvisionWeb.Pagination, only: [pagination: 1]
+  import UfvisionWeb.TeamComponents, only: [saida_nao_verificada: 1]
   alias Ufvision.Accounts
   alias Ufvision.Attendance
 

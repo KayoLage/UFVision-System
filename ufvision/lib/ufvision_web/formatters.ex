@@ -38,6 +38,14 @@ defmodule UfvisionWeb.Formatters do
     "#{weekday}, #{Calendar.strftime(starts_at, "%d/%m/%Y · %H:%M")}–#{Calendar.strftime(ends_at, "%H:%M")}"
   end
 
+  @doc ~S|Metros -> "180 m" ou "1,2 km".|
+  def format_distance(meters) when meters < 1000, do: "#{meters} m"
+
+  def format_distance(meters) do
+    km = :erlang.float_to_binary(meters / 1000, decimals: 1)
+    "#{String.replace(km, ".", ",")} km"
+  end
+
   @doc ~S|Horas decimais -> "2h" ou "1h 30min".|
   def format_hours(hours) when is_number(hours) do
     total_minutes = round(hours * 60)

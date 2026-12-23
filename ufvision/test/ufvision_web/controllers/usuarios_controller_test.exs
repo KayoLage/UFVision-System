@@ -183,7 +183,7 @@ defmodule UfvisionWeb.UsuariosControllerTest do
         assert redirected_to(get(conn, path)) == "/conta/senha"
       end
 
-      assert redirected_to(post(conn, ~p"/ponto/entrada")) == "/conta/senha"
+      assert redirected_to(post(conn, ~p"/faltas")) == "/conta/senha"
     end
 
     test "a tela de troca abre e avisa que a senha é provisória", %{

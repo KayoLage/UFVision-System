@@ -17,6 +17,12 @@ defmodule Ufvision.Attendance.TimeEntry do
     # true quando o sistema fechou o registro por timeout (membro esqueceu a saída)
     field :auto_closed, :boolean, default: false
 
+    # distância até a sede ao bater o ponto; a posição da pessoa não é guardada
+    field :clock_in_distance_m, :integer
+    field :clock_out_distance_m, :integer
+    # nil: registro antigo, manual, corrigido ou fechado automaticamente
+    field :clock_out_verified, :boolean
+
     belongs_to :user, Ufvision.Accounts.User
     has_many :edits, Ufvision.Attendance.EntryEdit
 
