@@ -58,7 +58,7 @@ defmodule UfvisionWeb.UsuariosControllerTest do
     test "o menu de membro comum não mostra 'Membros'", %{conn: conn, member: member} do
       html = conn |> login(member) |> get(~p"/ponto") |> html_response(200)
       refute html =~ ~s(href="/usuarios")
-      assert html =~ "Trocar senha"
+      assert html =~ "Minha conta"
     end
   end
 
@@ -276,6 +276,109 @@ defmodule UfvisionWeb.UsuariosControllerTest do
       assert redirected_to(conn) == "/ponto"
       assert html_response(get(conn, ~p"/ponto"), 200)
       assert {:ok, _} = Accounts.authenticate_by_email_and_pass(novo.email, "senha-definitiva-1")
+    end
+  end
+
+  describe "matrícula" do
+    defp save_own(conn, number),
+      do: put(conn, ~p"/conta/matricula", %{"matricula" => %{"registration_number" => number}})
+
+    test "é opcional no cadastro, e o capitão a vê na lista", %{conn: conn, captain: captain} do
+      conn = login(conn, captain)
+
+      for {name, number} <- [{"Com Matrícula", " 004321 "}, {"Sem Matrícula", ""}] do
+        params = %{
+          "name" => name,
+          "email" => unique_user_email(),
+          "sector" => "Software",
+          "registration_number" => number
+        }
+
+        assert conn |> post(~p"/usuarios", %{"usuario" => params}) |> html_response(200) =~ name
+      end
+
+      assert Repo.get_by!(User, name: "Com Matrícula").registration_number == "004321"
+      assert Repo.get_by!(User, name: "Sem Matrícula").registration_number == nil
+      assert conn |> get(~p"/usuarios") |> html_response(200) =~ "004321"
+    end
+
+    test "cada pessoa preenche, corrige e apaga a própria", %{conn: conn, member: member} do
+      conn = login(conn, member)
+
+      for {typed, saved} <- [{"4321", "4321"}, {"98765", "98765"}, {"", nil}] do
+        assert redirected_to(save_own(conn, typed)) == "/conta/senha"
+        assert Repo.reload!(member).registration_number == saved
+      end
+    end
+
+    test "recusa o que não é número e a de outra pessoa", ctx do
+      ctx.conn |> login(ctx.head) |> save_own("4321")
+      conn = login(build_conn(), ctx.member)
+
+      for {typed, error} <- [
+            {"ES4321", "use só os números"},
+            {"12", "use só os números"},
+            {"4321", "já está em outra conta"}
+          ] do
+        html = conn |> save_own(typed) |> html_response(200)
+        assert html =~ "Matrícula: #{error}"
+      end
+
+      assert Repo.reload!(ctx.member).registration_number == nil
+    end
+
+    test "só a matrícula muda, mesmo com outros campos no envio", %{conn: conn, member: member} do
+      forged = %{"registration_number" => "4321", "role" => "captain", "sector" => "Capitania"}
+      conn |> login(member) |> put(~p"/conta/matricula", %{"matricula" => forged})
+
+      assert %{role: :member, registration_number: "4321"} = saved = Repo.reload!(member)
+      assert saved.sector == member.sector
+    end
+  end
+
+  describe "sessão aberta em outro aparelho" do
+    defp change_password(conn, new) do
+      put(conn, ~p"/conta/senha", %{
+        "conta" => %{
+          "current_password" => valid_user_password(),
+          "password" => new,
+          "password_confirmation" => new
+        }
+      })
+    end
+
+    test "cai quando a pessoa troca a senha; a que trocou continua", %{member: member} do
+      [mine, other] = for _ <- 1..2, do: login(build_conn(), member)
+      assert html_response(get(other, ~p"/ponto"), 200)
+
+      UfvisionWeb.Endpoint.subscribe("users_sessions:#{member.id}")
+      mine = change_password(mine, "cafe-com-pao")
+      assert_receive %Phoenix.Socket.Broadcast{event: "disconnect"}
+
+      assert redirected_to(get(other, ~p"/ponto")) == "/sessions/new"
+      assert html_response(get(mine, ~p"/ponto"), 200)
+    end
+
+    test "cai quando o capitão redefine a senha, mesmo depois da nova", ctx do
+      other = login(build_conn(), ctx.member)
+      {:ok, reset, temp} = Accounts.reset_password_by(ctx.head, ctx.member)
+      assert redirected_to(get(other, ~p"/conta/senha")) == "/sessions/new"
+
+      new = %{"password" => "cafe-com-pao", "password_confirmation" => "cafe-com-pao"}
+      {:ok, _} = Accounts.change_password(reset, temp, new)
+      assert redirected_to(get(other, ~p"/ponto")) == "/sessions/new"
+    end
+
+    test "um cookie copiado deixa de valer 12 horas depois do login", %{member: member} do
+      session = build_conn() |> login(member) |> get_session()
+
+      open = fn seconds ->
+        copied = %{session | "logged_in_at" => session["logged_in_at"] - seconds}
+        build_conn() |> init_test_session(copied) |> get(~p"/ponto")
+      end
+
+      assert html_response(open.(11 * 3600), 200)
+      assert redirected_to(open.(12 * 3600)) == "/sessions/new"
     end
   end
 

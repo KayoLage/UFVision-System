@@ -4,6 +4,8 @@
 #
 # ATENÇÃO: a senha "12345678" é só para ambiente local. NUNCA use em produção.
 
+if Mix.env() == :prod, do: raise("seeds.exs é só para desenvolvimento")
+
 alias Ufvision.Repo
 alias Ufvision.Accounts.User
 

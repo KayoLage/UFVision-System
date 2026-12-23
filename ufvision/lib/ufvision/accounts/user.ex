@@ -18,6 +18,8 @@ defmodule Ufvision.Accounts.User do
     field :email, :string
     field :role, Ecto.Enum, values: @roles, default: :member
     field :sector, :string
+    # matrícula na UFV (texto: é um código, não uma quantidade)
+    field :registration_number, :string
     # senha provisória: obriga a trocar no próximo acesso (definido só pelo servidor)
     field :must_change_password, :boolean, default: false
 
@@ -38,6 +40,7 @@ defmodule Ufvision.Accounts.User do
   def changeset(user, attrs) do
     user
     |> cast(attrs, [:name, :email, :role, :sector])
+    |> registration_number_changeset(attrs)
     |> validate_required([:name, :email, :sector])
     |> validate_required([:role], message: "escolha o cargo na Capitania")
     |> update_change(:email, &normalize_email/1)
@@ -46,6 +49,17 @@ defmodule Ufvision.Accounts.User do
     |> validate_length(:sector, min: 2, max: 50)
     |> unique_constraint(:email, message: "já está em uso")
     |> foreign_key_constraint(:sector, message: "não existe")
+  end
+
+  @doc "Só a matrícula na UFV, que é opcional."
+  def registration_number_changeset(user, attrs) do
+    user
+    |> cast(attrs, [:registration_number])
+    |> update_change(:registration_number, &(&1 && String.trim(&1)))
+    |> validate_format(:registration_number, ~r/\A\d{3,10}\z/,
+      message: "use só os números (de 3 a 10)"
+    )
+    |> unique_constraint(:registration_number, message: "já está em outra conta")
   end
 
   @doc "Changeset de cadastro: dados cadastrais + senha (com hash)."
@@ -60,8 +74,8 @@ defmodule Ufvision.Accounts.User do
 
   @doc """
   Troca de senha. Com `confirmation: true`, exige `password_confirmation`
-  igual (formulário de troca); sem ela, é a senha provisória gerada pelo servidor.
-  Mínimo de 8 caracteres, igual ao cadastro.
+  igual (formulário de troca) e recusa as fáceis de adivinhar; sem ela, é a senha
+  provisória gerada pelo servidor. Mínimo de 8 caracteres, igual ao cadastro.
   """
   def password_changeset(user, attrs, opts \\ []) do
     changeset =
@@ -73,14 +87,47 @@ defmodule Ufvision.Accounts.User do
     changeset =
       if opts[:confirmation],
         do:
-          validate_confirmation(changeset, :password,
-            required: true,
-            message: "as senhas não conferem"
-          ),
+          changeset
+          |> validate_hard_to_guess()
+          |> validate_confirmation(:password, required: true, message: "as senhas não conferem"),
         else: changeset
 
     put_pass_hash(changeset)
   end
+
+  # Palavras que alguém de fora tentaria primeiro.
+  @obvious ~w(ufvision ufv vicosa drone jacare senha password mudar trocar teste admin capitao
+              membro software hardware mecanica gestao qwerty asdf zxcv abcd abc brasil futebol
+              flamengo cruzeiro corinthians palmeiras atletico amor iloveyou welcome)
+
+  # Tirando essas palavras, o nome, o e-mail, os números e os símbolos, precisam sobrar
+  # pelo menos 4 letras diferentes.
+  defp validate_hard_to_guess(changeset) do
+    [local | _] = String.split(changeset.data.email, "@")
+
+    personal =
+      "#{changeset.data.name} #{local}"
+      |> plain()
+      |> String.split(~r/[^a-z]+/, trim: true)
+      |> Enum.filter(&(String.length(&1) > 2))
+
+    words = Enum.sort_by(@obvious ++ personal, &String.length/1, :desc)
+
+    validate_change(changeset, :password, fn :password, password ->
+      left = password |> plain() |> String.replace(words, "") |> String.replace(~r/[^a-z]/, "")
+
+      if left |> String.graphemes() |> Enum.uniq() |> length() >= 4,
+        do: [],
+        else: [
+          password:
+            "é fácil de adivinhar: evite o seu nome, \"ufvision\", palavras comuns e só números"
+        ]
+    end)
+  end
+
+  # minúsculas e sem acentos
+  defp plain(text),
+    do: text |> String.downcase() |> String.normalize(:nfd) |> String.replace(~r/\p{Mn}/u, "")
 
   # Só calcula o hash (caro, de propósito) se o changeset já estiver válido.
   defp put_pass_hash(%Ecto.Changeset{valid?: true, changes: %{password: pass}} = changeset) do

@@ -54,7 +54,12 @@ Contas de demonstração (somente dev; senha `12345678`):
   um só capitão geral e um só capitão por setor: pôr alguém num cargo ocupado é uma substituição, e quem sai vira
   membro. Ao passar o cargo de capitão geral, ele escolhe em que setor vai ficar. O sistema gera uma senha provisória, mostrada uma única vez, e o membro é obrigado a trocá-la no
   primeiro acesso (`must_change_password`). Quem gerencia o membro pode redefinir a senha dele (gera nova provisória).
-  Senhas novas têm no mínimo 8 caracteres.
+  Senhas novas têm no mínimo 8 caracteres e não podem ser óbvias (nome, "ufvision", palavras comuns, só números).
+  A matrícula UFV (`registration_number`) é opcional: entra no cadastro ou em **Minha conta**, onde cada um corrige a
+  própria; só os capitães a veem, na lista de membros.
+- **Datas:** prazo de tarefa, reunião e edital não podem ser no passado; falta e ponto não podem ser no futuro; e
+  nenhuma pode ficar a mais de 2 anos de hoje (`Ufvision.DateLimits`). Só se confere a data que mudou, então dá para
+  corrigir o texto de algo antigo.
 - **Faltas:** podem apontar para uma reunião marcada de um setor da pessoa (de hoje ou dos últimos 60 dias, uma
   justificativa por reunião) ou só para uma data. A data da reunião não pode ser futura (pelo dia de Brasília) e o motivo exige 10+ caracteres.
 - **Tarefas:** todos veem o quadro de todos os setores. O membro cria e move tarefas do próprio setor; o capitão de setor
@@ -66,7 +71,8 @@ Contas de demonstração (somente dev; senha `12345678`):
 - **Reuniões:** os capitães marcam e convidam qualquer combinação de setores; quem marcou e o capitão geral
   editam e cancelam. Todos veem todas.
 - **Setores:** ficam na tabela `sectors` (nome e cor). Não há tela para criar setor.
-- **Processo Seletivo:** só o capitão geral publica, edita e exclui editais (`/processo-seletivo/editais`). A situação
+- **Processo Seletivo:** só o capitão geral publica, edita e exclui editais (`/processo-seletivo/editais`).
+  A situação
   (em breve, aberto, encerrado) sai das datas, e o último dia de inscrição ainda conta como aberto. O PDF fica fora do
   site (ex.: Google Drive); aqui vai só o link.
 - **Contato:** o formulário da página inicial grava em `contact_messages` (até 5 envios por IP a cada 10 minutos). Só o
@@ -91,8 +97,10 @@ test/                    testes de contexto, de controller e de acesso/seguranç
 ## Segurança
 
 - Senhas com hash PBKDF2-SHA512 com salt individual; mensagens de login iguais para e-mail inexistente e senha errada.
-- Sessão em cookie assinado, `HttpOnly`, `SameSite=Lax`, validade de 12 horas; sessão renovada no login e na troca de senha.
+- Sessão em cookie assinado, `HttpOnly`, `SameSite=Lax`, sessão renovada no login e na troca de senha.
+  O servidor confere a validade de 12 horas e encerra as sessões abertas quando a senha muda ou é redefinida.
 - CSRF em todos os formulários; HTML sempre escapado nos templates.
+- Um só capitão geral e um só capitão por setor, garantidos também por restrições no banco.
 - Permissões checadas no servidor (contextos), não só escondidas na interface.
 - Limite de tentativas, em memória (`RateLimiter`): login (5 por e-mail / 10 min), troca de senha
   (5 por usuário / 10 min) e contato (5 por IP / 10 min; atrás de proxy, pode virar um limite geral).
@@ -104,11 +112,7 @@ test/                    testes de contexto, de controller e de acesso/seguranç
 - Definir `SECRET_KEY_BASE`, `DATABASE_URL` e `PHX_HOST` (lidos em `config/runtime.exs`). `PHX_HOST` precisa ser o
   endereço real do site, senão o WebSocket do LiveView é recusado; no Render, sem ele, vale o endereço `onrender.com`.
 - Rodar as migrations: `mix ecto.migrate` (ou o comando equivalente da release).
-- **Não** rodar `priv/repo/seeds.exs` em produção (contém senhas de demonstração).
-- Criar só o primeiro capitão pelo console da release; os demais membros são cadastrados por ele no site
-  (menu **Membros**):
-
-  ```elixir
-  Ufvision.Accounts.register_user(%{name: "Nome", email: "email@ufv.br", password: "senha-forte",
-                                    role: :captain, sector: "Capitania"})
-  ```
+- `priv/repo/seeds.exs` e `demo.exs` (contas de demonstração) se recusam a rodar em produção.
+- Definir `ADMIN_EMAIL`, `ADMIN_PASSWORD` e, se quiser, `ADMIN_NAME`: o deploy cria essa conta como Capitão Geral, que
+  troca a senha no primeiro acesso e cadastra os demais em **Equipe > Membros** (`Ufvision.Release.seed_admin/0`).
+  Para entregar o cargo a outra pessoa, use **Alterar cargo** depois que ela já tiver entrado no site.

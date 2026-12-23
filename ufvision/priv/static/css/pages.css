@@ -535,6 +535,10 @@
   padding: 36px;
 }
 
+.conta-matricula {
+  margin-bottom: 24px;
+}
+
 .login__logo {
   width: 88px;
   margin: 0 auto 12px;
@@ -675,7 +679,8 @@
 
 .faltas-layout {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
+  /* minmax(0, …): a tabela rola dentro da coluna em vez de alargar a página */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
   gap: 32px;
   align-items: start;
 }
@@ -683,7 +688,7 @@
 @media (max-width: 860px) {
   .faltas-layout,
   .status-ponto {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 /* Paginação do histórico de registros */

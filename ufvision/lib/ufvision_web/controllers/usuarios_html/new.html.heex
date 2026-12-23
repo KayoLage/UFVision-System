@@ -2,12 +2,7 @@
   <section class="secao">
     <div class="container">
       <div class="area-topo">
-        <div>
-          <h1>Novo membro</h1>
-          <p class="texto-secundario" style="margin: 0;">
-            O sistema gera uma senha provisória; a pessoa troca no primeiro acesso.
-          </p>
-        </div>
+        <h1>Novo membro</h1>
       </div>
 
       <div class="card">
@@ -36,6 +31,18 @@
               name={f[:email].name}
               value={f[:email].value}
               required
+            />
+          </div>
+          <div class="campo">
+            <label for={f[:registration_number].id}>Matrícula UFV (opcional)</label>
+            <input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="10"
+              id={f[:registration_number].id}
+              name={f[:registration_number].name}
+              value={f[:registration_number].value}
             />
           </div>
 

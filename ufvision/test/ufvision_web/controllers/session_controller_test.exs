@@ -7,8 +7,8 @@ defmodule UfvisionWeb.SessionControllerTest do
     %{user: user_fixture()}
   end
 
-  # Atalho: simula um usuário já logado (grava user_id na sessão de teste).
-  defp log_in(conn, user), do: init_test_session(conn, %{user_id: user.id})
+  defp log_in(conn, user),
+    do: post(conn, ~p"/sessions", session: %{email: user.email, password: valid_user_password()})
 
   describe "GET /sessions/new" do
     test "mostra o formulário de login", %{conn: conn} do

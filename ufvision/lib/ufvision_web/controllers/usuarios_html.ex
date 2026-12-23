@@ -8,6 +8,7 @@ defmodule UfvisionWeb.UsuariosHTML do
   @labels %{
     name: "Nome",
     email: "E-mail",
+    registration_number: "Matrícula",
     role: "Cargo",
     sector: "Setor",
     outgoing_sector: "Seu novo setor"

@@ -105,9 +105,14 @@ defmodule UfvisionWeb.Layouts do
             >
               Processo Seletivo
             </.link>
-            <.link href={~p"/conta/senha"} class={nav_class(@active == :conta)}>Trocar senha</.link>
-            <span class="nav__usuario">
-              <strong>{@current_user.name}</strong> · {Accounts.role_label(@current_user)}
+            <.link href={~p"/conta/senha"} class={nav_class(@active == :conta)}>Minha conta</.link>
+            <%!-- Nome comprido termina em "…"; o title mostra inteiro. --%>
+            <span
+              class="nav__usuario"
+              title={"#{@current_user.name} · #{Accounts.role_label(@current_user)}"}
+            >
+              <strong>{@current_user.name}</strong>
+              <span>{Accounts.role_label(@current_user)}</span>
             </span>
             <%!-- Logout é DELETE /sessions/:id. O <.form method="delete"> gera o POST
                  com _method=delete e o token CSRF automaticamente. --%>

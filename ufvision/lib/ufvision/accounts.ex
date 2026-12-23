@@ -11,7 +11,7 @@ defmodule Ufvision.Accounts do
   alias Ufvision.Repo
   alias Ufvision.Accounts.{Sector, User}
 
-  @profile_fields ["name", "email", "sector"]
+  @profile_fields ["name", "email", "sector", "registration_number"]
 
   # Setor dos capitães: o geral e o de cada setor.
   @captaincy "Capitania"
@@ -436,6 +436,14 @@ defmodule Ufvision.Accounts do
         changeset |> Ecto.Changeset.put_change(:must_change_password, false) |> Repo.update()
     end
   end
+
+  @doc "Formulário da própria matrícula."
+  def change_registration_number(%User{} = user, attrs \\ %{}),
+    do: User.registration_number_changeset(user, attrs)
+
+  @doc "A própria pessoa preenche ou corrige a matrícula; em branco, apaga."
+  def update_registration_number(%User{} = user, attrs),
+    do: user |> User.registration_number_changeset(attrs) |> Repo.update()
 
   defp fail(changeset, field, message) do
     %{Ecto.Changeset.add_error(changeset, field, message) | action: :update}

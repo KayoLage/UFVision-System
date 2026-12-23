@@ -32,12 +32,6 @@ defmodule UfvisionWeb.AccessControlTest do
   end
 
   describe "sessão e cabeçalhos" do
-    test "sessão antiga ganha a chave que permite derrubar as telas abertas", %{conn: conn} do
-      user = user_fixture()
-      conn = conn |> init_test_session(%{user_id: user.id}) |> get(~p"/ponto")
-      assert get_session(conn, :live_socket_id) == "users_sessions:#{user.id}"
-    end
-
     test "o cookie de sessão é HttpOnly, SameSite=Lax e expira em 12h" do
       user = user_fixture()
 

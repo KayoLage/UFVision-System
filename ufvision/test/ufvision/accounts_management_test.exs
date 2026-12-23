@@ -248,14 +248,14 @@ defmodule Ufvision.AccountsManagementTest do
   end
 
   describe "change_password/3" do
-    @novo %{"password" => "nova-senha-123", "password_confirmation" => "nova-senha-123"}
+    @novo %{"password" => "cafe-com-pao", "password_confirmation" => "cafe-com-pao"}
 
     test "troca a senha e limpa a marca de provisória", %{captain: captain} do
       {:ok, user, temp} = Accounts.create_user_by(captain, new_attrs())
 
       assert {:ok, updated} = Accounts.change_password(user, temp, @novo)
       refute updated.must_change_password
-      assert {:ok, _} = Accounts.authenticate_by_email_and_pass(user.email, "nova-senha-123")
+      assert {:ok, _} = Accounts.authenticate_by_email_and_pass(user.email, "cafe-com-pao")
       assert {:error, _} = Accounts.authenticate_by_email_and_pass(user.email, temp)
     end
 
@@ -278,8 +278,37 @@ defmodule Ufvision.AccountsManagementTest do
       assert %{password: [_ | _]} = errors_on(cs)
     end
 
+    test "recusa as fáceis de adivinhar e aceita uma frase", %{captain: captain} do
+      attrs = Map.merge(new_attrs(), %{"name" => "Íris Gonçalves", "email" => "iris.gon@ufv.br"})
+      {:ok, user, temp} = Accounts.create_user_by(captain, attrs)
+
+      change =
+        &Accounts.change_password(user, temp, %{"password" => &1, "password_confirmation" => &1})
+
+      for easy <- [
+            "12345678",
+            "ufvision2026",
+            "UFVision@123",
+            "Senha12345",
+            "Mecânica2026",
+            "irisgoncalves",
+            "Gonçalves#1",
+            "iris.gon2026",
+            "qwerty123",
+            "aaaaaaaa",
+            "24122026"
+          ] do
+        assert {:error, cs} = change.(easy)
+        assert %{password: ["é fácil de adivinhar" <> _]} = errors_on(cs), easy
+      end
+
+      for good <- ["cafe-com-pao", "tR7!kq9Zpw", "chuva na serra"] do
+        assert {:ok, _} = change.(good)
+      end
+    end
+
     test "confirmação precisa bater", %{member: member} do
-      bad = %{"password" => "nova-senha-123", "password_confirmation" => "outra-coisa-123"}
+      bad = %{"password" => "cafe-com-pao", "password_confirmation" => "pao-com-cafe"}
       assert {:error, cs} = Accounts.change_password(member, valid_user_password(), bad)
       assert %{password_confirmation: ["as senhas não conferem"]} = errors_on(cs)
     end
@@ -287,19 +316,14 @@ defmodule Ufvision.AccountsManagementTest do
     test "sem confirmação é recusado", %{member: member} do
       assert {:error, _} =
                Accounts.change_password(member, valid_user_password(), %{
-                 "password" => "nova-senha-123"
+                 "password" => "cafe-com-pao"
                })
     end
 
     test "a nova não pode ser igual à atual", %{member: member} do
-      same = %{
-        "password" => valid_user_password() <> "xx",
-        "password_confirmation" => valid_user_password() <> "xx"
-      }
+      {:ok, member} = Accounts.change_password(member, valid_user_password(), @novo)
 
-      {:ok, member} = Accounts.change_password(member, valid_user_password(), same)
-
-      assert {:error, cs} = Accounts.change_password(member, valid_user_password() <> "xx", same)
+      assert {:error, cs} = Accounts.change_password(member, "cafe-com-pao", @novo)
       assert %{password: ["a nova senha deve ser diferente da atual"]} = errors_on(cs)
     end
   end

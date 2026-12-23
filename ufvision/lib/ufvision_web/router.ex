@@ -40,6 +40,7 @@ defmodule UfvisionWeb.Router do
   scope "/", UfvisionWeb do
     pipe_through [:browser, :authenticate_user, :require_password_change]
 
+    put "/conta/matricula", ContaController, :update_registration_number
     get "/horas", HorasController, :index
     # Correção de registros (capitão geral ou de setor; permissão no contexto)
     get "/horas/membros/:user_id", RegistrosController, :show

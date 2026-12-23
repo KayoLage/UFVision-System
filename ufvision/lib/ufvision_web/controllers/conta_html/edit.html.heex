@@ -1,8 +1,37 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:conta}>
   <section class="secao">
     <div class="container login">
+      <div :if={!@forced} class="card conta-matricula">
+        <h1>Minha conta</h1>
+        <.form
+          :let={f}
+          for={to_form(@registration, as: :matricula)}
+          action={~p"/conta/matricula"}
+          method="put"
+          id="form-matricula"
+        >
+          <div class="campo">
+            <label for={f[:registration_number].id}>Matrícula UFV (opcional)</label>
+            <input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="10"
+              id={f[:registration_number].id}
+              name={f[:registration_number].name}
+              value={f[:registration_number].value}
+            />
+          </div>
+          <div :if={@registration_errors != []} class="aviso aviso--erro" role="alert">
+            <p :for={message <- @registration_errors} style="margin: 0;">{message}</p>
+          </div>
+          <button type="submit" class="btn">Salvar matrícula</button>
+        </.form>
+      </div>
+
       <div class="card">
-        <h1>Trocar senha</h1>
+        <h1 :if={@forced}>Trocar senha</h1>
+        <h2 :if={!@forced}>Trocar senha</h2>
         <p :if={@forced} class="aviso aviso--info">
           Sua senha é provisória. Crie uma senha nova para liberar a área da equipe.
         </p>

@@ -5,7 +5,7 @@ defmodule UfvisionWeb.Auth do
   Este módulo é usado de três formas (as duas primeiras, como na unidade 4.4):
 
     * **Module plug** (`init/1` + `call/2`): roda em TODA requisição do pipeline
-      `:browser`, lê o `user_id` da sessão e deixa o usuário disponível em
+      `:browser`, confere a sessão e deixa o usuário disponível em
       `conn.assigns.current_user` (`@current_user` nos templates). Vale `nil`
       quando ninguém está logado.
 
@@ -14,6 +14,10 @@ defmodule UfvisionWeb.Auth do
 
     * **on_mount** (`on_mount/4`): a mesma tranca para as telas LiveView, que
       continuam por WebSocket, sem passar de novo pelos plugs do router.
+
+  A sessão só vale com a senha que estava em uso no login e por 12 horas. As duas
+  coisas são conferidas aqui porque o cookie sozinho não garante nenhuma: ele é uma
+  cópia no navegador, e o prazo dele é só um pedido para o navegador apagá-lo.
   """
   import Plug.Conn
   import Phoenix.Controller
@@ -22,26 +26,33 @@ defmodule UfvisionWeb.Auth do
   alias Phoenix.LiveView
   alias Ufvision.Accounts
 
+  @max_age_s 12 * 60 * 60
+
   def init(opts), do: opts
 
-  def call(conn, _opts) do
-    user_id = get_session(conn, :user_id)
-    user = user_id && Accounts.get_user(user_id)
-    conn |> assign(:current_user, user) |> ensure_live_socket_id(user)
+  def call(conn, _opts), do: assign(conn, :current_user, conn |> get_session() |> session_user())
+
+  # `nil` se a senha mudou depois do login (ou foi redefinida) ou se já passou do prazo.
+  defp session_user(%{"user_id" => id, "password_stamp" => stamp, "logged_in_at" => at}) do
+    user = Accounts.get_user(id)
+    if user && stamp == password_stamp(user) && now_s() - at < @max_age_s, do: user
   end
 
-  # Sessões de antes de existir a chave: sem ela, `disconnect_live/1` não as alcança.
-  defp ensure_live_socket_id(conn, user) do
-    if user && !get_session(conn, :live_socket_id),
-      do: put_session(conn, :live_socket_id, live_socket_id(user)),
-      else: conn
-  end
+  defp session_user(_session), do: nil
+
+  # Muda junto com a senha e não revela nada dela: o hash já tem um sal aleatório.
+  defp password_stamp(user),
+    do: :sha256 |> :crypto.hash(user.password_hash) |> Base.url_encode64(padding: false)
+
+  defp now_s, do: System.system_time(:second)
 
   @doc "Guarda o usuário na sessão. `renew: true` previne session fixation."
   def login(conn, user) do
     conn
     |> assign(:current_user, user)
     |> put_session(:user_id, user.id)
+    |> put_session(:password_stamp, password_stamp(user))
+    |> put_session(:logged_in_at, now_s())
     |> put_session(:live_socket_id, live_socket_id(user))
     |> configure_session(renew: true)
   end
@@ -64,7 +75,7 @@ defmodule UfvisionWeb.Auth do
 
   @doc "Exige login e senha definitiva nas telas LiveView da área da equipe."
   def on_mount(:require_team_member, _params, session, socket) do
-    user = session["user_id"] && Accounts.get_user(session["user_id"])
+    user = session_user(session)
 
     cond do
       is_nil(user) ->

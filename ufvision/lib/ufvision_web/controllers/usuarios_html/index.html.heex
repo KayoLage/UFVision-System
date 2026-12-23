@@ -19,6 +19,7 @@
             <tr>
               <th>Nome</th>
               <th>E-mail</th>
+              <th>Matrícula</th>
               <th>Cargo</th>
               <th>Setor</th>
               <th></th>
@@ -26,7 +27,7 @@
           </thead>
           <tbody>
             <tr :if={@users == []}>
-              <td colspan="5" class="vazio">Nenhum membro ainda.</td>
+              <td colspan="6" class="vazio">Nenhum membro ainda.</td>
             </tr>
             <tr :for={user <- @users}>
               <td>
@@ -40,6 +41,7 @@
                 </span>
               </td>
               <td>{user.email}</td>
+              <td>{user.registration_number || "—"}</td>
               <td>{Accounts.role_label(user)}</td>
               <td>{Accounts.sector_label(user)}</td>
               <td>

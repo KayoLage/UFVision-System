@@ -1,6 +1,8 @@
 defmodule UfvisionWeb.ContaController do
   @moduledoc """
-  Troca da PRÓPRIA senha. Fica fora do bloqueio de senha provisória (é para cá
+  Minha conta: a pessoa troca a PRÓPRIA senha e preenche a própria matrícula.
+
+  A troca de senha fica fora do bloqueio de senha provisória (é para cá
   que quem acabou de receber uma senha provisória é mandado).
 
   Exige a senha atual. Como isso permite adivinhar a senha atual, há um limite
@@ -16,6 +18,18 @@ defmodule UfvisionWeb.ContaController do
 
   def edit(conn, _params), do: render_form(conn, [])
 
+  def update_registration_number(conn, %{"matricula" => params}) when is_map(params) do
+    case Accounts.update_registration_number(conn.assigns.current_user, params) do
+      {:ok, _user} ->
+        conn |> put_flash(:info, "Matrícula salva.") |> redirect(to: ~p"/conta/senha")
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        render_form(conn, [], changeset)
+    end
+  end
+
+  def update_registration_number(conn, _params), do: redirect(conn, to: ~p"/conta/senha")
+
   def update(conn, %{"conta" => %{"current_password" => current} = params})
       when is_map(params) and is_binary(current) do
     user = conn.assigns.current_user
@@ -27,7 +41,9 @@ defmodule UfvisionWeb.ContaController do
           {:ok, updated} ->
             RateLimiter.reset(key)
 
-            # Auth.login renova a sessão (boa prática depois de trocar credencial).
+            # A troca encerra as sessões abertas em outros aparelhos; esta é renovada.
+            Auth.disconnect_live(updated)
+
             conn
             |> Auth.login(updated)
             |> put_flash(:info, "Senha alterada.")
@@ -48,11 +64,20 @@ defmodule UfvisionWeb.ContaController do
 
   def update(conn, _params), do: render_form(conn, ["Preencha todos os campos."])
 
-  defp render_form(conn, errors) do
+  defp render_form(conn, errors, registration \\ nil) do
+    user = conn.assigns.current_user
+    registration = registration || Accounts.change_registration_number(user)
+
     render(conn, :edit,
-      page_title: "Trocar senha",
+      page_title: if(user.must_change_password, do: "Trocar senha", else: "Minha conta"),
       errors: errors,
-      forced: conn.assigns.current_user.must_change_password
+      forced: user.must_change_password,
+      registration: registration,
+      registration_errors:
+        if(registration.action,
+          do: UfvisionWeb.FormErrors.messages(registration, %{registration_number: "Matrícula"}),
+          else: []
+        )
     )
   end
 
