@@ -20,6 +20,10 @@ defmodule Ufvision.Accounts.User do
     field :sector, :string
     # matrícula na UFV (texto: é um código, não uma quantidade)
     field :registration_number, :string
+    # como a pessoa quer ser chamada no site; sem ele, vale `name`, o nome completo
+    field :display_name, :string
+    # muda a cada foto (`nil` = sem foto); a imagem fica em `Accounts.Photo`
+    field :photo_version, :string
     # senha provisória: obriga a trocar no próximo acesso (definido só pelo servidor)
     field :must_change_password, :boolean, default: false
 
@@ -51,8 +55,22 @@ defmodule Ufvision.Accounts.User do
     |> foreign_key_constraint(:sector, message: "não existe")
   end
 
-  @doc "Só a matrícula na UFV, que é opcional."
-  def registration_number_changeset(user, attrs) do
+  @doc "O que a própria pessoa edita em Minha conta."
+  def profile_changeset(user, attrs) do
+    user
+    |> cast(attrs, [:name, :display_name])
+    |> update_change(:name, &squish/1)
+    |> update_change(:display_name, &squish/1)
+    |> validate_required([:name], message: "é obrigatório")
+    |> validate_length(:name, min: 2, max: 100, message: "use de 2 a 100 caracteres")
+    |> validate_length(:display_name, min: 2, max: 30, message: "use de 2 a 30 caracteres")
+    |> registration_number_changeset(attrs)
+  end
+
+  defp squish(nil), do: nil
+  defp squish(text), do: text |> String.split() |> Enum.join(" ")
+
+  defp registration_number_changeset(user, attrs) do
     user
     |> cast(attrs, [:registration_number])
     |> update_change(:registration_number, &(&1 && String.trim(&1)))

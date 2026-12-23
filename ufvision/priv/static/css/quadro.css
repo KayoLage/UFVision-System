@@ -38,6 +38,16 @@
   font-weight: 700;
 }
 
+.avatar {
+  overflow: hidden;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .avatar--vazio {
   border: 1.5px dashed var(--borda-forte);
   background: none;

@@ -32,7 +32,7 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 - Aplicativo no celular: o site pode ser instalado pelo navegador ("Adicionar à tela inicial"); precisa de internet
 - Justificativa de faltas em reuniões, ligada à reunião marcada ou só a uma data
 - Editais do Processo Seletivo: publicados pelo Capitão Geral; abrem e encerram sozinhos pelas datas
-- Gestão de membros: cadastro feito só pelos capitães, com setores predefinidos (não há cadastro público), troca de setor e cargo pelo Capitão Geral, matrícula UFV opcional, senha provisória com troca obrigatória no primeiro acesso, troca de senha e redefinição de senha
+- Gestão de membros: cadastro feito só pelos capitães, com setores predefinidos (não há cadastro público), troca de setor e cargo pelo Capitão Geral, matrícula UFV opcional, nome de exibição e foto opcionais em Minha conta, senha provisória com troca obrigatória no primeiro acesso, troca de senha e redefinição de senha
 
 Funcionalidades como galeria e doações com pagamento integrado fazem parte da visão futura do produto e não estão no MVP.
 

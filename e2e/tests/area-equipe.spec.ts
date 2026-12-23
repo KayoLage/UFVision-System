@@ -67,6 +67,77 @@ test.describe("Área da equipe", () => {
     expect(await page.locator(".tabela-wrap").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   });
 
+  test("a foto é recortada e reduzida antes de enviar, e pode ser removida", async ({ page }) => {
+    await entrar(page, CONTAS.chefeMecanica);
+    await page.getByRole("link", { name: "Minha conta" }).click();
+
+    // o que não é imagem é recusado ali mesmo, sem enviar
+    const campo = page.getByLabel("Foto (opcional)");
+    await campo.setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: Buffer.from("oi") });
+    await expect(page.getByText("Não deu para abrir essa imagem.")).toBeVisible();
+
+    await campo.setInputFiles("../ufvision/priv/static/images/fotos/competicao.jpg"); // 229 KB, retangular
+    await expect(page.getByAltText("Nova foto")).toBeVisible();
+    await expect(page.getByText("Não deu para abrir essa imagem.")).toBeHidden();
+    await page.getByLabel("Nome de usuário exibido (opcional)").fill("Léo");
+    await page.getByRole("button", { name: "Salvar dados" }).click();
+    await expect(page.getByText("Dados salvos.")).toBeVisible();
+
+    await expect(page.locator(".nav__usuario strong")).toHaveText("Léo");
+    const foto = page.getByAltText("Sua foto");
+    const tamanho = () => foto.evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight]);
+    await expect.poll(tamanho).toEqual([320, 320]);
+    const resposta = await page.request.get((await foto.getAttribute("src"))!);
+    expect(resposta.headers()["content-type"]).toBe("image/jpeg");
+    expect((await resposta.body()).length).toBeLessThan(60_000);
+
+    await page.getByRole("button", { name: "Remover foto" }).click();
+    await expect(page.getByText("Foto removida.")).toBeVisible();
+    await expect(foto).toHaveCount(0);
+  });
+
+  test("o aviso de edital fecha, continua fechado e volta com outro edital", async ({ page }) => {
+    await entrar(page, CONTAS.capitao);
+    const hoje = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+    const publicar = async (titulo: string) => {
+      await page.goto("/processo-seletivo/editais/novo");
+      await expect(page.locator(".phx-connected")).toBeVisible();
+      const form = page.locator("#form-edital");
+      await form.locator('[name="edital[title]"]').fill(titulo);
+      await form.locator('[name="edital[opens_on]"]').fill(hoje);
+      await form.locator('[name="edital[closes_on]"]').fill(hoje);
+      await form.locator('[name="edital[notice_url]"]').fill("https://exemplo.com");
+      await form.getByRole("button", { name: "Publicar" }).click();
+      await expect(page.getByText("Edital publicado no site.")).toBeVisible();
+    };
+    const excluir = async (titulo: string) => {
+      page.once("dialog", (d) => d.accept());
+      await page.locator("article, li, .card").filter({ hasText: titulo }).getByRole("link", { name: "Editar" }).click();
+      await page.getByRole("button", { name: "Excluir" }).click();
+      await expect(page.getByText("Edital excluído.")).toBeVisible();
+    };
+
+    await publicar("Primeiro edital");
+    const aviso = page.getByText("Processo seletivo aberto!");
+    await page.goto("/");
+    await expect(aviso).toBeVisible();
+    await page.getByRole("button", { name: "Fechar aviso" }).click();
+    await expect(aviso).toBeHidden();
+    await page.reload();
+    await expect(aviso).toBeHidden();
+
+    await page.goto("/processo-seletivo/editais");
+    await expect(page.locator(".phx-connected")).toBeVisible();
+    await excluir("Primeiro edital");
+    await publicar("Segundo edital");
+    await page.goto("/");
+    await expect(aviso).toBeVisible();
+
+    await page.goto("/processo-seletivo/editais");
+    await expect(page.locator(".phx-connected")).toBeVisible();
+    await excluir("Segundo edital");
+  });
+
   test("capitão cria um membro, que troca a senha provisória no 1º acesso", async ({ page }) => {
     // E-mail único: o teste pode rodar de novo sem recriar o banco (ex.: retry no CI).
     const email = `novo.membro.${Date.now()}@ufvision.com`;
@@ -79,7 +150,7 @@ test.describe("Área da equipe", () => {
     await page.getByRole("link", { name: "Novo membro" }).click();
 
     const form = page.locator("#form-usuario");
-    await form.getByLabel("Nome").fill("Membro Novo E2E");
+    await form.getByLabel("Nome completo").fill("Membro Novo E2E");
     await form.getByLabel("E-mail").fill(email);
     // A matrícula só aceita de 0 a 9: o resto nem aparece no campo.
     const matricula = form.getByLabel("Matrícula UFV (opcional)");

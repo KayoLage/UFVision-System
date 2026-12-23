@@ -182,7 +182,7 @@
       </div>
     <% end %>
     <p :if={@meeting.id && @meeting.creator} class="texto-secundario modal__autor">
-      Marcada por {@meeting.creator.name}.
+      Marcada por {Accounts.display_name(@meeting.creator)}.
     </p>
   </.janela>
 </Layouts.app>

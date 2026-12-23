@@ -2,7 +2,8 @@ defmodule UfvisionWeb.TeamComponents do
   @moduledoc "Componentes visuais da área da equipe (estilos em priv/static/css/quadro.css)."
   use UfvisionWeb, :html
 
-  alias Ufvision.Accounts.Sector
+  alias Ufvision.Accounts
+  alias Ufvision.Accounts.{Sector, User}
 
   @doc "Etiqueta com o nome e a cor do setor."
   attr :sector, Sector, required: true
@@ -13,18 +14,24 @@ defmodule UfvisionWeb.TeamComponents do
     """
   end
 
-  @doc "Círculo com as iniciais da pessoa, na cor do setor."
-  attr :name, :string, required: true
+  @doc "Círculo com a foto da pessoa ou, sem foto, as iniciais na cor do setor."
+  attr :user, User, required: true
   attr :sector, Sector, required: true
 
   def avatar(assigns) do
+    assigns = assign(assigns, :name, Accounts.display_name(assigns.user))
+
     ~H"""
     <span class="avatar" style={"--cor-setor: #{@sector.color}"} title={@name}>
-      <span aria-hidden="true">{initials(@name)}</span>
+      <img :if={@user.photo_version} src={photo_path(@user)} alt="" loading="lazy" />
+      <span :if={!@user.photo_version} aria-hidden="true">{initials(@name)}</span>
       <span class="sr-only">{@name}</span>
     </span>
     """
   end
+
+  @doc "Endereço da foto; muda a cada troca, para o navegador não mostrar a antiga."
+  def photo_path(%User{} = user), do: ~p"/membros/#{user.id}/foto?#{[v: user.photo_version]}"
 
   @doc ~S|"Kayo Lage" -> "KL"; "Ana" -> "A".|
   def initials(name) do

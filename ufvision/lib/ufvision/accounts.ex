@@ -9,7 +9,7 @@ defmodule Ufvision.Accounts do
   import Ecto.Query, warn: false
 
   alias Ufvision.Repo
-  alias Ufvision.Accounts.{Sector, User}
+  alias Ufvision.Accounts.{Photo, Sector, User}
 
   @profile_fields ["name", "email", "sector", "registration_number"]
 
@@ -437,13 +437,44 @@ defmodule Ufvision.Accounts do
     end
   end
 
-  @doc "Formulário da própria matrícula."
-  def change_registration_number(%User{} = user, attrs \\ %{}),
-    do: User.registration_number_changeset(user, attrs)
+  # ---------------------------------------------------- Minha conta
 
-  @doc "A própria pessoa preenche ou corrige a matrícula; em branco, apaga."
-  def update_registration_number(%User{} = user, attrs),
-    do: user |> User.registration_number_changeset(attrs) |> Repo.update()
+  @doc "Nome para mostrar no dia a dia; listas oficiais (horas, faltas, membros) usam `name`."
+  def display_name(%User{} = user), do: user.display_name || user.name
+
+  def change_profile(%User{} = user, attrs \\ %{}), do: User.profile_changeset(user, attrs)
+
+  @doc "A pessoa edita os próprios dados. `photo` é o conteúdo da imagem nova, ou `nil`."
+  def update_profile(%User{} = user, attrs, photo \\ nil) do
+    changeset = User.profile_changeset(user, attrs)
+
+    case photo && Photo.build(user.id, photo) do
+      nil ->
+        Repo.update(changeset)
+
+      {:ok, photo, version} ->
+        Repo.transaction(fn ->
+          Repo.insert!(photo, on_conflict: :replace_all, conflict_target: :user_id)
+
+          case changeset |> Ecto.Changeset.put_change(:photo_version, version) |> Repo.update() do
+            {:ok, user} -> user
+            {:error, changeset} -> Repo.rollback(changeset)
+          end
+        end)
+
+      {:error, message} ->
+        {:error, fail(changeset, :photo, message)}
+    end
+  end
+
+  def remove_photo(%User{} = user) do
+    Repo.transaction(fn ->
+      Repo.delete_all(from p in Photo, where: p.user_id == ^user.id)
+      user |> Ecto.Changeset.change(photo_version: nil) |> Repo.update!()
+    end)
+  end
+
+  def get_photo(user_id), do: Repo.get(Photo, user_id)
 
   defp fail(changeset, field, message) do
     %{Ecto.Changeset.add_error(changeset, field, message) | action: :update}

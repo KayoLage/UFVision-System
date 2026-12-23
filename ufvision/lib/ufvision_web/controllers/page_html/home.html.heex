@@ -1,8 +1,20 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:home}>
-  <.link :if={@open_notice} href={~p"/processo-seletivo"} class="faixa-edital">
-    <strong>Processo seletivo aberto!</strong>
-    Inscrições até {format_date(@open_notice.closes_on)}. Saiba como participar →
-  </.link>
+  <div :if={@open_notice} class="faixa-edital" id="faixa-edital" data-edital={@open_notice.id}>
+    <.link href={~p"/processo-seletivo"}>
+      <strong>Processo seletivo aberto!</strong>
+      Inscrições até {format_date(@open_notice.closes_on)}. Saiba como participar →
+    </.link>
+    <button type="button" aria-label="Fechar aviso">×</button>
+  </div>
+  <%!-- Quem já fechou o aviso deste edital não o vê nem piscar (fechar: iniciarFaixa). --%>
+  <script :if={@open_notice}>
+    (function () {
+      var faixa = document.getElementById("faixa-edital");
+      try {
+        if (localStorage.getItem("ufv_faixa_fechada") === faixa.dataset.edital) faixa.remove();
+      } catch (e) {}
+    })();
+  </script>
   <section class="hero">
     <%!-- TODO: quando houver foto/vídeo do drone, adicionar aqui:
          <video class="hero__midia" src={~p"/images/hero.mp4"} autoplay muted loop playsinline></video> --%>

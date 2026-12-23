@@ -1,15 +1,73 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:conta}>
   <section class="secao">
-    <div class="container login">
-      <div :if={!@forced} class="card conta-matricula">
+    <div class={["container login", !@forced && "conta"]}>
+      <div :if={!@forced} class="card">
         <h1>Minha conta</h1>
         <.form
           :let={f}
-          for={to_form(@registration, as: :matricula)}
-          action={~p"/conta/matricula"}
+          for={to_form(@profile, as: :perfil)}
+          action={~p"/conta/perfil"}
           method="put"
-          id="form-matricula"
+          multipart
+          id="form-perfil"
         >
+          <div class="conta-foto">
+            <span class="conta-foto__imagem" id="previa-foto">
+              <img
+                :if={@current_user.photo_version}
+                src={photo_path(@current_user)}
+                alt="Sua foto"
+              />
+              <span :if={!@current_user.photo_version} aria-hidden="true">
+                {initials(Accounts.display_name(@current_user))}
+              </span>
+            </span>
+            <div class="campo">
+              <label for={f[:photo].id}>Foto (opcional)</label>
+              <input
+                type="file"
+                id={f[:photo].id}
+                name={f[:photo].name}
+                accept="image/jpeg,image/png,image/webp"
+                data-foto
+              />
+              <button
+                :if={@current_user.photo_version}
+                type="submit"
+                form="form-remover-foto"
+                class="btn btn--contorno btn--pequeno"
+              >
+                Remover foto
+              </button>
+            </div>
+          </div>
+          <p id="erro-foto" class="aviso aviso--erro" role="alert" hidden>
+            Não deu para abrir essa imagem. Escolha uma foto JPG, PNG ou WebP.
+          </p>
+          <div class="campo">
+            <label for={f[:display_name].id}>Nome de usuário exibido (opcional)</label>
+            <input
+              type="text"
+              autocomplete="nickname"
+              maxlength="30"
+              id={f[:display_name].id}
+              name={f[:display_name].name}
+              value={f[:display_name].value}
+              placeholder={@current_user.name}
+            />
+          </div>
+          <div class="campo">
+            <label for={f[:name].id}>Nome completo</label>
+            <input
+              type="text"
+              autocomplete="name"
+              maxlength="100"
+              id={f[:name].id}
+              name={f[:name].name}
+              value={f[:name].value}
+              required
+            />
+          </div>
           <div class="campo">
             <label for={f[:registration_number].id}>Matrícula UFV (opcional)</label>
             <input
@@ -23,11 +81,12 @@
               value={f[:registration_number].value}
             />
           </div>
-          <div :if={@registration_errors != []} class="aviso aviso--erro" role="alert">
-            <p :for={message <- @registration_errors} style="margin: 0;">{message}</p>
+          <div :if={@profile_errors != []} class="aviso aviso--erro" role="alert">
+            <p :for={message <- @profile_errors} style="margin: 0;">{message}</p>
           </div>
-          <button type="submit" class="btn">Salvar matrícula</button>
+          <button type="submit" class="btn">Salvar dados</button>
         </.form>
+        <.form for={%{}} action={~p"/conta/foto"} method="delete" id="form-remover-foto"></.form>
       </div>
 
       <div class="card">

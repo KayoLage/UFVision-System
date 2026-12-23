@@ -12,7 +12,7 @@ defmodule UfvisionWeb.DesempenhoLive do
   import UfvisionWeb.Formatters, only: [format_hours: 1, month_abbr: 1, weekday_abbr: 1]
   import UfvisionWeb.TeamComponents, only: [parse_id: 1]
 
-  alias Ufvision.{Clock, Performance, Tasks}
+  alias Ufvision.{Accounts, Clock, Performance, Tasks}
 
   @periods [
     {:week, "semana", "Semana"},
@@ -88,7 +88,9 @@ defmodule UfvisionWeb.DesempenhoLive do
   defp scope_param(id, _user), do: id
 
   defp person_name(id, %{id: id}, _people), do: "Você"
-  defp person_name(id, _user, people), do: Enum.find(people, &(&1.id == id)).name
+
+  defp person_name(id, _user, people),
+    do: people |> Enum.find(&(&1.id == id)) |> Accounts.display_name()
 
   defp short_date(date), do: Calendar.strftime(date, "%d/%m")
 
@@ -486,7 +488,10 @@ defmodule UfvisionWeb.DesempenhoLive do
               <label for="ver" class="sr-only">Ver uma pessoa</label>
               <select id="ver" name="ver">
                 <option value="eu">Ver uma pessoa...</option>
-                {Phoenix.HTML.Form.options_for_select(Enum.map(@people, &{&1.name, &1.id}), @scope)}
+                {Phoenix.HTML.Form.options_for_select(
+                  Enum.map(@people, &{Accounts.display_name(&1), &1.id}),
+                  @scope
+                )}
               </select>
             </form>
             <nav class="filtros" aria-label="Período">

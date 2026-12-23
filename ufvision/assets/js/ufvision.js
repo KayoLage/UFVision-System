@@ -361,6 +361,53 @@ function iniciarSoNumeros() {
   })
 }
 
+// Foto da conta: recorta no centro e reduz antes de enviar. A foto do celular tem vários
+// MB e pode trazer o lugar onde foi tirada; a versão redesenhada não leva nada disso.
+function iniciarFoto() {
+  const campo = document.querySelector("[data-foto]")
+  if (!campo) return
+  const LADO = 320
+
+  campo.addEventListener("change", async () => {
+    const arquivo = campo.files[0]
+    const erro = document.getElementById("erro-foto")
+    erro.hidden = true
+    if (!arquivo) return
+
+    try {
+      const imagem = await createImageBitmap(arquivo)
+      const corte = Math.min(imagem.width, imagem.height)
+      const tela = Object.assign(document.createElement("canvas"), { width: LADO, height: LADO })
+      const desenho = tela.getContext("2d")
+      desenho.fillStyle = "#fff" // fundo dos PNGs transparentes
+      desenho.fillRect(0, 0, LADO, LADO)
+      const x = (imagem.width - corte) / 2
+      const y = (imagem.height - corte) / 2
+      desenho.drawImage(imagem, x, y, corte, corte, 0, 0, LADO, LADO)
+
+      const menor = await new Promise((pronto) => tela.toBlob(pronto, "image/jpeg", 0.85))
+      const lista = new DataTransfer()
+      lista.items.add(new File([menor], "foto.jpg", { type: "image/jpeg" }))
+      campo.files = lista.files
+
+      const previa = Object.assign(new Image(), { src: URL.createObjectURL(menor), alt: "Nova foto" })
+      document.getElementById("previa-foto").replaceChildren(previa)
+    } catch {
+      campo.value = ""
+      erro.hidden = false
+    }
+  })
+}
+
+// Aviso de edital na página inicial: fechado, só volta quando houver outro edital.
+function iniciarFaixa() {
+  const faixa = document.getElementById("faixa-edital")
+  faixa?.querySelector("button").addEventListener("click", () => {
+    try { localStorage.setItem("ufv_faixa_fechada", faixa.dataset.edital) } catch { /* modo privado */ }
+    faixa.remove()
+  })
+}
+
 function iniciar() {
   iniciarTema()
   iniciarMenu()
@@ -373,6 +420,8 @@ function iniciar() {
   iniciarDatas()
   iniciarPiscada()
   iniciarSoNumeros()
+  iniciarFoto()
+  iniciarFaixa()
 }
 
 if (document.readyState === "loading") {

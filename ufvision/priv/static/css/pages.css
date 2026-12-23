@@ -535,8 +535,56 @@
   padding: 36px;
 }
 
-.conta-matricula {
-  margin-bottom: 24px;
+/* Minha conta: dados e senha lado a lado; um embaixo do outro onde não couber */
+.conta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 24px;
+  align-items: start;
+  max-width: 60rem;
+}
+
+.login.conta h1 {
+  text-align: left;
+}
+
+.conta-foto {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.conta-foto .campo {
+  flex: 1;
+  min-width: 0;
+}
+
+.conta-foto input[type="file"] {
+  width: 100%;
+}
+
+.conta-foto .btn {
+  margin-top: 10px;
+}
+
+.conta-foto__imagem {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--tag-fundo);
+  color: var(--tag-texto);
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.conta-foto__imagem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .login__logo {
@@ -1167,16 +1215,52 @@
 
 /* Aviso no topo da home enquanto há inscrições abertas */
 .faixa-edital {
-  display: block;
-  padding: 12px 20px;
+  display: flex;
+  align-items: center;
   background: var(--cta);
   color: #fff;
+}
+
+.faixa-edital a {
+  flex: 1;
+  padding: 12px 0 12px 64px; /* o mesmo espaço do ×, para o texto ficar no centro */
+  color: inherit;
   text-align: center;
   text-decoration: none;
 }
 
-.faixa-edital:hover {
+.faixa-edital a:hover {
   text-decoration: underline;
+}
+
+.faixa-edital button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.faixa-edital button:hover {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.faixa-edital button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+}
+
+@media (max-width: 600px) {
+  .faixa-edital a {
+    padding-left: 20px;
+    text-align: left;
+  }
 }
 
 /* Botões de cada linha da lista de membros */

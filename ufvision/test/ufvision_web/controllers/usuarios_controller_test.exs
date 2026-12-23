@@ -281,7 +281,7 @@ defmodule UfvisionWeb.UsuariosControllerTest do
 
   describe "matrícula" do
     defp save_own(conn, number),
-      do: put(conn, ~p"/conta/matricula", %{"matricula" => %{"registration_number" => number}})
+      do: put(conn, ~p"/conta/perfil", %{"perfil" => %{"registration_number" => number}})
 
     test "é opcional no cadastro, e o capitão a vê na lista", %{conn: conn, captain: captain} do
       conn = login(conn, captain)
@@ -332,12 +332,25 @@ defmodule UfvisionWeb.UsuariosControllerTest do
       assert Repo.reload!(ctx.member).registration_number == nil
     end
 
-    test "só a matrícula muda, mesmo com outros campos no envio", %{conn: conn, member: member} do
-      forged = %{"registration_number" => "4321", "role" => "captain", "sector" => "Capitania"}
-      conn |> login(member) |> put(~p"/conta/matricula", %{"matricula" => forged})
+    test "cargo, setor, e-mail e senha não mudam por aqui, mesmo forjados", ctx do
+      forged = %{
+        "registration_number" => "4321",
+        "role" => "captain",
+        "sector" => "Capitania",
+        "email" => "outro@ufv.br",
+        "must_change_password" => "true",
+        "photo_version" => "abc"
+      }
 
-      assert %{role: :member, registration_number: "4321"} = saved = Repo.reload!(member)
-      assert saved.sector == member.sector
+      ctx.conn |> login(ctx.member) |> put(~p"/conta/perfil", %{"perfil" => forged})
+      saved = Repo.reload!(ctx.member)
+
+      assert saved == %{
+               ctx.member
+               | registration_number: "4321",
+                 password: nil,
+                 updated_at: saved.updated_at
+             }
     end
   end
 

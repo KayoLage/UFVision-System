@@ -344,7 +344,7 @@ defmodule UfvisionWeb.TarefasLive do
       </.link>
       <p :if={@task.description} class="tarefa__resumo">{@task.description}</p>
       <div class="tarefa__rodape">
-        <.avatar :if={@task.assignee} name={@task.assignee.name} sector={@sector} />
+        <.avatar :if={@task.assignee} user={@task.assignee} sector={@sector} />
         <span :if={!@task.assignee} class="avatar avatar--vazio" title="Sem responsável">
           <span class="sr-only">Sem responsável</span>
         </span>

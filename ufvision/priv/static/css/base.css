@@ -413,6 +413,22 @@ p {
   }
 }
 
+/* Com foto: ela à esquerda, nome e cargo à direita */
+.nav__usuario:has(.nav__foto) {
+  flex-basis: 10em;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+}
+
+.nav__foto {
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .nav__usuario > * {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -543,6 +559,17 @@ p {
     white-space: normal;
     overflow-wrap: anywhere;
     text-align: center;
+  }
+
+  .nav__usuario:has(.nav__foto) {
+    display: grid;
+    flex-basis: auto;
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .nav__foto {
+    grid-row: auto;
   }
 
   .tema-toggle {

@@ -6,7 +6,7 @@ defmodule UfvisionWeb.UsuariosHTML do
   embed_templates "usuarios_html/*"
 
   @labels %{
-    name: "Nome",
+    name: "Nome completo",
     email: "E-mail",
     registration_number: "Matrícula",
     role: "Cargo",

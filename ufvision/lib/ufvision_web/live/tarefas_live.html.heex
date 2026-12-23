@@ -115,7 +115,7 @@
             <select id={@form[:assignee_id].id} name={@form[:assignee_id].name}>
               <option value="">Sem responsável</option>
               {Phoenix.HTML.Form.options_for_select(
-                Enum.map(@people, &{&1.name, &1.id}),
+                Enum.map(@people, &{Accounts.display_name(&1), &1.id}),
                 @form[:assignee_id].value
               )}
             </select>
@@ -156,13 +156,15 @@
         <dt>Setor</dt>
         <dd><.setor_tag sector={@sectors[@task.sector]} /></dd>
         <dt>Responsável</dt>
-        <dd>{if @task.assignee, do: @task.assignee.name, else: "Sem responsável"}</dd>
+        <dd>
+          {if @task.assignee, do: Accounts.display_name(@task.assignee), else: "Sem responsável"}
+        </dd>
         <dt>Prazo</dt>
         <dd>{if @task.due_on, do: format_date(@task.due_on), else: "Sem prazo"}</dd>
       </dl>
     <% end %>
     <p :if={@task.id && @task.creator} class="texto-secundario modal__autor">
-      Criada por {@task.creator.name}.
+      Criada por {Accounts.display_name(@task.creator)}.
     </p>
   </.janela>
 </Layouts.app>

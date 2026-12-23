@@ -62,7 +62,8 @@ export default defineConfig({
     env: {
       MIX_ENV: "dev",
       PORT,
-      DEV_DATABASE: "ufvision_e2e",
+      // Com E2E_PORT e E2E_DATABASE diferentes, dá para rodar arquivos em paralelo.
+      DEV_DATABASE: process.env.E2E_DATABASE ?? "ufvision_e2e",
     },
     stdout: "ignore",
     stderr: "pipe",

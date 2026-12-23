@@ -111,7 +111,13 @@ defmodule UfvisionWeb.Layouts do
               class="nav__usuario"
               title={"#{@current_user.name} · #{Accounts.role_label(@current_user)}"}
             >
-              <strong>{@current_user.name}</strong>
+              <img
+                :if={@current_user.photo_version}
+                src={UfvisionWeb.TeamComponents.photo_path(@current_user)}
+                alt=""
+                class="nav__foto"
+              />
+              <strong>{Accounts.display_name(@current_user)}</strong>
               <span>{Accounts.role_label(@current_user)}</span>
             </span>
             <%!-- Logout é DELETE /sessions/:id. O <.form method="delete"> gera o POST
