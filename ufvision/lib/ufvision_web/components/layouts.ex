@@ -224,6 +224,30 @@ defmodule UfvisionWeb.Layouts do
 
   # ------------------------------------------------------------------ Footer
 
+  @doc "Redes da equipe, mostradas no contato da página inicial e no rodapé."
+  def social_networks do
+    [
+      %{
+        name: "Instagram",
+        label: "@ufvision",
+        icon: "instagram.svg",
+        url: "https://www.instagram.com/ufvision.team/"
+      },
+      %{
+        name: "LinkedIn",
+        label: "UFVision",
+        icon: "linkedin.svg",
+        url: "https://www.linkedin.com/company/ufvision-eletroquad/?originalSubdomain=br"
+      },
+      %{
+        name: "YouTube",
+        label: "UFVision",
+        icon: "youtube.svg",
+        url: "https://www.youtube.com/@UFVsion"
+      }
+    ]
+  end
+
   def site_footer(assigns) do
     ~H"""
     <footer class="footer">
@@ -241,7 +265,17 @@ defmodule UfvisionWeb.Layouts do
             height="38"
           />
         </div>
-        <span>
+        <div class="footer__redes">
+          <a :for={network <- social_networks()} href={network.url} target="_blank" rel="noopener">
+            <img
+              src={~p"/images/icons/#{network.icon}"}
+              alt={"UFVision no #{network.name}"}
+              width="24"
+              height="24"
+            />
+          </a>
+        </div>
+        <span class="footer__links">
           <.link href={~p"/sobre"}>Sobre</.link>
           · <.link href={~p"/processo-seletivo"}>Processo Seletivo</.link>
           · <.link href={~p"/apoie"}>Apoie a equipe</.link>

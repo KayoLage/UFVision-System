@@ -312,6 +312,22 @@
   box-shadow: var(--sombra);
 }
 
+/* O link cobre a linha toda: o ícone e o nome da rede também abrem a página */
+.contato__item--link {
+  position: relative;
+}
+
+.contato__item--link a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--raio);
+}
+
+.contato__lista .contato__item--link:hover {
+  border-color: var(--link);
+}
+
 .contato__lista .tag {
   flex: 0 0 100px;
   text-align: center;

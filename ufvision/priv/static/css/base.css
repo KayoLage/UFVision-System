@@ -587,13 +587,34 @@ p {
   font-size: 0.9rem;
 }
 
+/* Lados do mesmo tamanho: as redes ficam no centro da barra, e não do que sobra */
 .footer__inner {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  flex-wrap: wrap;
   padding: 0 24px;
+}
+
+.footer__links {
+  text-align: right;
+}
+
+.footer__redes {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* 24px do ícone + espaço para o dedo, sem passar da altura dos logos */
+.footer__redes a {
+  display: flex;
+  padding: 7px;
+  border-radius: 8px;
+}
+
+.footer__redes a:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .footer__logos {
@@ -611,8 +632,8 @@ p {
   border-left: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-/* Telas menores: só o jacaré e a UFV, para a barra não ganhar mais uma linha */
-@media (max-width: 960px) {
+/* Telas menores: só o jacaré e a UFV, para os logos não chegarem às redes */
+@media (max-width: 1260px) {
   .footer__logos .marca__letras,
   .footer__logos .marca__olho {
     display: none;
@@ -621,6 +642,20 @@ p {
   .footer__ufv {
     margin-left: 0;
     padding-left: 16px;
+  }
+}
+
+/* Celular: uma coisa embaixo da outra, tudo no centro */
+@media (max-width: 880px) {
+  .footer__inner {
+    grid-template-columns: auto;
+    justify-content: center;
+    justify-items: center;
+    gap: 8px;
+  }
+
+  .footer__links {
+    text-align: center;
   }
 }
 

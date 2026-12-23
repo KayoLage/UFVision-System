@@ -231,42 +231,17 @@
       <div class="contato">
         <div>
           <ul class="contato__lista">
-            <li class="contato__item">
+            <li
+              :for={network <- Layouts.social_networks()}
+              class="contato__item contato__item--link"
+            >
               <img
-                src={~p"/images/icons/instagram.svg"}
-                alt="Logo do Instagram"
+                src={~p"/images/icons/#{network.icon}"}
+                alt={"Logo do #{network.name}"}
                 class="contato__icone"
               />
-              <span class="tag">Instagram</span>
-              <a href="https://www.instagram.com/ufvision.team/" target="_blank" rel="noopener">
-                @ufvision
-              </a>
-            </li>
-            <li class="contato__item">
-              <img
-                src={~p"/images/icons/linkedin.svg"}
-                alt="Logo do LinkedIn"
-                class="contato__icone"
-              />
-              <span class="tag">LinkedIn</span>
-              <a
-                href="https://www.linkedin.com/company/ufvision-eletroquad/?originalSubdomain=br"
-                target="_blank"
-                rel="noopener"
-              >
-                UFVision
-              </a>
-            </li>
-            <li class="contato__item">
-              <img
-                src={~p"/images/icons/youtube.svg"}
-                alt="Logo do YouTube"
-                class="contato__icone"
-              />
-              <span class="tag">YouTube</span>
-              <a href="https://www.youtube.com/@UFVsion" target="_blank" rel="noopener">
-                UFVision
-              </a>
+              <span class="tag">{network.name}</span>
+              <a href={network.url} target="_blank" rel="noopener">{network.label}</a>
             </li>
             <li class="contato__item">
               <img

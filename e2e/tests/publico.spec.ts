@@ -23,6 +23,40 @@ test.describe("Páginas públicas", () => {
     }
   });
 
+  test("os ícones das redes abrem no contato e no rodapé, centralizados", async ({ page, context }) => {
+    const redes = {
+      Instagram: "https://www.instagram.com/ufvision.team/",
+      LinkedIn: "https://www.linkedin.com/company/ufvision-eletroquad/?originalSubdomain=br",
+      YouTube: "https://www.youtube.com/@UFVsion",
+    };
+    // o teste confere o endereço aberto, sem sair para a internet
+    await context.route(/instagram|linkedin|youtube\.com/, (rota) => rota.fulfill({ body: "ok" }));
+    const abre = async (icone: string, endereco: string) => {
+      const aba = page.waitForEvent("popup", { timeout: 5_000 });
+      await page.getByAltText(icone).click({ force: true }); // no ponto do ícone, seja o que for que o cubra
+      await expect(await aba).toHaveURL(endereco);
+      await (await aba).close();
+    };
+
+    await page.goto("/");
+    for (const [rede, endereco] of Object.entries(redes)) await abre(`Logo do ${rede}`, endereco);
+
+    for (const caminho of ["/sobre", "/processo-seletivo", "/apoie", "/sessions/new"]) {
+      await page.goto(caminho);
+      for (const largura of [1280, 1000, 390]) {
+        await page.setViewportSize({ width: largura, height: 800 });
+        const icones = (await page.locator(".footer__redes").boundingBox())!;
+        expect(Math.abs(icones.x + icones.width / 2 - largura / 2), `${caminho} ${largura}`).toBeLessThan(1);
+        const logo = (await page.locator(".footer__ufv").boundingBox())!;
+        const encosta = logo.x + logo.width > icones.x && logo.y + logo.height > icones.y;
+        expect(encosta, `logo sobre as redes em ${largura}`).toBe(false);
+      }
+      await page.setViewportSize({ width: 1280, height: 800 });
+      expect((await page.locator(".footer").boundingBox())!.height).toBe(78); // a barra não cresce
+    }
+    for (const [rede, endereco] of Object.entries(redes)) await abre(`UFVision no ${rede}`, endereco);
+  });
+
   test("contato: copia o e-mail da equipe", async ({ page }) => {
     await page.goto("/");
 
