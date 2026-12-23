@@ -1,6 +1,6 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:horas}>
   <section class="secao">
-    <div class="container">
+    <div class="container container--tabela">
       <div class="area-topo">
         <div>
           <h1>Registros de {@target.name}</h1>
@@ -34,9 +34,9 @@
               :for={entry <- @history.entries}
               class={is_nil(entry.clock_out_at) && "registro-aberto"}
             >
-              <td>{format_datetime(entry.clock_in_at)}</td>
-              <td>{format_datetime(entry.clock_out_at)}</td>
-              <td>{format_hours(Attendance.duration_hours(entry, @now))}</td>
+              <td class="sem-quebra">{format_datetime(entry.clock_in_at)}</td>
+              <td class="sem-quebra">{format_datetime(entry.clock_out_at)}</td>
+              <td class="sem-quebra">{format_hours(Attendance.duration_hours(entry, @now))}</td>
               <td>
                 <span :if={is_nil(entry.clock_out_at)} class="tag">em andamento</span>
                 <span :if={entry.auto_closed} class="tag">fechado automaticamente</span>
@@ -74,19 +74,19 @@
               <td colspan="6" class="vazio">Nenhuma alteração feita.</td>
             </tr>
             <tr :for={edit <- @edits}>
-              <td class="texto-secundario">{format_datetime(edit.inserted_at)}</td>
+              <td class="texto-secundario sem-quebra">{format_datetime(edit.inserted_at)}</td>
               <td>{(edit.editor && edit.editor.name) || "—"}</td>
               <td>{action_label(edit.action)}</td>
               <td>
                 <span :if={edit.old_clock_in_at}>
-                  {format_datetime(edit.old_clock_in_at)} → {format_datetime(
-                    edit.old_clock_out_at
-                  )}
+                  <span class="sem-quebra">{format_datetime(edit.old_clock_in_at)} →</span>
+                  <span class="sem-quebra">{format_datetime(edit.old_clock_out_at)}</span>
                 </span>
                 <span :if={is_nil(edit.old_clock_in_at)}>—</span>
               </td>
               <td>
-                {format_datetime(edit.new_clock_in_at)} → {format_datetime(edit.new_clock_out_at)}
+                <span class="sem-quebra">{format_datetime(edit.new_clock_in_at)} →</span>
+                <span class="sem-quebra">{format_datetime(edit.new_clock_out_at)}</span>
               </td>
               <td>{edit.reason}</td>
             </tr>

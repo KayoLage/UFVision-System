@@ -58,50 +58,64 @@
         </div>
       </div>
 
-      <h2>Meus registros</h2>
-      <div class="tabela-wrap">
-        <table class="tabela">
-          <thead>
-            <tr>
-              <th>Entrada</th>
-              <th>Saída</th>
-              <th>Duração</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr :if={@history.entries == []}>
-              <td colspan="3" class="vazio">Nenhum registro ainda.</td>
-            </tr>
-            <tr
-              :for={entry <- @history.entries}
-              class={is_nil(entry.clock_out_at) && "registro-aberto"}
-            >
-              <td>{format_datetime(entry.clock_in_at)}</td>
-              <td>
-                <span :if={is_nil(entry.clock_out_at)} class="tag">em andamento</span>
-                <span :if={entry.clock_out_at}>{format_datetime(entry.clock_out_at)}</span>
-                <span
-                  :if={entry.auto_closed}
-                  class="tag"
-                  title={"Você esqueceu de bater a saída; o registro foi fechado após #{Attendance.max_open_hours()}h."}
-                >
-                  fechado automaticamente
-                </span>
-                <.saida_nao_verificada entry={entry} />
-              </td>
-              <td>
-                {format_hours(Attendance.duration_hours(entry, @now))}
-                <span
-                  :if={entry.edits != []}
-                  class="tag"
-                  title="Este registro foi ajustado pela chefia."
-                >ajustado</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <h2 class="recolhivel">
+        <button
+          type="button"
+          id="btn-registros"
+          phx-click="toggle_history"
+          aria-expanded={to_string(@history_open)}
+          aria-controls="meus-registros"
+        >
+          <span>Meus registros <small>{count_label(@history.total)}</small></span>
+        </button>
+      </h2>
+      <div :if={@history_open} id="meus-registros" class="recolhivel__corpo">
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Entrada</th>
+                <th>Saída</th>
+                <th>Duração</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr :if={@history.entries == []}>
+                <td colspan="3" class="vazio">Nenhum registro ainda.</td>
+              </tr>
+              <tr
+                :for={entry <- @history.entries}
+                class={is_nil(entry.clock_out_at) && "registro-aberto"}
+              >
+                <td class="sem-quebra">{format_datetime(entry.clock_in_at)}</td>
+                <td>
+                  <span :if={is_nil(entry.clock_out_at)} class="tag">em andamento</span>
+                  <span :if={entry.clock_out_at} class="sem-quebra">{format_datetime(
+                    entry.clock_out_at
+                  )}</span>
+                  <span
+                    :if={entry.auto_closed}
+                    class="tag"
+                    title={"Você esqueceu de bater a saída; o registro foi fechado após #{Attendance.max_open_hours()}h."}
+                  >
+                    fechado automaticamente
+                  </span>
+                  <.saida_nao_verificada entry={entry} />
+                </td>
+                <td>
+                  <span class="sem-quebra">{format_hours(Attendance.duration_hours(entry, @now))}</span>
+                  <span
+                    :if={entry.edits != []}
+                    class="tag"
+                    title="Este registro foi ajustado pela chefia."
+                  >ajustado</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <.pagination page={@history.page} total_pages={@history.total_pages} path={~p"/ponto"} />
       </div>
-      <.pagination page={@history.page} total_pages={@history.total_pages} path={~p"/ponto"} />
     </div>
   </section>
 </Layouts.app>

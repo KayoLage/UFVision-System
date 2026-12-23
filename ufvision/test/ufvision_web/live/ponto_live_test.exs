@@ -20,6 +20,7 @@ defmodule UfvisionWeb.PontoLiveTest do
   describe "entrada e saída" do
     setup %{conn: conn, user: user} do
       {:ok, view, _} = conn |> login(user) |> live(~p"/ponto")
+      view |> element("#btn-registros") |> render_click()
       %{view: view}
     end
 
@@ -98,7 +99,28 @@ defmodule UfvisionWeb.PontoLiveTest do
 
   test "não mostra registros de outros membros", %{conn: conn, user: user} do
     {:ok, _} = Attendance.clock_in(user_fixture())
-    html = conn |> login(user) |> get(~p"/ponto") |> html_response(200)
+    html = conn |> login(user) |> get(~p"/ponto?pagina=1") |> html_response(200)
     assert html =~ "Nenhum registro ainda."
+  end
+
+  test "os registros vêm recolhidos, abrem no clique e continuam abertos ao bater o ponto",
+       %{conn: conn, user: user} do
+    {:ok, view, html} = conn |> login(user) |> live(~p"/ponto")
+    assert html =~ "nenhum ainda"
+    refute has_element?(view, "table")
+
+    render_hook(view, "clock_in", @here)
+    assert has_element?(view, "#btn-registros[aria-expanded=false]", "1 registro")
+    refute has_element?(view, "table")
+
+    view |> element("#btn-registros") |> render_click()
+    assert has_element?(view, "#btn-registros[aria-expanded=true]")
+    assert has_element?(view, "table .registro-aberto", "em andamento")
+
+    render_hook(view, "clock_out", @here)
+    assert has_element?(view, "table")
+
+    view |> element("#btn-registros") |> render_click()
+    refute has_element?(view, "table")
   end
 end

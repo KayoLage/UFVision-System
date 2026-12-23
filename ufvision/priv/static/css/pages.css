@@ -691,6 +691,72 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Título que abre e fecha a parte de baixo (Meus registros) */
+.recolhivel {
+  margin: 28px 0 14px;
+}
+
+.recolhivel button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: var(--raio);
+  /* mais escuro que os quadros de informação, para se ver que é clicável */
+  background: color-mix(in srgb, var(--tag-fundo) 88%, var(--titulo));
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.recolhivel button:hover {
+  background: color-mix(in srgb, var(--tag-fundo) 78%, var(--titulo));
+}
+
+.recolhivel button:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.recolhivel button::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 0.2s;
+}
+
+.recolhivel button[aria-expanded="true"]::after {
+  transform: translateY(3px) rotate(-135deg);
+}
+
+.recolhivel button > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+}
+
+.recolhivel small {
+  font-size: 0.95rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .recolhivel__corpo {
+    animation: setor-abre 0.22s ease-out;
+  }
+}
+
 /* Paginação do histórico de registros */
 .paginacao {
   display: flex;

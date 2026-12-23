@@ -40,6 +40,33 @@ test.describe("Área da equipe", () => {
     }
   });
 
+  test("com a letra ampliada, horas, cargo e \"na sede\" não quebram linha", async ({ page }) => {
+    await entrar(page, CONTAS.capitao);
+    await page.setViewportSize({ width: 1920, height: 900 });
+    await page.goto("/horas");
+
+    const linhasPorCelula = await page.evaluate(() => {
+      // 160%, como quem aumenta só o texto no navegador (o corpo tem tamanho próprio)
+      document.documentElement.style.fontSize = "160%";
+      document.body.style.fontSize = "1rem";
+      const [nome, setor, cargo, , horas] = document.querySelector(".tabela tbody tr")!.children;
+      nome.firstElementChild!.innerHTML = 'Henrique Alves <span class="tag">na sede</span>';
+      setor.textContent = "Capitania";
+      cargo.textContent = "Capitão Mecânica";
+      horas.textContent = "105h 32min";
+      // linhas de texto que a célula ocupa
+      const linhas = (celula: Element) => {
+        const texto = document.createRange();
+        texto.selectNodeContents(celula);
+        const meios = [...texto.getClientRects()].map((r) => (r.top + r.bottom) / 2);
+        return Math.max(...meios) - Math.min(...meios) < 12 ? 1 : 2;
+      };
+      return [nome, cargo, horas].map(linhas);
+    });
+    expect(linhasPorCelula).toEqual([1, 1, 1]);
+    expect(await page.locator(".tabela-wrap").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+
   test("capitão cria um membro, que troca a senha provisória no 1º acesso", async ({ page }) => {
     // E-mail único: o teste pode rodar de novo sem recriar o banco (ex.: retry no CI).
     const email = `novo.membro.${Date.now()}@ufvision.com`;

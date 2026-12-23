@@ -213,7 +213,7 @@ defmodule UfvisionWeb.RegistrosControllerTest do
   } do
     conn |> login(head) |> put(~p"/horas/registros/#{entry.id}", @params)
 
-    html = build_conn() |> login(member) |> get(~p"/ponto") |> html_response(200)
+    html = build_conn() |> login(member) |> get(~p"/ponto?pagina=1") |> html_response(200)
     assert html =~ "ajustado"
   end
 end

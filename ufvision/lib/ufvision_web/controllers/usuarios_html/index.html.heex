@@ -1,6 +1,6 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:usuarios}>
   <section class="secao">
-    <div class="container">
+    <div class="container container--tabela">
       <div class="area-topo">
         <div>
           <h1>Membros</h1>
@@ -31,19 +31,21 @@
             </tr>
             <tr :for={user <- @users}>
               <td>
-                {user.name}
-                <span
-                  :if={user.must_change_password}
-                  class="tag"
-                  title="Ainda não definiu uma senha própria."
-                >
-                  senha provisória
-                </span>
+                <div class="tabela__nome">
+                  {user.name}
+                  <span
+                    :if={user.must_change_password}
+                    class="tag"
+                    title="Ainda não definiu uma senha própria."
+                  >
+                    senha provisória
+                  </span>
+                </div>
               </td>
               <td>{user.email}</td>
               <td>{user.registration_number || "—"}</td>
-              <td>{Accounts.role_label(user)}</td>
-              <td>{Accounts.sector_label(user)}</td>
+              <td class="sem-quebra">{Accounts.role_label(user)}</td>
+              <td class="sem-quebra">{Accounts.sector_label(user)}</td>
               <td>
                 <div class="tabela__acoes">
                   <a

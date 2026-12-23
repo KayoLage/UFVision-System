@@ -191,6 +191,12 @@ p {
   padding: 0 20px;
 }
 
+/* Páginas de tabela: a largura acompanha a letra de quem aumenta o texto, senão as
+   colunas ficam espremidas (70rem = os 1120px de sempre com a letra normal). */
+.container--tabela {
+  max-width: max(var(--largura-max), 70rem);
+}
+
 .secao {
   padding: 64px 0;
 }
@@ -688,6 +694,7 @@ p {
   padding: 2px 12px;
   font-size: 0.85rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .tag--alerta {
@@ -828,6 +835,19 @@ p {
   padding: 12px 16px;
   text-align: left;
   border-bottom: 1px solid var(--borda);
+}
+
+/* Horas, datas e cargos ficam inteiros numa linha; se faltar espaço, a tabela rola. */
+.tabela th,
+.sem-quebra {
+  white-space: nowrap;
+}
+
+/* O nome fica junto da etiqueta dele; só um nome muito comprido passa para a linha de baixo. */
+.tabela__nome {
+  width: max-content;
+  max-width: 22em;
+  overflow-wrap: anywhere;
 }
 
 .tabela th {

@@ -27,9 +27,9 @@ defmodule UfvisionWeb.PontoPaginationTest do
   end
 
   test "mostra 30 linhas e o link para os mais antigos", %{conn: conn} do
-    html = conn |> get(~p"/ponto") |> html_response(200)
+    html = conn |> get(~p"/ponto?pagina=1") |> html_response(200)
 
-    assert length(Regex.scan(~r/<tr[^>]*>\s*<td>\d\d\/\d\d\/\d{4}/, html)) == 30
+    assert length(Regex.scan(~r/<tr[^>]*>\s*<td[^>]*>\d\d\/\d\d\/\d{4}/, html)) == 30
     assert html =~ "Página 1 de 2"
     assert html =~ "Mais antigos"
     assert html =~ "pagina=2"
@@ -39,9 +39,10 @@ defmodule UfvisionWeb.PontoPaginationTest do
   test "segunda página tem o resto e link de volta", %{conn: conn} do
     html = conn |> get(~p"/ponto?pagina=2") |> html_response(200)
 
-    assert length(Regex.scan(~r/<tr[^>]*>\s*<td>\d\d\/\d\d\/\d{4}/, html)) == 10
+    assert length(Regex.scan(~r/<tr[^>]*>\s*<td[^>]*>\d\d\/\d\d\/\d{4}/, html)) == 10
     assert html =~ "Página 2 de 2"
-    assert html =~ "Mais recentes"
+    # a volta para a primeira página também chega com a lista aberta
+    assert html =~ ~s(href="/ponto?pagina=1")
   end
 
   test "valores estranhos na URL não quebram a página", %{conn: conn} do

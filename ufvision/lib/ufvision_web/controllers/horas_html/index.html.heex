@@ -1,6 +1,6 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:horas}>
   <section class="secao">
-    <div class="container">
+    <div class="container container--tabela">
       <div class="area-topo">
         <div>
           <h1>Horas de sede</h1>
@@ -42,13 +42,15 @@
           <tbody>
             <tr :for={row <- @rows} class={row.user.id == @current_user.id && "registro-aberto"}>
               <td>
-                {row.user.name}
-                <span :if={row.on_site} class="tag">na sede</span>
+                <div class="tabela__nome">
+                  {row.user.name}
+                  <span :if={row.on_site} class="tag">na sede</span>
+                </div>
               </td>
-              <td>{Accounts.sector_label(row.user)}</td>
-              <td>{Accounts.role_label(row.user)}</td>
+              <td class="sem-quebra">{Accounts.sector_label(row.user)}</td>
+              <td class="sem-quebra">{Accounts.role_label(row.user)}</td>
               <td>{row.visits}</td>
-              <td>{format_hours(row.hours)}</td>
+              <td class="sem-quebra">{format_hours(row.hours)}</td>
               <td>
                 <a
                   :if={Accounts.can_manage_hours?(@current_user, row.user)}

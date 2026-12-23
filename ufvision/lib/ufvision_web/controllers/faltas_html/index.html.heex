@@ -1,6 +1,6 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:faltas}>
   <section class="secao">
-    <div class="container">
+    <div class="container container--tabela">
       <div class="area-topo">
         <div>
           <h1>Justificativa de faltas</h1>
@@ -78,11 +78,11 @@
                 <tr :for={j <- @justifications}>
                   <td :if={@can_view_all}>{j.user.name}</td>
                   <td>
-                    {format_date(j.meeting_date)}
+                    <span class="sem-quebra">{format_date(j.meeting_date)}</span>
                     <div :if={j.meeting} class="texto-secundario">{j.meeting.title}</div>
                   </td>
                   <td>{j.reason}</td>
-                  <td class="texto-secundario">{format_datetime(j.inserted_at)}</td>
+                  <td class="texto-secundario sem-quebra">{format_datetime(j.inserted_at)}</td>
                 </tr>
               </tbody>
             </table>

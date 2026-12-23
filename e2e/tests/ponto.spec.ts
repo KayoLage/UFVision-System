@@ -12,6 +12,11 @@ test.describe("Ponto com localização", () => {
     await expect(page.locator(".phx-connected")).toBeVisible();
     await expect(page.getByText("Você está fora da sede")).toBeVisible();
 
+    // os registros vêm recolhidos
+    await expect(page.locator(".tabela")).toHaveCount(0);
+    await page.getByRole("button", { name: "Meus registros" }).click();
+    await expect(page.locator(".tabela")).toBeVisible();
+
     // longe da sede: recusada
     await page.getByRole("button", { name: "Registrar entrada" }).click();
     await expect(page.getByText(/Você não está dentro do raio da sede \(distância: \d,\d km\)/)).toBeVisible();

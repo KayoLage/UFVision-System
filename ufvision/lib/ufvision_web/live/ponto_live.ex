@@ -20,10 +20,17 @@ defmodule UfvisionWeb.PontoLive do
 
   @impl true
   def handle_params(params, _uri, socket) do
-    {:noreply, socket |> assign(:page, parse_page(params["pagina"])) |> load()}
+    # O histórico começa recolhido; quem veio de um link da paginação já o quer aberto.
+    {:noreply,
+     socket
+     |> assign(page: parse_page(params["pagina"]), history_open: is_map_key(params, "pagina"))
+     |> load()}
   end
 
   @impl true
+  def handle_event("toggle_history", _params, socket),
+    do: {:noreply, update(socket, :history_open, &(!&1))}
+
   def handle_event("clock_in", params, socket) do
     case Attendance.clock_in_on_site(socket.assigns.current_user, location(params)) do
       {:ok, _entry} ->
@@ -61,6 +68,10 @@ defmodule UfvisionWeb.PontoLive do
       now: now
     )
   end
+
+  defp count_label(0), do: "nenhum ainda"
+  defp count_label(1), do: "1 registro"
+  defp count_label(total), do: "#{total} registros"
 
   # Sem as três medidas (permissão negada, GPS desligado), não há localização.
   defp location(%{"latitude" => latitude, "longitude" => longitude, "accuracy" => accuracy}),
