@@ -181,7 +181,8 @@ defmodule Ufvision.Tasks do
   defp validate_assignee(changeset) do
     changed? = Enum.any?([:assignee_id, :sector], &is_map_key(changeset.changes, &1))
     assignee_id = Ecto.Changeset.get_field(changeset, :assignee_id)
-    assignee = if(changed? && assignee_id, do: Accounts.get_user(assignee_id))
+    known? = not Keyword.has_key?(changeset.errors, :assignee_id)
+    assignee = if(changed? && known? && assignee_id, do: Accounts.get_user(assignee_id))
 
     sector = Ecto.Changeset.get_field(changeset, :sector)
 

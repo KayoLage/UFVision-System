@@ -7,7 +7,7 @@
     <button type="button" aria-label="Fechar aviso">×</button>
   </div>
   <%!-- Quem já fechou o aviso deste edital não o vê nem piscar (fechar: iniciarFaixa). --%>
-  <script :if={@open_notice}>
+  <script :if={@open_notice} nonce={@csp_nonce}>
     (function () {
       var faixa = document.getElementById("faixa-edital");
       try {

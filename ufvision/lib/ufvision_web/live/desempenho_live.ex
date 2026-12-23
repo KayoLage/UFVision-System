@@ -55,6 +55,9 @@ defmodule UfvisionWeb.DesempenhoLive do
   def handle_event("close_people", _params, socket),
     do: {:noreply, assign(socket, choosing: false)}
 
+  # Evento forjado: não há o que fazer.
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
+
   @impl true
   def handle_info(:tasks_changed, socket), do: {:noreply, load(socket)}
 

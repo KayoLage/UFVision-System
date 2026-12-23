@@ -8,6 +8,7 @@ defmodule UfvisionWeb.Router do
     plug :fetch_live_flash
     plug :put_root_layout, html: {UfvisionWeb.Layouts, :root}
     plug :protect_from_forgery
+    plug UfvisionWeb.Plugs.SafeParams
     plug :put_secure_browser_headers
     plug UfvisionWeb.Auth
   end
@@ -106,7 +107,10 @@ defmodule UfvisionWeb.Router do
     scope "/dev" do
       pipe_through :browser
 
-      live_dashboard "/dashboard", metrics: UfvisionWeb.Telemetry
+      live_dashboard "/dashboard",
+        metrics: UfvisionWeb.Telemetry,
+        csp_nonce_assign_key: :csp_nonce
+
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end

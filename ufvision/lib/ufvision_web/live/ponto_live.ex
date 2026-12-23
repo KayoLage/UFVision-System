@@ -58,6 +58,9 @@ defmodule UfvisionWeb.PontoLive do
     end
   end
 
+  # Evento forjado: não há o que fazer.
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
+
   # ---------------------------------------------------------------- Auxiliares
 
   defp load(socket) do

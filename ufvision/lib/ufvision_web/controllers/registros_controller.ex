@@ -12,6 +12,8 @@ defmodule UfvisionWeb.RegistrosController do
   """
   use UfvisionWeb, :controller
 
+  import UfvisionWeb.TeamComponents, only: [parse_id: 1]
+
   alias Ufvision.{Accounts, Attendance}
   alias UfvisionWeb.DateTimeField
 
@@ -97,7 +99,7 @@ defmodule UfvisionWeb.RegistrosController do
   defp with_target(conn, raw_id, fun) do
     editor = conn.assigns.current_user
 
-    with {:ok, id} <- parse_id(raw_id),
+    with id when is_integer(id) <- parse_id(raw_id),
          %Accounts.User{} = target <- Accounts.get_user(id),
          true <- Accounts.can_manage_hours?(editor, target) do
       fun.(target)
@@ -109,7 +111,7 @@ defmodule UfvisionWeb.RegistrosController do
   defp with_entry(conn, raw_id, fun) do
     editor = conn.assigns.current_user
 
-    with {:ok, id} <- parse_id(raw_id),
+    with id when is_integer(id) <- parse_id(raw_id),
          %Attendance.TimeEntry{} = entry <- Attendance.get_entry(id),
          true <- Accounts.can_manage_hours?(editor, entry.user),
          false <- is_nil(entry.clock_out_at) do
@@ -118,15 +120,6 @@ defmodule UfvisionWeb.RegistrosController do
       _ -> denied(conn)
     end
   end
-
-  defp parse_id(raw) when is_binary(raw) do
-    case Integer.parse(raw) do
-      {id, ""} when id > 0 -> {:ok, id}
-      _ -> :error
-    end
-  end
-
-  defp parse_id(_raw), do: :error
 
   defp denied(conn) do
     conn

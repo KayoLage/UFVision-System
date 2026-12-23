@@ -36,6 +36,8 @@ defmodule Ufvision.Tasks.Task do
     |> validate_length(:title, max: 120, message: "use no máximo 120 caracteres")
     |> validate_length(:description, max: 2000, message: "use no máximo 2000 caracteres")
     |> DateLimits.validate_from_today(:due_on, today)
+    # acima do limite da coluna, a consulta estouraria antes de a chave estrangeira recusar
+    |> validate_number(:assignee_id, less_than: 2 ** 63, message: "não existe")
     |> foreign_key_constraint(:sector, message: "não existe")
     |> foreign_key_constraint(:assignee_id, message: "não existe")
   end

@@ -84,12 +84,16 @@ defmodule UfvisionWeb.TarefasLive do
   # ------------------------------------------------------------------- Eventos
 
   @impl true
-  def handle_event("validate", %{"tarefa" => params}, socket) do
+  def handle_event(event, _params, %{assigns: %{form: nil}} = socket)
+      when event in ~w(validate save delete),
+      do: {:noreply, socket}
+
+  def handle_event("validate", %{"tarefa" => params}, socket) when is_map(params) do
     params = parse_dates(params, ["due_on"])
     {:noreply, assign_form(socket, Tasks.change_task(socket.assigns.task, params))}
   end
 
-  def handle_event("save", %{"tarefa" => params}, socket) do
+  def handle_event("save", %{"tarefa" => params}, socket) when is_map(params) do
     params = parse_dates(params, ["due_on"])
     %{current_user: user, task: task} = socket.assigns
 
@@ -105,7 +109,8 @@ defmodule UfvisionWeb.TarefasLive do
     end
   end
 
-  def handle_event("delete", _params, socket) do
+  def handle_event("delete", _params, %{assigns: %{task: %{id: id}}} = socket)
+      when is_integer(id) do
     case Tasks.delete_task(socket.assigns.current_user, socket.assigns.task) do
       {:ok, _task} -> {:noreply, close(socket, :info, "Tarefa excluída.")}
       {:error, _reason} -> {:noreply, denied(socket)}
@@ -139,6 +144,9 @@ defmodule UfvisionWeb.TarefasLive do
         {:reply, %{ok: false}, put_flash(socket, :error, "Não foi possível mover a tarefa.")}
     end
   end
+
+  # Evento forjado, ou de um formulário que já fechou: não há o que fazer.
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
 
   @impl true
   def handle_info(:tasks_changed, socket), do: {:noreply, load_board(socket)}

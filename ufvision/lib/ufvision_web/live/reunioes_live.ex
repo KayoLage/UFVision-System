@@ -86,12 +86,16 @@ defmodule UfvisionWeb.ReunioesLive do
   # ------------------------------------------------------------------- Eventos
 
   @impl true
-  def handle_event("validate", %{"reuniao" => params}, socket) do
+  def handle_event(event, _params, %{assigns: %{form: nil}} = socket)
+      when event in ~w(validate save delete invite_all),
+      do: {:noreply, socket}
+
+  def handle_event("validate", %{"reuniao" => params}, socket) when is_map(params) do
     params = parse_dates(params)
     {:noreply, assign_form(socket, Meetings.change_meeting(socket.assigns.meeting, params))}
   end
 
-  def handle_event("save", %{"reuniao" => params}, socket) do
+  def handle_event("save", %{"reuniao" => params}, socket) when is_map(params) do
     params = parse_dates(params)
     %{current_user: user, meeting: meeting} = socket.assigns
 
@@ -112,7 +116,8 @@ defmodule UfvisionWeb.ReunioesLive do
     {:noreply, assign_form(socket, Meetings.change_meeting(socket.assigns.meeting, params))}
   end
 
-  def handle_event("delete", params, socket) do
+  def handle_event("delete", params, %{assigns: %{meeting: %{id: id}}} = socket)
+      when is_integer(id) do
     %{current_user: user, meeting: meeting} = socket.assigns
 
     {result, message} =
@@ -125,6 +130,9 @@ defmodule UfvisionWeb.ReunioesLive do
       {:error, _reason} -> {:noreply, denied(socket)}
     end
   end
+
+  # Evento forjado, ou de um formulário que já fechou: não há o que fazer.
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
 
   @impl true
   def handle_info(:meetings_changed, socket), do: {:noreply, load_meetings(socket)}
@@ -180,9 +188,11 @@ defmodule UfvisionWeb.ReunioesLive do
     )
   end
 
-  # Confirma por extenso o que foi escolhido, no formato brasileiro.
+  # Confirma por extenso o que foi escolhido, no formato brasileiro. Só com a duração
+  # válida: somar uma absurda cairia em um ano tão distante que a conta não termina.
   defp period(changeset) do
-    with %NaiveDateTime{} = local <- Ecto.Changeset.get_field(changeset, :starts_at_local),
+    with false <- Keyword.has_key?(changeset.errors, :duration_minutes),
+         %NaiveDateTime{} = local <- Ecto.Changeset.get_field(changeset, :starts_at_local),
          minutes when is_integer(minutes) <-
            Ecto.Changeset.get_field(changeset, :duration_minutes) do
       local |> Clock.local_to_utc() |> format_period(minutes)

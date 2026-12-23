@@ -78,6 +78,22 @@ defmodule UfvisionWeb.ContactControllerTest do
   end
 
   describe "limite de envios" do
+    test "atrás de um proxy, um visitante não gasta a cota do outro" do
+      ip = unique_ip()
+
+      send_from = fn visitor ->
+        ip
+        |> conn_from()
+        |> put_req_header("x-forwarded-for", visitor)
+        |> post(~p"/contato", contact: @valid)
+        |> redirected_to()
+      end
+
+      for _ <- 1..5, do: assert(send_from.("203.0.113.7") == "/#contato")
+      assert send_from.("203.0.113.7") == "/"
+      assert send_from.("203.0.113.8") == "/#contato"
+    end
+
     test "o 6º envio do mesmo IP é recusado; outro IP não é afetado" do
       ip = unique_ip()
 

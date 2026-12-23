@@ -56,6 +56,10 @@ defmodule UfvisionWeb.CalendarioLive do
   end
 
   @impl true
+  # Evento forjado: não há o que fazer.
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
+
+  @impl true
   def handle_info(message, socket) when message in [:tasks_changed, :meetings_changed],
     do: {:noreply, load(socket)}
 

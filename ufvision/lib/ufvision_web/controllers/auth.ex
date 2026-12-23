@@ -25,6 +25,7 @@ defmodule UfvisionWeb.Auth do
 
   alias Phoenix.LiveView
   alias Ufvision.Accounts
+  alias UfvisionWeb.Plugs.SafeParams
 
   @max_age_s 12 * 60 * 60
 
@@ -93,10 +94,26 @@ defmodule UfvisionWeb.Auth do
         {:halt, LiveView.redirect(socket, to: ~p"/conta/senha")}
 
       true ->
+        # Uma tela aberta não passa de novo por aqui: ela mesma se fecha no fim do prazo.
+        if LiveView.connected?(socket) do
+          remaining_s = max(session["logged_in_at"] + @max_age_s - now_s(), 0)
+          Process.send_after(self(), :session_expired, :timer.seconds(remaining_s))
+        end
+
         # O aviso de uma ação some quando a pessoa faz a próxima.
         socket =
           socket
           |> Phoenix.Component.assign(:current_user, user)
+          |> LiveView.attach_hook(:session_expired, :handle_info, fn
+            :session_expired, socket ->
+              {:halt, LiveView.redirect(socket, to: ~p"/sessions/new")}
+
+            _other, socket ->
+              {:cont, socket}
+          end)
+          |> LiveView.attach_hook(:safe_params, :handle_event, fn _event, params, socket ->
+            {if(SafeParams.safe?(params), do: :cont, else: :halt), socket}
+          end)
           |> LiveView.attach_hook(:clear_flash, :handle_event, fn _event, _params, socket ->
             {:cont, LiveView.clear_flash(socket)}
           end)

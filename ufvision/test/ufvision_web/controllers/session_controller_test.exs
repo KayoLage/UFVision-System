@@ -48,8 +48,8 @@ defmodule UfvisionWeb.SessionControllerTest do
       assert html_response(conn, 200) =~ "E-mail ou senha incorretos."
     end
 
-    test "formulário adulterado não causa erro 500", %{conn: conn} do
-      conn = post(conn, ~p"/sessions", %{"session" => %{"email" => %{"a" => "b"}}})
+    test "formulário incompleto não causa erro 500", %{conn: conn} do
+      conn = post(conn, ~p"/sessions", %{"session" => %{"email" => "a@b.com"}})
       assert html_response(conn, 200) =~ "Informe e-mail e senha."
     end
   end

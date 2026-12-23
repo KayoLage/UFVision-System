@@ -5,16 +5,15 @@ defmodule UfvisionWeb.ContactController do
   use UfvisionWeb, :controller
 
   alias Ufvision.{Contact, RateLimiter, Recruitment}
+  alias UfvisionWeb.Visitor
 
-  # Anti-spam: no máximo 5 envios por IP a cada 10 minutos (contando também os
-  # inválidos). ATENÇÃO: atrás de um proxy (ex.: Render) todos os acessos podem
-  # chegar com o IP do proxy e dividir a mesma cota. Para este formulário
-  # pequeno isso vira um teto global de envios, o que é aceitável.
+  # Anti-spam: no máximo 5 envios por endereço a cada 10 minutos (contando também
+  # os inválidos).
   @limit 5
   @window :timer.minutes(10)
 
   def create(conn, params) do
-    case RateLimiter.check({:contact, client_ip(conn)}, @limit, @window) do
+    case RateLimiter.check({:contact, Visitor.address(conn)}, @limit, @window) do
       :ok ->
         handle(conn, params)
 
@@ -62,6 +61,4 @@ defmodule UfvisionWeb.ContactController do
     |> put_flash(:contact, "Mensagem recebida! Em breve entraremos em contato.")
     |> redirect(to: ~p"/" <> "#contato")
   end
-
-  defp client_ip(conn), do: conn.remote_ip |> :inet.ntoa() |> to_string()
 end

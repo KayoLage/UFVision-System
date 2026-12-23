@@ -65,6 +65,14 @@ defmodule UfvisionWeb.TarefasLiveTest do
       end
     end
 
+    test "a tela aberta se fecha quando a sessão chega às 12 horas", ctx do
+      session = build_conn() |> login(ctx.member) |> get_session()
+      almost = %{session | "logged_in_at" => session["logged_in_at"] - 12 * 3600 + 1}
+
+      {:ok, view, _html} = build_conn() |> init_test_session(almost) |> live(~p"/tarefas")
+      assert_redirect(view, "/sessions/new", 2_500)
+    end
+
     test "sair derruba a tela aberta", %{conn: conn, member: member} do
       UfvisionWeb.Endpoint.subscribe("users_sessions:#{member.id}")
       conn |> login(member) |> delete(~p"/sessions/#{member.id}")

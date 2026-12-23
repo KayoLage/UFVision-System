@@ -541,7 +541,7 @@ defmodule UfvisionWeb.UsuariosControllerTest do
       conn = login(conn, member)
       assert html_response(put(conn, ~p"/conta/senha", %{}), 200) =~ "Preencha"
       assert html_response(put(conn, ~p"/conta/senha", %{"conta" => "x"}), 200) =~ "Preencha"
-      assert html_response(put_password(conn, %{"a" => "b"}, "x"), 200) =~ "Nova senha"
+      assert_error_sent 400, fn -> put_password(conn, %{"a" => "b"}, "x") end
 
       assert {:ok, _} =
                Accounts.authenticate_by_email_and_pass(member.email, valid_user_password())

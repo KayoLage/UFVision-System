@@ -16,7 +16,7 @@
     <%!-- Tema claro/escuro: decidido ANTES do CSS pintar a página, para não
          "piscar" claro. Ordem: escolha salva (localStorage) > tema do sistema.
          O botão do cabeçalho está em assets/js/ufvision.js (iniciarTema). --%>
-    <script>
+    <script nonce={@csp_nonce}>
       (function () {
         var tema = null;
         try { tema = localStorage.getItem("ufv_tema"); } catch (e) {}

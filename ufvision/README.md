@@ -85,6 +85,8 @@ Contas de demonstração (somente dev; senha `12345678`):
   A situação
   (em breve, aberto, encerrado) sai das datas, e o último dia de inscrição ainda conta como aberto. O PDF fica fora do
   site (ex.: Google Drive); aqui vai só o link.
+- **Pedidos forjados:** parâmetros fora do formato são recusados na entrada (`UfvisionWeb.Plugs.SafeParams`), e as telas
+  ignoram eventos que não conhecem. Ao criar rota, formulário ou tela, inclua em `forged_requests_test.exs`.
 - **Contato:** o formulário da página inicial grava em `contact_messages` (até 5 envios por IP a cada 10 minutos). Só o
   capitão lê e apaga, em Mensagens. Não há aviso por e-mail quando chega mensagem.
 

@@ -289,3 +289,31 @@ test.describe("Área da equipe", () => {
     await entrar(page, email, novaSenha);
   });
 });
+
+test("nenhuma página depende de script barrado, e um script injetado não roda", async ({ page }) => {
+  const barrados: string[] = [];
+  page.on("console", (m) => {
+    if (m.text().includes("Content Security Policy")) barrados.push(`${page.url()}: ${m.text()}`);
+  });
+
+  await entrar(page, CONTAS.capitao);
+  for (const caminho of [
+    "/", "/sobre", "/apoie", "/processo-seletivo", "/ponto", "/tarefas", "/tarefas/nova", "/reunioes/nova",
+    "/calendario", "/horas", "/faltas", "/desempenho", "/usuarios", "/usuarios/novo", "/mensagens",
+    "/processo-seletivo/editais/novo", "/conta", "/conta/senha",
+  ]) {
+    await page.goto(caminho, { waitUntil: "networkidle" });
+  }
+  expect(barrados).toEqual([]);
+
+  // O que aconteceria se um texto malicioso escapasse para a página.
+  await page.evaluate(() => {
+    const invasor = document.createElement("div");
+    invasor.innerHTML = `<img src="x" onerror="document.title = 'invadido'">`;
+    const script = document.createElement("script");
+    script.textContent = "document.title = 'invadido'";
+    document.body.append(invasor, script);
+  });
+  await expect.poll(() => barrados.length).toBeGreaterThanOrEqual(2);
+  await expect(page).not.toHaveTitle("invadido");
+});

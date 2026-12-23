@@ -53,12 +53,16 @@ defmodule UfvisionWeb.EditaisLive do
   def handle_event(_forged, _params, %{assigns: %{can_manage: false}} = socket),
     do: {:noreply, denied(socket)}
 
-  def handle_event("validate", %{"edital" => params}, socket) do
+  def handle_event(event, _params, %{assigns: %{form: nil}} = socket)
+      when event in ~w(validate save delete),
+      do: {:noreply, socket}
+
+  def handle_event("validate", %{"edital" => params}, socket) when is_map(params) do
     params = parse_dates(params, ["opens_on", "closes_on"])
     {:noreply, assign_form(socket, Recruitment.change_notice(socket.assigns.notice, params))}
   end
 
-  def handle_event("save", %{"edital" => params}, socket) do
+  def handle_event("save", %{"edital" => params}, socket) when is_map(params) do
     params = parse_dates(params, ["opens_on", "closes_on"])
     %{current_user: user, notice: notice} = socket.assigns
 
@@ -69,12 +73,16 @@ defmodule UfvisionWeb.EditaisLive do
     end
   end
 
-  def handle_event("delete", _params, socket) do
+  def handle_event("delete", _params, %{assigns: %{notice: %{id: id}}} = socket)
+      when is_integer(id) do
     case Recruitment.delete_notice(socket.assigns.current_user, socket.assigns.notice) do
       {:ok, _notice} -> {:noreply, close(socket, :info, "Edital excluído.")}
       {:error, _reason} -> {:noreply, close(socket, :error, "Não foi possível excluir.")}
     end
   end
+
+  # Evento forjado, ou de um formulário que já fechou: não há o que fazer.
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
 
   defp open_form(socket, title, notice) do
     socket

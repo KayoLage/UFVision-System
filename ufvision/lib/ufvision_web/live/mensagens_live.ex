@@ -29,6 +29,9 @@ defmodule UfvisionWeb.MensagensLive do
     end
   end
 
+  # Evento forjado: não há o que fazer.
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
+
   defp load(socket),
     do: assign(socket, :messages, Contact.list_messages(socket.assigns.current_user))
 
