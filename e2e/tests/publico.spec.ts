@@ -14,6 +14,15 @@ test.describe("Páginas públicas", () => {
     expect(installabilityErrors.filter((e) => e.errorId !== "in-incognito")).toEqual([]);
   });
 
+  test("o rodapé fica no fim da janela mesmo em página curta", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 3000 });
+    for (const caminho of ["/sessions/new", "/apoie", "/processo-seletivo"]) {
+      await page.goto(caminho);
+      const rodape = (await page.locator(".footer").boundingBox())!;
+      expect(Math.round(rodape.y + rodape.height), caminho).toBe(3000);
+    }
+  });
+
   test("contato: copia o e-mail da equipe", async ({ page }) => {
     await page.goto("/");
 

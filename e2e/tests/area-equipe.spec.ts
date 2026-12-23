@@ -2,16 +2,6 @@ import { expect, test } from "@playwright/test";
 import { CONTAS, entrar, preencherLogin, sair } from "./helpers";
 
 test.describe("Área da equipe", () => {
-  test("o rodapé fica no fim da janela mesmo em página curta", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 1400 });
-    await entrar(page, CONTAS.capitao);
-    for (const caminho of ["/mensagens", "/reunioes", "/conta/senha"]) {
-      await page.goto(caminho);
-      const rodape = (await page.locator(".footer").boundingBox())!;
-      expect(Math.round(rodape.y + rodape.height), caminho).toBe(1400);
-    }
-  });
-
   test("a escolha da pessoa no desempenho fecha com Esc e com clique fora", async ({ page }) => {
     await entrar(page, CONTAS.capitao);
     await page.goto("/desempenho");

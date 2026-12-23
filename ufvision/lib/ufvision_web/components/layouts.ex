@@ -5,7 +5,7 @@ defmodule UfvisionWeb.Layouts do
     * `layouts/root.html.heex` (embutido por `embed_templates`) é o "envelope"
       HTML: `<html>`, `<head>` e `<body>`. Vale para todas as páginas.
 
-    * `app/1` é o layout interno: cabeçalho + conteúdo da página + rodapé.
+    * `app/1` é o layout interno: cabeçalho + conteúdo da página + rodapé (só para o visitante).
       Cada template o chama explicitamente:
 
           <Layouts.app flash={@flash} current_user={@current_user} active={:home}>
@@ -34,7 +34,8 @@ defmodule UfvisionWeb.Layouts do
       {render_slot(@inner_block)}
     </main>
 
-    <.site_footer current_user={@current_user} />
+    <%!-- Só para o visitante: quem é da equipe já sabe de quem é o site. --%>
+    <.site_footer :if={!@current_user} />
     """
   end
 
@@ -223,8 +224,6 @@ defmodule UfvisionWeb.Layouts do
 
   # ------------------------------------------------------------------ Footer
 
-  attr :current_user, :map, default: nil
-
   def site_footer(assigns) do
     ~H"""
     <footer class="footer">
@@ -242,9 +241,7 @@ defmodule UfvisionWeb.Layouts do
             height="38"
           />
         </div>
-        <%!-- Na área da equipe não há links para as páginas públicas (o membro
-             só sai dela clicando em "Sair"). --%>
-        <span :if={!@current_user}>
+        <span>
           <.link href={~p"/sobre"}>Sobre</.link>
           · <.link href={~p"/processo-seletivo"}>Processo Seletivo</.link>
           · <.link href={~p"/apoie"}>Apoie a equipe</.link>
