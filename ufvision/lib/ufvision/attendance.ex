@@ -418,6 +418,8 @@ defmodule Ufvision.Attendance do
   todos (`Accounts.can_view_all?/1`), a lista traz apenas ele mesmo, não importa
   o que venha na URL.
 
+  Quem saiu da equipe só aparece nos períodos em que tem visitas.
+
   `on_site` indica se o membro está na sede AGORA (registro aberto), mesmo que
   a entrada tenha sido antes do período filtrado.
   """
@@ -446,11 +448,14 @@ defmodule Ufvision.Attendance do
         on_site: MapSet.member?(on_site, user.id)
       }
     end)
+    |> Enum.filter(&(Accounts.active?(&1.user) or &1.visits > 0))
     |> Enum.sort_by(&{-&1.hours, &1.user.name})
   end
 
   defp visible_users(%User{} = viewer) do
-    if Accounts.can_view_all?(viewer), do: Accounts.list_users(), else: [viewer]
+    if Accounts.can_view_all?(viewer),
+      do: Accounts.list_users() ++ Accounts.list_former_users(),
+      else: [viewer]
   end
 
   defp period_start(:week, now), do: Clock.beginning_of_week(now)

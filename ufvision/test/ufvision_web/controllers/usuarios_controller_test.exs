@@ -416,6 +416,86 @@ defmodule UfvisionWeb.UsuariosControllerTest do
     end
   end
 
+  describe "desativar conta" do
+    defp deactivate(conn, user, name),
+      do: post(conn, ~p"/usuarios/#{user.id}/desativar", %{"confirmacao" => name})
+
+    defp cells(conn, selector) do
+      conn
+      |> get(~p"/usuarios")
+      |> html_response(200)
+      |> LazyHTML.from_document()
+      |> LazyHTML.query(selector)
+      |> LazyHTML.text()
+    end
+
+    test "com o nome certo, a pessoa sai na hora e vai para as desativadas", ctx do
+      conn = login(ctx.conn, ctx.captain)
+      open = login(build_conn(), ctx.member)
+      assert html_response(get(open, ~p"/ponto"), 200)
+      assert cells(conn, "details.desativadas") == ""
+
+      page = conn |> get(~p"/usuarios/#{ctx.member.id}/desativar") |> html_response(200)
+      assert page =~ "digite o nome de usuário: Membro Soft"
+
+      UfvisionWeb.Endpoint.subscribe("users_sessions:#{ctx.member.id}")
+      done = deactivate(conn, ctx.member, "Membro Soft")
+      assert redirected_to(done) == "/usuarios"
+      assert_receive %Phoenix.Socket.Broadcast{event: "disconnect"}
+
+      assert redirected_to(get(open, ~p"/ponto")) == "/sessions/new"
+      again = login(build_conn(), ctx.member)
+      assert html_response(again, 200) =~ "E-mail ou senha incorretos."
+
+      assert cells(conn, "details.desativadas tbody") =~ "Membro Soft"
+      refute cells(conn, ".container > .tabela-wrap tbody") =~ "Membro Soft"
+    end
+
+    test "com o nome errado, avisa e não muda nada", %{conn: conn} = ctx do
+      conn = login(conn, ctx.captain)
+      html = conn |> deactivate(ctx.member, "Membro") |> html_response(200)
+      assert html =~ "O nome não confere"
+      assert conn |> post(~p"/usuarios/#{ctx.member.id}/desativar") |> html_response(200)
+
+      assert Repo.reload!(ctx.member).deactivated_at == nil
+    end
+
+    test "sem permissão ou com id inválido, a mesma resposta", ctx do
+      head = login(ctx.conn, ctx.head)
+      member = login(build_conn(), ctx.member)
+
+      for {conn, id} <- [
+            {head, ctx.outsider.id},
+            {head, ctx.captain.id},
+            {head, 0},
+            {head, "x"},
+            {member, ctx.outsider.id}
+          ] do
+        assert redirected_to(get(conn, ~p"/usuarios/#{id}/desativar")) == "/ponto"
+
+        for path <- [~p"/usuarios/#{id}/desativar", ~p"/usuarios/#{id}/reativar"],
+            do:
+              assert(
+                redirected_to(post(conn, path, %{"confirmacao" => "Membro Mec"})) == "/ponto"
+              )
+      end
+
+      visitor = post(build_conn(), ~p"/usuarios/#{ctx.member.id}/desativar")
+      assert redirected_to(visitor) == "/sessions/new"
+      assert Repo.reload!(ctx.outsider).deactivated_at == nil
+    end
+
+    test "reativar devolve o acesso", %{conn: conn} = ctx do
+      conn = login(conn, ctx.head)
+      deactivate(conn, ctx.member, "Membro Soft")
+
+      conn = post(conn, ~p"/usuarios/#{ctx.member.id}/reativar")
+      assert redirected_to(conn) == "/usuarios"
+      assert redirected_to(login(build_conn(), ctx.member)) == "/ponto"
+      assert cells(conn, ".container > .tabela-wrap tbody") =~ "Membro Soft"
+    end
+  end
+
   describe "troca da própria senha" do
     defp put_password(conn, password, confirmation) do
       put(conn, ~p"/conta/senha", %{

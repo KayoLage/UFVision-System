@@ -46,6 +46,9 @@
                   <.pessoa user={row.user} sector={@sectors[row.user.sector]}>
                     {row.user.name}
                     <span :if={row.on_site} class="tag">na sede</span>
+                    <span :if={!Accounts.active?(row.user)} class="tag tag--neutra">
+                      saiu da equipe
+                    </span>
                   </.pessoa>
                 </div>
               </td>

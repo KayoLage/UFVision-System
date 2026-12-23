@@ -247,6 +247,109 @@ defmodule Ufvision.AccountsManagementTest do
     end
   end
 
+  describe "deactivate_user_by/3" do
+    test "a pessoa não entra mais e sai da lista de quem está na equipe", ctx do
+      gone = user_fixture(%{name: "Lia Prado", sector: "Software"})
+      assert {:ok, _} = Accounts.authenticate_by_email_and_pass(gone.email, "12345678")
+
+      assert {:ok, _} = Accounts.deactivate_user_by(ctx.captain, gone, "Lia Prado")
+
+      assert {:error, :unauthorized} =
+               Accounts.authenticate_by_email_and_pass(gone.email, "12345678")
+
+      refute gone.id in Enum.map(Accounts.list_users(), & &1.id)
+      refute gone.id in Enum.map(Accounts.list_users_in("Software"), & &1.id)
+      refute gone.id in Enum.map(Accounts.list_manageable_users(ctx.head), & &1.id)
+      assert ["Lia Prado"] = Enum.map(Accounts.list_deactivated_users(ctx.head), & &1.name)
+    end
+
+    test "pede o nome de usuário; maiúsculas, acentos e espaços a mais não importam", ctx do
+      user = user_fixture(%{name: "Antônio José Prado"})
+      {:ok, user} = Accounts.update_profile(user, %{"display_name" => "Tônio Prado"})
+
+      for wrong <- ["", "Tônio", "Antônio José Prado", "TônioPrado", nil, %{"a" => "b"}] do
+        assert {:error, :wrong_name} = Accounts.deactivate_user_by(ctx.captain, user, wrong)
+      end
+
+      assert {:ok, _} = Accounts.authenticate_by_email_and_pass(user.email, "12345678")
+      assert {:ok, _} = Accounts.deactivate_user_by(ctx.captain, user, "  tonio   PRADO ")
+    end
+
+    test "o cargo de quem sai fica vago para outra pessoa", ctx do
+      {:ok, _} = Accounts.deactivate_user_by(ctx.captain, ctx.head, ctx.head.name)
+
+      attrs = new_attrs(%{"sector" => "Capitania", "captaincy" => "Software"})
+      assert {:ok, %User{role: :sector_head}, _} = Accounts.create_user_by(ctx.captain, attrs)
+    end
+
+    test "o capitão geral desativa qualquer um; o de setor, só membros do seu setor", ctx do
+      outsider = user_fixture(%{sector: "Mecânica"})
+      other_head = user_fixture(%{role: :sector_head, sector: "Mecânica"})
+      deactivate = fn actor, target -> Accounts.deactivate_user_by(actor, target, target.name) end
+
+      for {actor, target} <- [
+            {ctx.captain, ctx.captain},
+            {ctx.head, ctx.captain},
+            {ctx.head, ctx.head},
+            {ctx.head, other_head},
+            {ctx.head, outsider},
+            {ctx.member, outsider},
+            {ctx.member, ctx.member}
+          ] do
+        assert {:error, :forbidden} = deactivate.(actor, target)
+      end
+
+      assert {:ok, _} = deactivate.(ctx.head, ctx.member)
+      assert {:ok, _} = deactivate.(ctx.captain, other_head)
+    end
+
+    test "vale o cargo do banco, não o da tela aberta", ctx do
+      # deixou de ser capitão depois de abrir a página
+      ctx.head |> Ecto.Changeset.change(role: :member) |> Repo.update!()
+
+      assert {:error, :forbidden} =
+               Accounts.deactivate_user_by(ctx.head, ctx.member, ctx.member.name)
+    end
+
+    test "conta desativada não ganha senha nova nem cargo, e não se desativa de novo", ctx do
+      {:ok, gone} = Accounts.deactivate_user_by(ctx.captain, ctx.member, ctx.member.name)
+
+      assert {:error, :forbidden} = Accounts.reset_password_by(ctx.captain, gone)
+      assert {:error, :forbidden} = Accounts.deactivate_user_by(ctx.captain, gone, gone.name)
+
+      # senão a equipe ficaria com um capitão geral que não consegue entrar
+      captain = %{
+        "sector" => "Capitania",
+        "captaincy" => "Capitania",
+        "outgoing_sector" => "Software"
+      }
+
+      assert {:error, :forbidden} = Accounts.change_position_by(ctx.captain, gone, captain)
+    end
+  end
+
+  describe "reactivate_user_by/2" do
+    test "quem era capitão volta como membro, com a mesma senha", ctx do
+      {:ok, gone} = Accounts.deactivate_user_by(ctx.captain, ctx.head, ctx.head.name)
+
+      assert {:ok, %User{role: :member, sector: "Software"}} =
+               Accounts.reactivate_user_by(ctx.captain, gone)
+
+      assert {:ok, _} = Accounts.authenticate_by_email_and_pass(gone.email, "12345678")
+      assert Accounts.list_deactivated_users(ctx.captain) == []
+    end
+
+    test "só quem poderia desativar, e só conta desativada", ctx do
+      outsider = user_fixture(%{sector: "Mecânica"})
+      {:ok, outsider} = Accounts.deactivate_user_by(ctx.captain, outsider, outsider.name)
+
+      for actor <- [ctx.head, ctx.member, outsider],
+          do: assert({:error, :forbidden} = Accounts.reactivate_user_by(actor, outsider))
+
+      assert {:error, :forbidden} = Accounts.reactivate_user_by(ctx.captain, ctx.member)
+    end
+  end
+
   describe "change_password/2" do
     @novo %{"password" => "cafe-com-pao", "password_confirmation" => "cafe-com-pao"}
 

@@ -54,6 +54,7 @@ defmodule Ufvision.Performance do
   `{pessoa, média}`: `tasks`, `hours`, `days` (dias diferentes em que foi à sede) e
   `on_time` (% das tarefas com prazo entregues nele; `nil` se a pessoa não entregou
   nenhuma com prazo). A média divide por todos da equipe, até quem não entregou nada.
+  Quem saiu dela conta nos totais, mas não na média.
   """
   def report(%User{} = viewer, scope, period, now \\ DateTime.utc_now())
       when period in @periods do
@@ -164,8 +165,10 @@ defmodule Ufvision.Performance do
 
   defp profile(tasks, entries, team_tasks, team_entries) do
     own = totals(tasks, entries)
+    former = Enum.map(Accounts.list_former_users(), & &1.id)
+    [team_tasks, team_entries] = for r <- [team_tasks, team_entries], do: without(r, former)
     team = totals(team_tasks, team_entries)
-    people = Repo.aggregate(User, :count)
+    people = length(Accounts.list_users())
 
     %{
       tasks: {own.tasks, team.tasks / people},
@@ -219,6 +222,8 @@ defmodule Ufvision.Performance do
 
   defp only(rows, :team), do: rows
   defp only(rows, user_id), do: Enum.filter(rows, &(&1.user_id == user_id))
+
+  defp without(rows, user_ids), do: Enum.reject(rows, &(&1.user_id in user_ids))
 
   defp sum_hours(entries, key) do
     Enum.reduce(entries, %{}, fn e, acc -> Map.update(acc, key.(e), e.hours, &(&1 + e.hours)) end)

@@ -1,6 +1,7 @@
 defmodule UfvisionWeb.UsuariosHTML do
   use UfvisionWeb, :html
 
+  import UfvisionWeb.Formatters, only: [format_datetime: 1]
   import UfvisionWeb.TeamComponents, only: [pessoa: 1]
 
   alias Ufvision.Accounts

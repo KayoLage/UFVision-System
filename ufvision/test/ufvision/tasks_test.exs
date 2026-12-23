@@ -105,6 +105,20 @@ defmodule Ufvision.TasksTest do
       assert {:error, _} = Tasks.update_task(ctx.captain, task, %{"sector" => "Mecânica"})
     end
 
+    test "quem saiu da equipe segue nas tarefas que tinha, mas não recebe outras", ctx do
+      own = task_fixture(ctx.captain, %{"sector" => "Software", "assignee_id" => ctx.member.id})
+      other = task_fixture(ctx.captain, %{"sector" => "Software"})
+      {:ok, _} = Ufvision.Accounts.deactivate_user_by(ctx.captain, ctx.member, ctx.member.name)
+
+      assert {:ok, task} = Tasks.update_task(ctx.captain, own, %{"title" => "Outro título"})
+      assert task.assignee_id == ctx.member.id
+
+      assert {:error, changeset} =
+               Tasks.update_task(ctx.captain, other, %{"assignee_id" => ctx.member.id})
+
+      assert %{assignee_id: ["não está mais na equipe"]} = errors_on(changeset)
+    end
+
     test "tarefa excluída por outra pessoa não estoura erro", ctx do
       task = task_fixture(ctx.member)
       {:ok, _} = Tasks.delete_task(ctx.head, task)

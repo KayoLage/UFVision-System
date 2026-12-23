@@ -212,5 +212,33 @@ test.describe("Área da equipe", () => {
     await expect(page.getByRole("alert")).toHaveText("E-mail ou senha incorretos.");
 
     await entrar(page, email, novaSenha);
+    await sair(page);
+
+    // 4) A pessoa sai da equipe: o capitão digita o nome dela para confirmar.
+    await entrar(page, CONTAS.capitao);
+    await page.goto("/usuarios");
+    const linha = page.getByRole("row").filter({ hasText: email });
+    await linha.getByRole("link", { name: "Desativar" }).click();
+    const nome = page.getByLabel("Para confirmar, digite o nome de usuário: Membro Novo E2E");
+    await nome.fill("Membro Novo");
+    await page.getByRole("button", { name: "Desativar conta" }).click();
+    await expect(page.getByRole("alert")).toHaveText("O nome não confere. A conta não mudou.");
+    await nome.fill("Membro Novo E2E");
+    await page.getByRole("button", { name: "Desativar conta" }).click();
+    await expect(page.getByText("A conta de Membro Novo E2E foi desativada.")).toBeVisible();
+    await expect(linha).toBeHidden();
+    await sair(page);
+    await preencherLogin(page, email, novaSenha);
+    await expect(page.getByRole("alert")).toHaveText("E-mail ou senha incorretos.");
+
+    // 5) Voltou: o capitão reativa, e a mesma senha funciona.
+    await entrar(page, CONTAS.capitao);
+    await page.goto("/usuarios");
+    await page.getByText("Contas desativadas (1)").click();
+    page.once("dialog", (aviso) => aviso.accept());
+    await linha.getByRole("button", { name: "Reativar" }).click();
+    await expect(page.getByText("Membro Novo E2E voltou como membro de Hardware")).toBeVisible();
+    await sair(page);
+    await entrar(page, email, novaSenha);
   });
 });

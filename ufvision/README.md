@@ -56,6 +56,9 @@ Contas de demonstração (somente dev; senha `12345678`):
   primeiro acesso (`must_change_password`). Quem gerencia o membro pode redefinir a senha dele (gera nova provisória).
   A troca da própria senha, em **Minha conta**, não pede a atual, mas recusa uma igual a ela. Não há recuperação por e-mail.
   Senhas novas têm no mínimo 8 caracteres e não podem ser óbvias (nome, "ufvision", palavras comuns, só números).
+  Quem gerencia o membro também pode desativar a conta de quem saiu da equipe, digitando o nome de usuário da pessoa
+  para confirmar: ela sai do site na hora, o cargo que tivesse fica vago, e as horas, faltas e tarefas continuam
+  guardadas. Dá para reativar no fim da lista de membros; a pessoa volta como membro, com a mesma senha.
   A matrícula UFV (`registration_number`) é opcional: entra no cadastro ou em **Minha conta**, onde cada um corrige a
   própria; só os capitães a veem, na lista de membros.
 - **Datas:** prazo de tarefa, reunião e edital não podem ser no passado; falta e ponto não podem ser no futuro; e

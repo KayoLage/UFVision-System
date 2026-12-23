@@ -18,9 +18,12 @@ defmodule Ufvision.Accounts do
 
   # ----------------------------------------------------------------- Consultas
 
-  def list_users do
-    Repo.all(from u in User, order_by: u.name)
-  end
+  @doc "Quem está na equipe: só as contas ativas."
+  def list_users, do: Repo.all(from u in User, where: is_nil(u.deactivated_at), order_by: u.name)
+
+  @doc "Quem já saiu da equipe (contas desativadas), para o histórico."
+  def list_former_users,
+    do: Repo.all(from u in User, where: not is_nil(u.deactivated_at), order_by: u.name)
 
   @doc "Retorna o usuário ou `nil`."
   def get_user(id), do: Repo.get(User, id)
@@ -48,7 +51,7 @@ defmodule Ufvision.Accounts do
   @doc """
   Confere e-mail e senha.
 
-  Retorna `{:ok, user}`, `{:error, :unauthorized}` (senha errada) ou
+  Retorna `{:ok, user}`, `{:error, :unauthorized}` (senha errada ou conta desativada) ou
   `{:error, :not_found}` (e-mail inexistente). O chamador NÃO deve mostrar a
   diferença entre os dois erros ao usuário (evita descobrir quais e-mails existem).
 
@@ -60,7 +63,7 @@ defmodule Ufvision.Accounts do
     user = get_user_by(email: normalize_email(email))
 
     cond do
-      user && Pbkdf2.verify_pass(given_pass, user.password_hash) ->
+      user && Pbkdf2.verify_pass(given_pass, user.password_hash) && active?(user) ->
         {:ok, user}
 
       user ->
@@ -128,22 +131,23 @@ defmodule Ufvision.Accounts do
 
   def can_manage_user?(_actor, _target), do: false
 
+  @doc "`false` para quem saiu da equipe."
+  def active?(%User{deactivated_at: deactivated_at}), do: is_nil(deactivated_at)
+
   # ------------------------------------------------- Cadastro feito pela chefia
 
   @doc "Só os capitães criam contas (não existe cadastro público)."
   def can_create_users?(%User{role: role}), do: role in [:captain, :sector_head]
   def can_create_users?(_other), do: false
 
-  @doc "Usuários que `actor` pode gerenciar (para a tela de membros)."
-  def list_manageable_users(%User{role: :captain, id: id}) do
-    Repo.all(from u in User, where: u.id != ^id, order_by: [u.sector, u.name])
+  @doc "Contas ativas que `actor` pode gerenciar (para a tela de membros), por setor e nome."
+  def list_manageable_users(%User{} = actor) do
+    list_users() |> Enum.filter(&can_manage_user?(actor, &1)) |> Enum.sort_by(& &1.sector)
   end
 
-  def list_manageable_users(%User{role: :sector_head, sector: sector}) do
-    Repo.all(from u in User, where: u.role == :member and u.sector == ^sector, order_by: u.name)
-  end
-
-  def list_manageable_users(_other), do: []
+  @doc "Contas desativadas que `actor` pode reativar."
+  def list_deactivated_users(%User{} = actor),
+    do: Enum.filter(list_former_users(), &can_manage_user?(actor, &1))
 
   @doc "Setores da equipe, em ordem alfabética."
   def list_sectors, do: Repo.all(from s in Sector, order_by: s.name)
@@ -350,7 +354,7 @@ defmodule Ufvision.Accounts do
   end
 
   def can_change_position?(%User{role: role} = actor, %User{} = target),
-    do: role == :captain and can_manage_user?(actor, target)
+    do: role == :captain and active?(target) and can_manage_user?(actor, target)
 
   @doc "Setor e cargo atuais, no formato do formulário."
   def position_params(%User{role: :captain}),
@@ -386,7 +390,7 @@ defmodule Ufvision.Accounts do
   e a pessoa precisa trocar no próximo acesso.
   """
   def reset_password_by(%User{} = actor, %User{} = target) do
-    if can_manage_user?(actor, target) do
+    if active?(target) and can_manage_user?(actor, target) do
       temp_password = generate_temp_password()
 
       target
@@ -400,6 +404,54 @@ defmodule Ufvision.Accounts do
     else
       {:error, :forbidden}
     end
+  end
+
+  # ------------------------------------------------------- Quem sai da equipe
+
+  def can_deactivate?(%User{} = actor, %User{} = target),
+    do: active?(target) and can_manage_user?(actor, target)
+
+  @doc """
+  Desativa a conta de quem saiu da equipe: não entra mais no site e some das listas
+  do dia a dia, mas as horas, faltas e tarefas ficam. Um cargo que a pessoa tivesse
+  fica vago. Mesma permissão de redefinir a senha.
+
+  `confirmation` é o nome de usuário da pessoa, digitado por quem desativa;
+  maiúsculas, acentos e espaços a mais não importam.
+
+  Retorna `{:ok, user}`, `{:error, :forbidden}` ou `{:error, :wrong_name}`.
+  """
+  def deactivate_user_by(%User{} = actor, %User{} = target, confirmation) do
+    Repo.transaction(fn ->
+      lock_positions()
+      # Os cargos podem ter mudado enquanto a trava estava com outra pessoa.
+      [actor, target] = for user <- [actor, target], do: get_user!(user.id)
+
+      cond do
+        not can_deactivate?(actor, target) ->
+          Repo.rollback(:forbidden)
+
+        not same_name?(confirmation, display_name(target)) ->
+          Repo.rollback(:wrong_name)
+
+        true ->
+          target
+          |> Ecto.Changeset.change(role: :member, deactivated_at: DateTime.utc_now(:second))
+          |> Repo.update!()
+      end
+    end)
+  end
+
+  defp same_name?(typed, name) when is_binary(typed),
+    do: typed |> User.plain() |> String.split() == name |> User.plain() |> String.split()
+
+  defp same_name?(_typed, _name), do: false
+
+  @doc "Desfaz `deactivate_user_by/3`: a pessoa volta como membro do setor, com a mesma senha."
+  def reactivate_user_by(%User{} = actor, %User{} = target) do
+    if not active?(target) and can_manage_user?(actor, target),
+      do: target |> Ecto.Changeset.change(deactivated_at: nil) |> Repo.update(),
+      else: {:error, :forbidden}
   end
 
   @doc "Senha provisória legível (sem 0/1/O/I): 10 caracteres aleatórios."

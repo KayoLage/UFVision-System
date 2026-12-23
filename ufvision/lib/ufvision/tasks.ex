@@ -177,9 +177,19 @@ defmodule Ufvision.Tasks do
 
     sector = Ecto.Changeset.get_field(changeset, :sector)
 
-    if assignee && sector not in Accounts.sectors_of(assignee),
-      do: Ecto.Changeset.add_error(changeset, :assignee_id, "não é do setor da tarefa"),
-      else: changeset
+    cond do
+      is_nil(assignee) ->
+        changeset
+
+      not Accounts.active?(assignee) ->
+        Ecto.Changeset.add_error(changeset, :assignee_id, "não está mais na equipe")
+
+      sector not in Accounts.sectors_of(assignee) ->
+        Ecto.Changeset.add_error(changeset, :assignee_id, "não é do setor da tarefa")
+
+      true ->
+        changeset
+    end
   end
 
   defp next_position(status) do

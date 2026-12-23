@@ -32,10 +32,14 @@ defmodule UfvisionWeb.Auth do
 
   def call(conn, _opts), do: assign(conn, :current_user, conn |> get_session() |> session_user())
 
-  # `nil` se a senha mudou depois do login (ou foi redefinida) ou se já passou do prazo.
+  # `nil` se a senha mudou depois do login (ou foi redefinida), se a conta foi desativada
+  # ou se já passou do prazo.
   defp session_user(%{"user_id" => id, "password_stamp" => stamp, "logged_in_at" => at}) do
     user = Accounts.get_user(id)
-    if user && stamp == password_stamp(user) && now_s() - at < @max_age_s, do: user
+
+    if user && Accounts.active?(user) && stamp == password_stamp(user) &&
+         now_s() - at < @max_age_s,
+       do: user
   end
 
   defp session_user(_session), do: nil

@@ -3,7 +3,7 @@ defmodule Ufvision.PerformanceTest do
 
   import Ufvision.AccountsFixtures
 
-  alias Ufvision.{Performance, Tasks}
+  alias Ufvision.{Accounts, Performance, Tasks}
   alias Ufvision.Attendance.TimeEntry
 
   # quarta-feira, 16/12/2026, 15h em Brasília
@@ -171,6 +171,29 @@ defmodule Ufvision.PerformanceTest do
            }
 
     assert {:ok, %{profile: nil}} = Performance.report(ctx.member, :team, :week, @now)
+  end
+
+  test "quem saiu da equipe conta nos totais, mas não na média nem na escolha", ctx do
+    delivered(ctx.member, @now, ~D[2026-12-15])
+    delivered(ctx.other, @now, ~D[2026-12-20])
+    delivered(ctx.other, @now, ~D[2026-12-20])
+    visit(ctx.member, ~U[2026-12-14 12:00:00Z], 2)
+    visit(ctx.other, ~U[2026-12-15 12:00:00Z], 8)
+    {:ok, _} = Accounts.deactivate_user_by(ctx.captain, ctx.other, "Eva")
+
+    {:ok, team} = Performance.report(ctx.captain, :team, :week, @now)
+    assert team.tasks == 3 and team.hours == 10.0
+
+    # sobram 4 pessoas; as entregas da Eva não entram na média
+    assert report(ctx.member, :week).profile == %{
+             tasks: {1, 0.25},
+             on_time: {0.0, 0.0},
+             hours: {2.0, 0.5},
+             days: {1, 0.25}
+           }
+
+    assert Enum.map(Performance.list_people(ctx.captain), & &1.name) == ~w(Ana Bia Caio Davi)
+    assert {:error, :forbidden} = Performance.report(ctx.captain, ctx.other.id, :week, @now)
   end
 
   test "os dias do perfil são dias diferentes, no horário de Brasília", ctx do

@@ -26,6 +26,8 @@ defmodule Ufvision.Accounts.User do
     field :photo_version, :string
     # senha provisória: obriga a trocar no próximo acesso (definido só pelo servidor)
     field :must_change_password, :boolean, default: false
+    # quando a pessoa saiu da equipe (`nil` = conta ativa); o histórico dela fica
+    field :deactivated_at, :utc_datetime
 
     # `password` é VIRTUAL: existe só na struct em memória (vem do formulário)
     # e nunca é gravada. No banco fica apenas o hash.
@@ -144,7 +146,8 @@ defmodule Ufvision.Accounts.User do
   end
 
   # minúsculas e sem acentos
-  defp plain(text),
+  @doc "Texto sem maiúsculas nem acentos, para comparar."
+  def plain(text),
     do: text |> String.downcase() |> String.normalize(:nfd) |> String.replace(~r/\p{Mn}/u, "")
 
   # Só calcula o hash (caro, de propósito) se o changeset já estiver válido.

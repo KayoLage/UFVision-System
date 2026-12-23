@@ -70,12 +70,62 @@
                       Redefinir senha
                     </button>
                   </.form>
+                  <a
+                    :if={Accounts.can_deactivate?(@current_user, user)}
+                    href={~p"/usuarios/#{user}/desativar"}
+                    class="btn btn--contorno btn--pequeno btn--excluir"
+                  >
+                    Desativar
+                  </a>
                 </div>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+
+      <details :if={@deactivated != []} class="desativadas">
+        <summary>Contas desativadas ({length(@deactivated)})</summary>
+        <p class="texto-secundario">
+          Quem saiu da equipe. O histórico continua guardado, mas a pessoa não entra no site.
+        </p>
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Setor</th>
+                <th>Desativada em</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr :for={user <- @deactivated}>
+                <td>
+                  <div class="tabela__nome">
+                    <.pessoa user={user} sector={@sectors[user.sector]}>{user.name}</.pessoa>
+                  </div>
+                </td>
+                <td>{user.email}</td>
+                <td class="sem-quebra">{user.sector}</td>
+                <td class="sem-quebra">{format_datetime(user.deactivated_at)}</td>
+                <td>
+                  <.form for={%{}} action={~p"/usuarios/#{user}/reativar"}>
+                    <button
+                      type="submit"
+                      class="btn btn--contorno btn--pequeno"
+                      data-confirm={"Reativar a conta de #{user.name}? A pessoa volta a entrar no site, como membro."}
+                    >
+                      Reativar
+                    </button>
+                  </.form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
     </div>
   </section>
 </Layouts.app>

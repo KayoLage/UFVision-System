@@ -38,6 +38,21 @@ defmodule Ufvision.AttendanceReportTest do
       assert Enum.sort(ids) == Enum.sort([captain.id, a.id, b.id])
     end
 
+    test "quem saiu da equipe só aparece nos períodos em que foi à sede" do
+      captain = user_fixture(%{name: "Ana", role: :captain, sector: "Capitania"})
+      gone = user_fixture(%{name: "Eva"})
+      # 2h em novembro
+      insert_entry(gone, ~U[2026-11-10 11:00:00Z], ~U[2026-11-10 13:00:00Z])
+      {:ok, _} = Ufvision.Accounts.deactivate_user_by(captain, gone, "Eva")
+
+      names = fn period ->
+        for row <- Attendance.hours_report(captain, period, @now), do: {row.user.name, row.hours}
+      end
+
+      assert names.(:month) == [{"Ana", 0.0}]
+      assert names.(:all) == [{"Eva", 2.0}, {"Ana", 0.0}]
+    end
+
     test "chefe de setor vê todos os membros" do
       head = user_fixture(%{role: :sector_head})
       a = user_fixture(%{role: :member})

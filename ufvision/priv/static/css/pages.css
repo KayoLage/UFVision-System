@@ -1618,6 +1618,16 @@ main:has(> .login-fundo) {
   gap: 8px;
 }
 
+.desativadas {
+  margin-top: 24px;
+}
+
+.desativadas summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 700;
+}
+
 /* Desempenho: gráficos em HTML e CSS -------------------------------- */
 
 :root {

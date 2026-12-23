@@ -20,8 +20,8 @@ Projeto final da disciplina **INF 321 — Desenvolvimento de Sistemas Web** (UFV
 
 - Funções por cargo:
   - Membro: bate seu ponto, visualiza seu registro e seu histórico de ponto e suas justificativas, envia justificativa de falta e altera sua própria senha.
-  - Capitão de setor (faz parte da Capitania): visualiza o registro de ponto e as justificativas de todos os membros, corrige ponto e altera senha de membros do setor e cria novos membros para o setor, além das funções de Membro.
-  - Capitão Geral: corrige ponto e altera senha de todos os membros e cria novos membros para qualquer equipe, além das funções de Capitão de setor.
+  - Capitão de setor (faz parte da Capitania): visualiza o registro de ponto e as justificativas de todos os membros, corrige ponto e altera senha de membros do setor, cria novos membros para o setor e desativa a conta de quem sai dele, além das funções de Membro.
+  - Capitão Geral: corrige ponto e altera senha de todos os membros, cria novos membros para qualquer equipe e desativa a conta de quem sai, além das funções de Capitão de setor.
 
 - Bater ponto: entrada só na sede, conferida pela localização do navegador; saída com localização, resumo de horas e histórico paginado; saída automática após 12 horas sem registrar a saída
 - Horas de sede: contribuição de cada membro por semana, mês ou total (visão da equipe restrita aos capitães)
