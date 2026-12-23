@@ -25,7 +25,11 @@ test.describe("Login e acesso à área da equipe", () => {
     await entrar(page, CONTAS.capitao);
 
     const menu = page.locator("#nav");
+    await expect(menu.getByRole("link", { name: "Membros" })).toBeHidden();
+    await menu.getByText("Equipe", { exact: true }).click();
     await expect(menu.getByRole("link", { name: "Membros" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu.getByRole("link", { name: "Membros" })).toBeHidden();
     // Na área da equipe não há links para as páginas públicas.
     await expect(menu.getByRole("link", { name: "Sobre" })).toHaveCount(0);
 
@@ -34,6 +38,17 @@ test.describe("Login e acesso à área da equipe", () => {
     // Depois de sair, a sessão acabou de verdade.
     await page.goto("/ponto");
     await expect(page).toHaveURL(/\/sessions\/new$/);
+  });
+
+  test("depois de sair, o botão Voltar não mostra os dados da equipe", async ({ page }) => {
+    await entrar(page, CONTAS.capitao);
+    await page.goto("/usuarios");
+    await expect(page.getByRole("heading", { level: 1, name: "Membros" })).toBeVisible();
+    await sair(page);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/sessions\/new$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Membros" })).toHaveCount(0);
   });
 
   test("membro comum não acessa a gestão de membros", async ({ page }) => {

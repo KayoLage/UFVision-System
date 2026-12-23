@@ -1,67 +1,77 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:login}>
-  <div class="container login">
-    <div class="card">
-      <img src={~p"/images/LogoGreen.png"} alt="" class="login__logo logo-tema" />
-      <h1>Área da equipe</h1>
-      <p class="texto-secundario" style="text-align: center;">
-        Entre com seu e-mail e senha de membro.
-      </p>
+  <section class="secao--foto login-fundo">
+    <img class="secao__fundo" src={~p"/images/fundos/predio.webp"} alt="" />
+    <div class="container login">
+      <div class="card">
+        <img src={~p"/images/LogoGreen.png"} alt="" class="login__logo logo-tema" />
+        <h1>Área da equipe</h1>
+        <p class="texto-secundario" style="text-align: center;">
+          Entre com seu e-mail e senha de membro.
+        </p>
 
-      <%!-- Login não tem schema/tabela: usamos to_form/2 sem changeset (slide 43 da 4.4).
+        <%!-- Login não tem schema/tabela: usamos to_form/2 sem changeset (slide 43 da 4.4).
            O `as: :session` agrupa os campos em %{"session" => %{"email" => .., "password" => ..}} --%>
-      <.form
-        :let={f}
-        for={to_form(%{"email" => @email}, as: :session)}
-        action={~p"/sessions"}
-        id="form-login"
-      >
-        <div class="campo">
-          <label for={f[:email].id}>E-mail</label>
-          <input
-            type="email"
-            id={f[:email].id}
-            name={f[:email].name}
-            value={f[:email].value}
-            autocomplete="username"
-            required
-          />
+        <.form
+          :let={f}
+          for={to_form(%{"email" => @email}, as: :session)}
+          action={~p"/sessions"}
+          id="form-login"
+          class="sem-asterisco"
+        >
+          <div class="campo">
+            <label for={f[:email].id}>E-mail</label>
+            <input
+              type="email"
+              id={f[:email].id}
+              name={f[:email].name}
+              value={f[:email].value}
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="campo">
+            <label for={f[:password].id}>Senha</label>
+            <input
+              type="password"
+              id={f[:password].id}
+              name={f[:password].name}
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <div :if={@error} class="aviso aviso--erro" role="alert">{@error}</div>
+
+          <button type="submit" class="btn" style="width: 100%;">Entrar</button>
+        </.form>
+        <p class="login__link texto-secundario">
+          Esqueceu a senha? Peça uma provisória ao seu capitão.
+        </p>
+
+        <%!-- Credenciais de demonstração: SÓ em desenvolvimento. --%>
+        <div :if={@demo_credentials} class="credenciais">
+          <strong>Contas de demonstração</strong>
+          (senha <code>12345678</code>
+          para todas):
+          <table>
+            <tr>
+              <td>Capitão Geral</td><td><code>capitao@ufvision.com</code></td>
+            </tr>
+            <tr>
+              <td>Capitão Software</td><td><code>software@ufvision.com</code></td>
+            </tr>
+            <tr>
+              <td>Capitão Mecânica</td><td><code>mecanica@ufvision.com</code></td>
+            </tr>
+            <tr>
+              <td>Membro</td><td><code>membro@ufvision.com</code></td>
+            </tr>
+            <tr>
+              <td>Orientador</td><td><code>orientador@ufvision.com</code></td>
+            </tr>
+          </table>
         </div>
-        <div class="campo">
-          <label for={f[:password].id}>Senha</label>
-          <input
-            type="password"
-            id={f[:password].id}
-            name={f[:password].name}
-            autocomplete="current-password"
-            required
-          />
-        </div>
-
-        <div :if={@error} class="aviso aviso--erro" role="alert">{@error}</div>
-
-        <button type="submit" class="btn" style="width: 100%;">Entrar</button>
-      </.form>
-
-      <%!-- Credenciais de demonstração: SÓ em desenvolvimento. --%>
-      <div :if={@demo_credentials} class="credenciais">
-        <strong>Contas de demonstração</strong>
-        (senha <code>12345678</code>
-        para todas):
-        <table>
-          <tr>
-            <td>Capitão</td><td><code>capitao@ufvision.com</code></td>
-          </tr>
-          <tr>
-            <td>Chefe de setor</td><td><code>software@ufvision.com</code></td>
-          </tr>
-          <tr>
-            <td>Chefe de setor</td><td><code>mecanica@ufvision.com</code></td>
-          </tr>
-          <tr>
-            <td>Membro</td><td><code>membro@ufvision.com</code></td>
-          </tr>
-        </table>
       </div>
     </div>
-  </div>
+  </section>
 </Layouts.app>

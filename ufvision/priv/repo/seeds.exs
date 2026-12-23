@@ -1,8 +1,10 @@
-# Dados iniciais para DESENVOLVIMENTO (as 4 contas de demonstração do front-end).
+# Dados iniciais para DESENVOLVIMENTO (as contas de demonstração do front-end).
 #
 #     mix run priv/repo/seeds.exs      (ou:  mix ecto.setup / mix ecto.reset)
 #
 # ATENÇÃO: a senha "12345678" é só para ambiente local. NUNCA use em produção.
+
+if Mix.env() == :prod, do: raise("seeds.exs é só para desenvolvimento")
 
 alias Ufvision.Repo
 alias Ufvision.Accounts.User
@@ -21,7 +23,8 @@ demo_users = [
     role: :sector_head,
     sector: "Mecânica"
   },
-  %{name: "Matheus Souza", email: "membro@ufvision.com", role: :member, sector: "Hardware"}
+  %{name: "Matheus Souza", email: "membro@ufvision.com", role: :member, sector: "Hardware"},
+  %{name: "Orientador Demonstração", email: "orientador@ufvision.com", role: :advisor}
 ]
 
 for attrs <- demo_users do

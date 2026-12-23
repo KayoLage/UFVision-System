@@ -1,7 +1,7 @@
 defmodule Ufvision.Attendance.EntryEdit do
   @moduledoc """
   Auditoria de ajustes de ponto: cada correção (`:edited`) ou registro criado
-  manualmente (`:created`) por capitão/chefe de setor gera uma linha aqui, com
+  manualmente (`:created`) por capitão geral ou de setor gera uma linha aqui, com
   o antes/depois e a justificativa. Nunca é editada nem apagada pela aplicação.
   """
   use Ecto.Schema

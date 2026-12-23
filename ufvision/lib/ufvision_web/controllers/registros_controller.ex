@@ -1,18 +1,21 @@
 defmodule UfvisionWeb.RegistrosController do
   @moduledoc """
   Correção de registros de ponto de um membro, feita por quem tem permissão
-  (capitão: qualquer membro; chefe de setor: membros do próprio setor).
+  (capitão: qualquer membro; capitão de setor: membros do próprio setor).
 
   Rotas protegidas. A regra de permissão vive em `Accounts.can_manage_hours?/2`
   (e é conferida de novo dentro de `Attendance`); aqui só buscamos os dados.
   Id inexistente, malformado ou sem permissão têm a MESMA resposta, para não
   revelar quais ids existem.
 
-  Os formulários enviam horário de Brasília (`datetime-local`) e a justificativa.
+  Os formulários enviam horário de Brasília (`UfvisionWeb.DateTimeField`) e a justificativa.
   """
   use UfvisionWeb, :controller
 
+  import UfvisionWeb.TeamComponents, only: [parse_id: 1]
+
   alias Ufvision.{Accounts, Attendance}
+  alias UfvisionWeb.DateTimeField
 
   # Página do membro: todos os registros + histórico de ajustes.
   def show(conn, %{"user_id" => user_id} = params) do
@@ -35,6 +38,8 @@ defmodule UfvisionWeb.RegistrosController do
   end
 
   def create(conn, %{"user_id" => user_id, "registro" => params}) when is_map(params) do
+    params = DateTimeField.join(params, ["clock_in", "clock_out"])
+
     with_target(conn, user_id, fn target ->
       case Attendance.create_entry(conn.assigns.current_user, target, params) do
         {:ok, _entry} ->
@@ -60,6 +65,8 @@ defmodule UfvisionWeb.RegistrosController do
   end
 
   def update(conn, %{"id" => id, "registro" => params}) when is_map(params) do
+    params = DateTimeField.join(params, ["clock_in", "clock_out"])
+
     with_entry(conn, id, fn entry ->
       case Attendance.update_entry(conn.assigns.current_user, entry, params) do
         {:ok, _entry} ->
@@ -92,7 +99,7 @@ defmodule UfvisionWeb.RegistrosController do
   defp with_target(conn, raw_id, fun) do
     editor = conn.assigns.current_user
 
-    with {:ok, id} <- parse_id(raw_id),
+    with id when is_integer(id) <- parse_id(raw_id),
          %Accounts.User{} = target <- Accounts.get_user(id),
          true <- Accounts.can_manage_hours?(editor, target) do
       fun.(target)
@@ -104,7 +111,7 @@ defmodule UfvisionWeb.RegistrosController do
   defp with_entry(conn, raw_id, fun) do
     editor = conn.assigns.current_user
 
-    with {:ok, id} <- parse_id(raw_id),
+    with id when is_integer(id) <- parse_id(raw_id),
          %Attendance.TimeEntry{} = entry <- Attendance.get_entry(id),
          true <- Accounts.can_manage_hours?(editor, entry.user),
          false <- is_nil(entry.clock_out_at) do
@@ -113,15 +120,6 @@ defmodule UfvisionWeb.RegistrosController do
       _ -> denied(conn)
     end
   end
-
-  defp parse_id(raw) when is_binary(raw) do
-    case Integer.parse(raw) do
-      {id, ""} when id > 0 -> {:ok, id}
-      _ -> :error
-    end
-  end
-
-  defp parse_id(_raw), do: :error
 
   defp denied(conn) do
     conn

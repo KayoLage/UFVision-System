@@ -2,7 +2,30 @@ defmodule UfvisionWeb.PageHTML do
   @moduledoc "Páginas renderizadas pelo PageController (templates em page_html/)."
   use UfvisionWeb, :html
 
+  import UfvisionWeb.Formatters, only: [format_date: 1]
+
+  alias Ufvision.Recruitment
+
   embed_templates "page_html/*"
+
+  @doc "Etiqueta com a situação do edital."
+  attr :notice, Recruitment.Notice, required: true
+
+  def situacao(assigns) do
+    ~H"""
+    <span class={["tag", Recruitment.status(@notice) == :closed && "tag--neutra"]}>
+      {case Recruitment.status(@notice) do
+        :open -> "Inscrições abertas"
+        :upcoming -> "Em breve"
+        :closed -> "Encerrado"
+      end}
+    </span>
+    """
+  end
+
+  @doc ~S|"Inscrições de 01/02/2027 a 15/02/2027"|
+  def periodo(notice),
+    do: "Inscrições de #{format_date(notice.opens_on)} a #{format_date(notice.closes_on)}"
 
   @doc """
   Fotos do carrossel da Home, na ordem em que aparecem. `posicao` é o
@@ -47,35 +70,85 @@ defmodule UfvisionWeb.PageHTML do
     ]
   end
 
-  @doc "Setores da equipe, na ordem exibida na Home."
+  @doc """
+  Histórico da página Sobre, do ano mais antigo ao mais novo. Para pôr uma foto:
+  coloque o arquivo em priv/static/images/fotos/ e acrescente-a na lista `fotos` do
+  ano, com a largura e a altura dela. Um ano sem fotos mostra "Foto em breve".
+  """
+  def historico do
+    [
+      %{ano: 2024, texto: "Criação da UFVision e formação dos primeiros setores.", fotos: []},
+      %{ano: 2025, texto: "Primeira participação na SAE EletroQuad: 13º lugar.", fotos: []},
+      %{
+        ano: 2026,
+        texto: "8º lugar entre 26 equipes na SAE EletroQuad 2026.",
+        fotos: [
+          %{
+            arquivo: "competicao.jpg",
+            largura: 900,
+            altura: 1200,
+            legenda: "A equipe em competição",
+            alt:
+              "Integrantes da UFVision em uma competição, segurando a bandeira da equipe e o drone"
+          },
+          %{
+            arquivo: "drone.jpg",
+            largura: 900,
+            altura: 1200,
+            legenda: "O drone na área de provas",
+            alt: "Drone da UFVision com proteções verdes nas hélices, pousado na área de provas"
+          }
+        ]
+      }
+    ]
+  end
+
+  @doc "Setores da equipe, na ordem exibida na Home. `cor` é a mesma da tabela `sectors`."
   def setores do
     [
       %{
         nome: "Software",
+        cor: "#2f6fb0",
         icone: :software,
-        descricao: "Programa o voo autônomo: visão computacional, navegação e controle."
+        descricao: "Programa o voo autônomo: visão computacional, controle e simulação."
       },
       %{
         nome: "Capitania",
+        cor: "#8a6500",
         icone: :capitania,
         descricao: "Coordena a equipe, define prioridades e lidera nas competições."
       },
       %{
         nome: "Gestão",
+        cor: "#8e4a9e",
         icone: :gestao,
         descricao: "Cuida de finanças, patrocínios, marketing e redes sociais."
       },
       %{
         nome: "Mecânica",
+        cor: "#b5482a",
         icone: :mecanica,
         descricao: "Projeta e fabrica a estrutura do drone, das peças à montagem."
       },
       %{
         nome: "Hardware",
+        cor: "#1f7a6b",
         icone: :hardware,
         descricao: "Eletrônica embarcada: sensores, placas, baterias e comunicação."
       }
     ]
+  end
+
+  attr :setor, :map, required: true
+
+  def setor_cartao(assigns) do
+    ~H"""
+    <article class="card setor" style={"--cor-setor: #{@setor.cor}"}>
+      <div class="setor__icone" data-icone={@setor.icone}><.setor_icone nome={@setor.icone} /></div>
+      <h3>{@setor.nome}</h3>
+      <p>{@setor.descricao}</p>
+    </article>
+    """
   end
 
   # Ícones simples em SVG (traço = currentColor, então seguem o tema).
@@ -107,5 +180,11 @@ defmodule UfvisionWeb.PageHTML do
       <% end %>
     </svg>
     """
+  end
+
+  @contact_labels %{name: "Nome", email: "E-mail", message: "Mensagem"}
+
+  def contact_errors(%Ecto.Changeset{} = changeset) do
+    UfvisionWeb.FormErrors.messages(changeset, @contact_labels)
   end
 end

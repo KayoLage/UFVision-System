@@ -1,0 +1,44 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:usuarios}>
+  <section class="secao">
+    <div class="container">
+      <h1>Desativar conta</h1>
+
+      <div class="card">
+        <p style="margin-top: 0;">
+          Você vai desativar a conta de <strong>{@target.name}</strong>
+          ({Accounts.role_label(@target)}, {@target.email}).
+        </p>
+        <ul>
+          <li>A pessoa sai do site na hora e não consegue mais entrar.</li>
+          <li :if={@target.role in [:captain, :sector_head]}>
+            O cargo de {Accounts.role_label(@target)} fica vago.
+          </li>
+          <li>
+            As horas, as faltas e as tarefas continuam guardadas. As tarefas em aberto seguem no nome dela até alguém trocar o responsável.
+          </li>
+          <li>Dá para reativar a conta depois, na lista de Membros.</li>
+        </ul>
+
+        <.form
+          for={%{}}
+          action={~p"/usuarios/#{@target}/desativar"}
+          id="form-desativar"
+          class="sem-asterisco"
+          autocomplete="off"
+        >
+          <div class="campo">
+            <label for="confirmacao">
+              Para confirmar, digite o nome de usuário: {Accounts.display_name(@target)}
+            </label>
+            <input type="text" id="confirmacao" name="confirmacao" required />
+          </div>
+
+          <div :if={@error} class="aviso aviso--erro" role="alert">{@error}</div>
+
+          <button type="submit" class="btn btn--contorno btn--excluir">Desativar conta</button>
+          <a href={~p"/usuarios"} class="btn btn--contorno">Cancelar</a>
+        </.form>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

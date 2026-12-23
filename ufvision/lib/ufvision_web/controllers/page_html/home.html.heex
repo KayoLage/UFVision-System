@@ -1,4 +1,20 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:home}>
+  <div :if={@open_notice} class="faixa-edital" id="faixa-edital" data-edital={@open_notice.id}>
+    <.link href={~p"/processo-seletivo"}>
+      <strong>Processo seletivo aberto!</strong>
+      Inscrições até {format_date(@open_notice.closes_on)}. Saiba como participar →
+    </.link>
+    <button type="button" aria-label="Fechar aviso">×</button>
+  </div>
+  <%!-- Quem já fechou o aviso deste edital não o vê nem piscar (fechar: iniciarFaixa). --%>
+  <script :if={@open_notice} nonce={@csp_nonce}>
+    (function () {
+      var faixa = document.getElementById("faixa-edital");
+      try {
+        if (localStorage.getItem("ufv_faixa_fechada") === faixa.dataset.edital) faixa.remove();
+      } catch (e) {}
+    })();
+  </script>
   <section class="hero">
     <%!-- TODO: quando houver foto/vídeo do drone, adicionar aqui:
          <video class="hero__midia" src={~p"/images/hero.mp4"} autoplay muted loop playsinline></video> --%>
@@ -13,11 +29,29 @@
           <.link href={~p"/sobre"} class="btn btn--contorno">Conheça a equipe</.link>
         </div>
       </div>
-      <img
-        src={~p"/images/LogoGreen.png"}
-        alt="Jacaré, mascote do UFVision"
-        class="hero__logo logo-tema"
-      />
+      <div class="hero__logo">
+        <span class="hero__jacare">
+          <img src={~p"/images/LogoGreen.png"} alt="Jacaré, mascote do UFVision" />
+        </span>
+        <%!-- O olho é um recorte na imagem, e a pupila, a fenda branca nele. A da imagem
+             é escondida (CSS) para esta se mover. A pálpebra desce por cima. Tudo na
+             escala da imagem (2160 x 2160), e só aparece dentro do recorte. --%>
+        <svg viewBox="0 0 2160 2160" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="jacare-olho"><path d="M908 980 1003 808 1262 831V838Z" /></clipPath>
+          </defs>
+          <g clip-path="url(#jacare-olho)">
+            <path class="hero__pupila" d="M1040 852 1054 930 1092 914Z" fill="#fff" />
+            <g class="hero__palpebra">
+              <path d="M880 1000 990 790H1290V835Z" fill="#fff" />
+              <path
+                d="M921 971C1010 900 1130 848 1242 838L1081 901Z"
+                fill="#173a1c"
+              />
+            </g>
+          </g>
+        </svg>
+      </div>
     </div>
   </section>
 
@@ -105,8 +139,7 @@
           formado por 14 estudantes de diversos cursos, organizados em cinco setores (<strong>Software</strong>, <strong>Capitania</strong>, <strong>Gestão</strong>,
           <strong>Mecânica</strong>
           e <strong>Hardware</strong>) que projetam, constroem e programam
-          <em>drones autônomos para competições</em>
-          como a SAE EletroQuad.
+          <em>drones autônomos para competições</em> como a SAE EletroQuad.
         </p>
         <p>
           Criada em 2024, a equipe estreou na SAE EletroQuad em 2025, com o 13º lugar, e em 2026 alcançou o 8º lugar entre 26 equipes.
@@ -115,54 +148,76 @@
       </div>
       <div class="quem-somos__destaques">
         <div class="destaque">
-          <div class="destaque__icone">14</div>
-          <div>
-            <strong>Integrantes</strong><br />
-            <span class="texto-secundario">de diferentes cursos da UFV</span>
-          </div>
+          <div class="destaque__numero" data-contar-de="0">14</div>
+          <strong>Integrantes</strong>
+          <span class="texto-secundario">de diferentes cursos da UFV</span>
         </div>
         <div class="destaque">
-          <div class="destaque__icone">8º</div>
-          <div>
-            <strong>Lugar na SAE EletroQuad 2026</strong><br />
-            <span class="texto-secundario">entre 26 equipes</span>
-          </div>
+          <div class="destaque__numero" data-contar-de="26">8º</div>
+          <strong>Lugar na SAE EletroQuad 2026</strong>
+          <span class="texto-secundario">entre 26 equipes</span>
         </div>
         <div class="destaque">
-          <div class="destaque__icone">2</div>
-          <div>
-            <strong>Competições SAE</strong><br />
-            <span class="texto-secundario">em 2 anos de desenvolvimento</span>
-          </div>
+          <div class="destaque__numero" data-contar-de="0">5</div>
+          <strong>Setores</strong>
+          <span class="texto-secundario">trabalhando no mesmo drone</span>
+        </div>
+        <div class="destaque">
+          <div class="destaque__numero" data-contar-de="0">2</div>
+          <strong>Competições SAE</strong>
+          <span class="texto-secundario">em 2 anos de desenvolvimento</span>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="secao secao--suave" id="setores">
+  <section class="secao secao--foto" id="setores">
+    <%!-- As fotos de fundo já são salvas borradas e pequenas (até 30 KB): borrar no
+         navegador deixaria a rolagem pesada no celular. --%>
+    <img
+      class="secao__fundo"
+      src={~p"/images/fundos/drone-perto.webp"}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
     <div class="container">
       <h2 class="secao__titulo">Nossos setores</h2>
       <p class="secao__subtitulo">
         Cada setor cuida de uma parte do projeto, e o drone só voa quando todos trabalham juntos.
       </p>
       <div class="setores">
-        <article :for={setor <- setores()} class="card setor">
-          <div class="setor__icone"><.setor_icone nome={setor.icone} /></div>
-          <h3>{setor.nome}</h3>
-          <p>{setor.descricao}</p>
-        </article>
+        <.setor_cartao :for={setor <- setores()} setor={setor} />
       </div>
     </div>
   </section>
 
-  <section class="secao">
-    <div class="container" style="text-align: center;">
-      <h2>Ajude a UFVision a voar mais alto</h2>
-      <p style="max-width: 640px; margin: 0 auto 24px;">
-        Cada peça, cada bateria e cada viagem para competição é possível graças a apoiadores e patrocinadores.
-        <strong>Veja como contribuir com a equipe.</strong>
-      </p>
-      <.link href={~p"/apoie"} class="btn btn--destaque">Quero apoiar a UFVision</.link>
+  <section class="secao secao--foto secao--ceu" id="ajude">
+    <img
+      class="secao__fundo"
+      src={~p"/images/fundos/ceu.webp"}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="container ajude">
+      <div>
+        <h2>Ajude a UFVision a voar mais alto</h2>
+        <p>
+          Cada peça, cada bateria e cada viagem para competição é possível graças a apoiadores e patrocinadores.
+          <strong>Veja como contribuir com a equipe.</strong>
+        </p>
+        <.link href={~p"/apoie"} class="btn btn--destaque">Quero apoiar a UFVision</.link>
+      </div>
+      <img
+        class="ajude__drone"
+        src={~p"/images/fundos/drone-voando.webp"}
+        alt="Drone da equipe em voo, visto de baixo"
+        width="680"
+        height="590"
+        loading="lazy"
+        decoding="async"
+      />
     </div>
   </section>
 
@@ -172,76 +227,120 @@
       <div class="contato">
         <div>
           <ul class="contato__lista">
-            <li class="contato__item">
+            <li
+              :for={network <- Layouts.social_networks()}
+              class="contato__item contato__item--link"
+            >
               <img
-                src={~p"/images/icons/instagram.svg"}
-                alt="Logo do Instagram"
+                src={~p"/images/icons/#{network.icon <> ".svg"}"}
+                alt={"Logo do #{network.name}"}
                 class="contato__icone"
               />
-              <span class="tag">Instagram</span>
-              <a href="https://www.instagram.com/ufvision.team/" target="_blank" rel="noopener">
-                @ufvision
-              </a>
+              <span class="tag">{network.name}</span>
+              <a href={network.url} target="_blank" rel="noopener">{network.label}</a>
             </li>
             <li class="contato__item">
               <img
-                src={~p"/images/icons/linkedin.svg"}
-                alt="Logo do LinkedIn"
-                class="contato__icone"
+                src={~p"/images/icons/email.svg"}
+                alt="Ícone de e-mail"
+                class="contato__icone contato__icone--mono"
               />
-              <span class="tag">LinkedIn</span>
-              <a
-                href="https://www.linkedin.com/company/ufvision-eletroquad/?originalSubdomain=br"
-                target="_blank"
-                rel="noopener"
+              <span class="tag">E-mail</span>
+              <a href="mailto:fly.vision@ufv.br" class="contato__email">fly.vision@ufv.br</a>
+              <button
+                type="button"
+                class="btn btn--contorno btn--pequeno"
+                data-copiar="fly.vision@ufv.br"
+                aria-label="Copiar o e-mail fly.vision@ufv.br"
               >
-                UFVision
-              </a>
+                Copiar
+              </button>
             </li>
-            <li class="contato__item">
-              <img
-                src={~p"/images/icons/youtube.svg"}
-                alt="Logo do YouTube"
-                class="contato__icone"
-              />
-              <span class="tag">YouTube</span>
-              <a href="https://www.youtube.com/@UFVsion" target="_blank" rel="noopener">
-                UFVision
-              </a>
-            </li>
-            <li class="contato__item">
+            <li class="contato__item contato__item--link">
               <img
                 src={~p"/images/icons/local.svg"}
                 alt="Ícone de localização"
                 class="contato__icone contato__icone--mono"
               />
               <span class="tag">Local</span>
-              <span>Laboratórios de Engenharia (LABENGE), UFV — Viçosa, MG</span>
+              <a
+                href="https://www.google.com/maps/place/labenge+ufv/data=!4m2!3m1!1s0xa367c5f1c602ed:0xfc0b093116e516bb"
+                target="_blank"
+                rel="noopener"
+              >
+                Laboratórios de Engenharia (LABENGE), UFV — Viçosa, MG
+              </a>
             </li>
           </ul>
         </div>
-        <div class="card contato__card">
-          <img
-            src={~p"/images/icons/email.svg"}
-            alt=""
-            class="contato__icone contato__icone--mono contato__card-icone"
-          />
-          <h3>Entre em contato conosco</h3>
-          <p>
-            Dúvidas, parcerias, patrocínio ou interesse em participar da equipe?
-            Mande um e-mail para a gente.
-          </p>
-          <div class="contato__email-box">
-            <a href="mailto:fly.vision@ufv.br" class="contato__email">fly.vision@ufv.br</a>
-            <button
-              type="button"
-              class="btn btn--contorno btn--pequeno"
-              data-copiar="fly.vision@ufv.br"
-              aria-label="Copiar o e-mail fly.vision@ufv.br"
+        <div class="card">
+          <h3>Envie uma mensagem</h3>
+          <%!-- POST /contato (token CSRF automático). O action termina em #contato para a
+               página voltar a rolar até o formulário se houver erro. --%>
+          <.form
+            :let={f}
+            for={to_form(@changeset, as: :contact)}
+            action={~p"/contato" <> "#contato"}
+            id="form-contato"
+          >
+            <div class="campo">
+              <label for={f[:name].id}>Nome</label>
+              <input
+                type="text"
+                id={f[:name].id}
+                name={f[:name].name}
+                value={f[:name].value}
+                maxlength="100"
+                required
+              />
+            </div>
+            <div class="campo">
+              <label for={f[:email].id}>E-mail</label>
+              <input
+                type="email"
+                id={f[:email].id}
+                name={f[:email].name}
+                value={f[:email].value}
+                maxlength="160"
+                required
+              />
+            </div>
+            <div class="campo">
+              <label for={f[:message].id}>Mensagem</label>
+              <textarea id={f[:message].id} name={f[:message].name} maxlength="2000" required>{f[:message].value}</textarea>
+            </div>
+
+            <%!-- Honeypot anti-robô: escondido de humanos, ignorado pelo layout (position: absolute). --%>
+            <div aria-hidden="true" style="position: absolute; left: -9999px;">
+              <label for="contact_website">Deixe este campo vazio</label>
+              <input
+                type="text"
+                id="contact_website"
+                name="contact[website]"
+                tabindex="-1"
+                autocomplete="off"
+              />
+            </div>
+
+            <div
+              :if={@changeset.action}
+              id="contato-feedback"
+              class="aviso aviso--erro"
+              role="alert"
             >
-              Copiar
-            </button>
-          </div>
+              <p :for={message <- contact_errors(@changeset)} style="margin: 0;">{message}</p>
+            </div>
+            <div
+              :if={!@changeset.action && Phoenix.Flash.get(@flash, :contact)}
+              id="contato-feedback"
+              class="aviso aviso--sucesso"
+              role="status"
+            >
+              {Phoenix.Flash.get(@flash, :contact)}
+            </div>
+
+            <button type="submit" class="btn">Enviar</button>
+          </.form>
         </div>
       </div>
     </div>

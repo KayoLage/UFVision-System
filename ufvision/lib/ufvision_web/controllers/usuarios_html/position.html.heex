@@ -1,0 +1,55 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:usuarios}>
+  <section class="secao">
+    <div class="container">
+      <h1>Alterar cargo</h1>
+      <p class="texto-secundario">
+        {@target.name} é {Accounts.position_label(@target)}.
+        Fora da Capitania, a pessoa fica como membro do setor.
+      </p>
+
+      <div class="card">
+        <.form
+          for={%{}}
+          action={~p"/usuarios/#{@target}/cargo"}
+          method="put"
+          id="form-cargo"
+          class="form-setor"
+        >
+          <.campos_setor
+            sectors={@sectors}
+            captaincies={@captaincies}
+            params={@params}
+            target={@target}
+          />
+
+          <%!-- Só aparece com "Capitão Geral" escolhido (pages.css). --%>
+          <div class="campo campo--passagem campo--obrigatorio">
+            <p class="aviso aviso--info">
+              <strong>Você vai passar o cargo de Capitão Geral.</strong>
+              Assim que salvar, {@target.name} assume e você vira membro. Só {@target.name} poderá desfazer.
+            </p>
+            <label for="usuario_outgoing_sector">Em que setor você vai ficar?</label>
+            <select id="usuario_outgoing_sector" name="usuario[outgoing_sector]">
+              <option value="">Escolha o setor</option>
+              <option
+                :for={sector <- @sectors}
+                :if={sector.name != Accounts.captaincy()}
+                value={sector.name}
+                selected={@params["outgoing_sector"] == sector.name}
+              >
+                {sector.name}
+              </option>
+            </select>
+          </div>
+
+          <div :if={@changeset} class="aviso aviso--erro" role="alert">
+            <p :for={message <- error_messages(@changeset)} style="margin: 0;">{message}</p>
+          </div>
+
+          <button type="submit" class="btn">Salvar</button>
+          <a href={~p"/usuarios"} class="btn btn--contorno">Cancelar</a>
+        </.form>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

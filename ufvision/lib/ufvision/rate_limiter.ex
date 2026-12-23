@@ -46,6 +46,12 @@ defmodule Ufvision.RateLimiter do
     :ok
   end
 
+  @doc "Desconta uma tentativa de `key`: a que deu certo não conta contra quem divide a chave."
+  def forgive(key) do
+    :ets.update_counter(@table, key, {2, -1, 0, 0}, {key, 0, now_ms()})
+    :ok
+  end
+
   # ---------------------------------------------------------------- GenServer
 
   @impl true

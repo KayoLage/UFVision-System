@@ -7,8 +7,8 @@ defmodule UfvisionWeb.SessionControllerTest do
     %{user: user_fixture()}
   end
 
-  # Atalho: simula um usuário já logado (grava user_id na sessão de teste).
-  defp log_in(conn, user), do: init_test_session(conn, %{user_id: user.id})
+  defp log_in(conn, user),
+    do: post(conn, ~p"/sessions", session: %{email: user.email, password: valid_user_password()})
 
   describe "GET /sessions/new" do
     test "mostra o formulário de login", %{conn: conn} do
@@ -48,8 +48,8 @@ defmodule UfvisionWeb.SessionControllerTest do
       assert html_response(conn, 200) =~ "E-mail ou senha incorretos."
     end
 
-    test "formulário adulterado não causa erro 500", %{conn: conn} do
-      conn = post(conn, ~p"/sessions", %{"session" => %{"email" => %{"a" => "b"}}})
+    test "formulário incompleto não causa erro 500", %{conn: conn} do
+      conn = post(conn, ~p"/sessions", %{"session" => %{"email" => "a@b.com"}})
       assert html_response(conn, 200) =~ "Informe e-mail e senha."
     end
   end

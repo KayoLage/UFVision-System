@@ -3,7 +3,7 @@ defmodule UfvisionWeb.SessionController do
   use UfvisionWeb, :controller
 
   alias Ufvision.{Accounts, RateLimiter}
-  alias UfvisionWeb.Auth
+  alias UfvisionWeb.{Auth, Visitor}
 
   # Anti força-bruta: no máximo 5 tentativas por e-mail a cada 10 minutos.
   # A contagem vale para QUALQUER e-mail digitado (existente ou não), então o
@@ -12,11 +12,14 @@ defmodule UfvisionWeb.SessionController do
   # bloqueia por até 10 minutos.
   @login_limit 5
   @login_window :timer.minutes(10)
+  # E no máximo 50 erros por endereço, contra quem testa a mesma senha em vários
+  # e-mails. É folgado porque a rede da UFV pode mostrar a equipe toda com um só IP.
+  @address_limit 50
 
   def new(conn, _params) do
     # Quem já está logado não precisa ver o formulário de novo.
     if conn.assigns.current_user do
-      redirect(conn, to: ~p"/ponto")
+      redirect(conn, to: Auth.home_path(conn.assigns.current_user))
     else
       render_login(conn, "", nil)
     end
@@ -25,11 +28,12 @@ defmodule UfvisionWeb.SessionController do
   def create(conn, %{"session" => %{"email" => email, "password" => password}})
       when is_binary(email) and is_binary(password) do
     key = {:login, limiter_key(email)}
+    address = {:login_address, Visitor.address(conn)}
 
-    case RateLimiter.check(key, @login_limit, @login_window) do
-      :ok ->
-        authenticate(conn, email, password, key)
-
+    with :ok <- RateLimiter.check(key, @login_limit, @login_window),
+         :ok <- RateLimiter.check(address, @address_limit, @login_window) do
+      authenticate(conn, email, password, key, address)
+    else
       {:error, retry_ms} ->
         conn
         |> put_status(:too_many_requests)
@@ -51,14 +55,15 @@ defmodule UfvisionWeb.SessionController do
     |> redirect(to: ~p"/")
   end
 
-  defp authenticate(conn, email, password, key) do
+  defp authenticate(conn, email, password, key, address) do
     case Accounts.authenticate_by_email_and_pass(email, password) do
       {:ok, user} ->
         RateLimiter.reset(key)
+        RateLimiter.forgive(address)
 
         conn
         |> Auth.login(user)
-        |> redirect(to: ~p"/ponto")
+        |> redirect(to: Auth.home_path(user))
 
       {:error, _reason} ->
         # Mesma mensagem para "e-mail inexistente" e "senha errada".

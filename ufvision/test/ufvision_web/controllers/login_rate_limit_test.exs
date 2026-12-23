@@ -3,9 +3,30 @@ defmodule UfvisionWeb.LoginRateLimitTest do
 
   import Ufvision.AccountsFixtures
 
-  # Cada tentativa usa uma conexão nova (como um navegador diferente).
-  defp attempt(email, password) do
-    post(build_conn(), ~p"/sessions", session: %{email: email, password: password})
+  # Cada tentativa vem de um endereço novo (como um navegador diferente).
+  defp attempt(email, password, ip \\ unique_ip()) do
+    post(%{build_conn() | remote_ip: ip}, ~p"/sessions",
+      session: %{email: email, password: password}
+    )
+  end
+
+  defp unique_ip do
+    n = System.unique_integer([:positive])
+    {10, rem(div(n, 65_536), 256), rem(div(n, 256), 256), rem(n, 256)}
+  end
+
+  test "50 erros do mesmo endereço bloqueiam quem testa uma senha em vários e-mails" do
+    user = user_fixture()
+    ip = unique_ip()
+
+    # os logins certos não contam: a equipe toda pode estar na mesma rede
+    for _ <- 1..3, do: assert(redirected_to(attempt(user.email, valid_user_password(), ip)))
+    for n <- 1..50, do: assert(attempt("alvo#{n}@ufvision.test", "comum", ip).status == 200)
+
+    assert html_response(attempt(user.email, valid_user_password(), ip), 429) =~
+             "Muitas tentativas"
+
+    assert redirected_to(attempt(user.email, valid_user_password())) == ~p"/ponto"
   end
 
   test "após 5 tentativas erradas o 6º login é bloqueado (mesmo com a senha certa)" do

@@ -20,18 +20,18 @@ defmodule UfvisionWeb.LayoutNavegacaoTest do
     assert html =~ ~r{<a [^>]*href="/" class="header__marca"}
   end
 
-  test "membro logado não vê links públicos no rodapé e o logo leva ao ponto", %{conn: conn} do
+  test "membro logado não tem rodapé, e o logo leva ao ponto", %{conn: conn} do
     user = user_fixture()
 
     conn =
       post(conn, ~p"/sessions", session: %{email: user.email, password: valid_user_password()})
 
-    html = conn |> get(~p"/ponto") |> html_response(200)
+    # uma tela LiveView e uma de controller
+    for path <- [~p"/ponto", ~p"/horas"] do
+      html = conn |> get(path) |> html_response(200)
 
-    refute rodape(html) =~ ~s(href="/sobre")
-    refute rodape(html) =~ ~s(href="/apoie")
-    refute rodape(html) =~ "#contato"
-    assert rodape(html) =~ "UFVision"
-    assert html =~ ~r{<a [^>]*href="/ponto" class="header__marca"}
+      refute html =~ "<footer"
+      assert html =~ ~r{<a [^>]*href="/ponto" class="header__marca"}
+    end
   end
 end

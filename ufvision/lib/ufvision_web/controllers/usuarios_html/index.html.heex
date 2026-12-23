@@ -1,6 +1,6 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:usuarios}>
   <section class="secao">
-    <div class="container">
+    <div class="container container--tabela">
       <div class="area-topo">
         <div>
           <h1>Membros</h1>
@@ -19,6 +19,7 @@
             <tr>
               <th>Nome</th>
               <th>E-mail</th>
+              <th>Matrícula</th>
               <th>Cargo</th>
               <th>Setor</th>
               <th></th>
@@ -26,41 +27,105 @@
           </thead>
           <tbody>
             <tr :if={@users == []}>
-              <td colspan="5" class="vazio">Nenhum membro ainda.</td>
+              <td colspan="6" class="vazio">Nenhum membro ainda.</td>
             </tr>
             <tr :for={user <- @users}>
               <td>
-                {user.name}
-                <span
-                  :if={user.must_change_password}
-                  class="tag"
-                  title="Ainda não definiu uma senha própria."
-                >
-                  senha provisória
-                </span>
+                <div class="tabela__nome">
+                  <.pessoa user={user} sector={@sectors[user.sector]}>
+                    {user.name}
+                    <span
+                      :if={user.must_change_password}
+                      class="tag"
+                      title="Ainda não definiu uma senha própria."
+                    >
+                      senha provisória
+                    </span>
+                  </.pessoa>
+                </div>
               </td>
               <td>{user.email}</td>
-              <td>{Accounts.role_label(user.role)}</td>
-              <td>{user.sector}</td>
+              <td>{user.registration_number || "—"}</td>
+              <td class="sem-quebra">{Accounts.role_label(user)}</td>
+              <td class="sem-quebra">{Accounts.sector_label(user) || "—"}</td>
               <td>
-                <.form
-                  :if={Accounts.can_manage_user?(@current_user, user)}
-                  for={%{}}
-                  action={~p"/usuarios/#{user.id}/senha"}
-                >
-                  <button
-                    type="submit"
-                    class="btn btn--contorno"
-                    data-confirm={"Redefinir a senha de #{user.name}? A senha atual deixa de funcionar e uma provisória será gerada."}
+                <div class="tabela__acoes">
+                  <a
+                    :if={Accounts.can_change_position?(@current_user, user)}
+                    href={~p"/usuarios/#{user}/cargo"}
+                    class="btn btn--contorno btn--pequeno"
                   >
-                    Redefinir senha
-                  </button>
-                </.form>
+                    Alterar cargo
+                  </a>
+                  <.form
+                    :if={Accounts.can_manage_user?(@current_user, user)}
+                    for={%{}}
+                    action={~p"/usuarios/#{user.id}/senha"}
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn--contorno btn--pequeno"
+                      data-confirm={"Redefinir a senha de #{user.name}? A senha atual deixa de funcionar e uma provisória será gerada."}
+                    >
+                      Redefinir senha
+                    </button>
+                  </.form>
+                  <a
+                    :if={Accounts.can_deactivate?(@current_user, user)}
+                    href={~p"/usuarios/#{user}/desativar"}
+                    class="btn btn--contorno btn--pequeno btn--excluir"
+                  >
+                    Desativar
+                  </a>
+                </div>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+
+      <details :if={@deactivated != []} class="desativadas">
+        <summary>Contas desativadas ({length(@deactivated)})</summary>
+        <p class="texto-secundario">
+          Quem saiu da equipe. O histórico continua guardado, mas a pessoa não entra no site.
+        </p>
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Setor</th>
+                <th>Desativada em</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr :for={user <- @deactivated}>
+                <td>
+                  <div class="tabela__nome">
+                    <.pessoa user={user} sector={@sectors[user.sector]}>{user.name}</.pessoa>
+                  </div>
+                </td>
+                <td>{user.email}</td>
+                <td class="sem-quebra">{user.sector || "—"}</td>
+                <td class="sem-quebra">{format_datetime(user.deactivated_at)}</td>
+                <td>
+                  <.form for={%{}} action={~p"/usuarios/#{user}/reativar"}>
+                    <button
+                      type="submit"
+                      class="btn btn--contorno btn--pequeno"
+                      data-confirm={"Reativar a conta de #{user.name}? A pessoa volta a entrar no site, como #{Accounts.position_label(user)}."}
+                    >
+                      Reativar
+                    </button>
+                  </.form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
     </div>
   </section>
 </Layouts.app>

@@ -70,50 +70,77 @@
       </div>
 
       <div class="sobre-bloco">
-        <h2>Histórico da equipe</h2>
-        <ul class="linha-tempo">
-          <li>
-            <strong>2024</strong> Criação da UFVision e formação dos primeiros setores.
-          </li>
-          <li>
-            <strong>2025</strong> Primeira participação na SAE EletroQuad: 13º lugar.
-          </li>
-          <li>
-            <strong>2026</strong> 8º lugar entre 26 equipes na SAE EletroQuad 2026.
-          </li>
-        </ul>
-        <div class="fotos-par">
-          <figure class="foto">
-            <img
-              src={~p"/images/fotos/competicao.jpg"}
-              alt="Integrantes da UFVision em uma competição, segurando a bandeira da equipe e o drone"
-              width="900"
-              height="1200"
-              loading="lazy"
+        <h2 id="titulo-historico">Histórico da equipe</h2>
+        <% anos = historico() %>
+        <%!-- Botões de rádio: o CSS mostra o painel do ano marcado, e as setas do teclado funcionam. --%>
+        <div
+          class="historico"
+          role="radiogroup"
+          aria-labelledby="titulo-historico"
+          style={"--anos: #{length(anos)}"}
+        >
+          <%= for item <- anos do %>
+            <input
+              type="radio"
+              name="historico"
+              id={"ano-#{item.ano}"}
+              class="sr-only"
+              autocomplete="off"
+              checked={item == List.last(anos)}
             />
-            <figcaption>A equipe em competição</figcaption>
-          </figure>
-          <figure class="foto">
-            <img
-              src={~p"/images/fotos/drone.jpg"}
-              alt="Drone da UFVision com proteções verdes nas hélices, pousado na área de provas"
-              width="900"
-              height="1200"
-              loading="lazy"
-            />
-            <figcaption>O drone na área de provas</figcaption>
-          </figure>
+            <label for={"ano-#{item.ano}"}>{item.ano}</label>
+            <div class="historico__painel">
+              <p>{item.texto}</p>
+              <div class="historico__fotos">
+                <figure :for={foto <- item.fotos}>
+                  <img
+                    src={~p"/images/fotos/#{foto.arquivo}"}
+                    alt={foto.alt}
+                    width={foto.largura}
+                    height={foto.altura}
+                    loading="lazy"
+                  />
+                  <figcaption>{foto.legenda}</figcaption>
+                </figure>
+                <div :if={item.fotos == []} class="historico__vazio">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+                    <circle cx="12" cy="13" r="3.5" />
+                  </svg>
+                  Foto em breve
+                </div>
+              </div>
+            </div>
+          <% end %>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="secao secao--suave">
+  <section class="secao secao--foto secao--campus">
+    <img
+      class="secao__fundo"
+      src={~p"/images/fundos/campus.webp"}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
     <div class="container" style="text-align: center;">
       <h2>Quer fazer parte dessa história?</h2>
-      <p>Apoie a equipe ou entre em contato conosco.</p>
+      <p>Entre para a equipe, apoie o projeto ou fale com a gente.</p>
       <div class="parte-historia">
-        <.link href={~p"/apoie"} class="btn btn--destaque">Quero apoiar a UFVision</.link>
+        <.link href={~p"/processo-seletivo"} class="btn btn--destaque">
+          Ver o processo seletivo
+        </.link>
+        <.link href={~p"/apoie"} class="btn btn--contorno">Quero apoiar a UFVision</.link>
         <.link href={~p"/" <> "#contato"} class="btn btn--contorno">Falar com a equipe</.link>
       </div>
     </div>

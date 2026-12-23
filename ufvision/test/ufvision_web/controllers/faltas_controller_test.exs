@@ -110,7 +110,7 @@ defmodule UfvisionWeb.FaltasControllerTest do
           reason: "Motivo secreto da Fulana"
         })
 
-      :ok
+      %{author: other}
     end
 
     test "membro não vê a justificativa de outra pessoa", %{conn: conn} do
@@ -129,6 +129,25 @@ defmodule UfvisionWeb.FaltasControllerTest do
       assert html =~ "Fulana Autora"
       assert html =~ "Motivo secreto da Fulana"
       assert html =~ "<th>Membro</th>"
+    end
+
+    test "o capitão vê a foto de quem enviou, ou as iniciais", %{conn: conn, author: author} do
+      conn = login(conn, user_fixture(%{name: "Bia Capitã", role: :captain}))
+
+      cell = fn ->
+        conn
+        |> get(~p"/faltas")
+        |> html_response(200)
+        |> LazyHTML.from_document()
+        |> LazyHTML.query(".tabela tbody td:first-child")
+      end
+
+      assert cell.() |> LazyHTML.query(".avatar") |> LazyHTML.text() =~ "FA"
+
+      author |> Ecto.Changeset.change(photo_version: "abc") |> Ufvision.Repo.update!()
+
+      assert cell.() |> LazyHTML.query("img") |> LazyHTML.attribute("src") ==
+               ["/membros/#{author.id}/foto?v=abc"]
     end
 
     test "chefe de setor também vê a equipe", %{conn: conn} do

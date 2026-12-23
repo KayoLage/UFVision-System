@@ -28,6 +28,5 @@ defmodule UfvisionWeb.Pagination do
     """
   end
 
-  defp page_href(path, 1), do: path
   defp page_href(path, page), do: "#{path}?pagina=#{page}"
 end

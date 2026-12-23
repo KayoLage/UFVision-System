@@ -12,6 +12,18 @@ function iniciarMenu() {
     const aberto = nav.classList.toggle("aberto")
     toggle.setAttribute("aria-expanded", String(aberto))
   })
+
+  // Submenu "Equipe": fecha com Esc ou clicando fora.
+  const grupo = document.getElementById("nav-equipe")
+  if (!grupo) return
+  document.addEventListener("click", (e) => {
+    if (!grupo.contains(e.target)) grupo.open = false
+  })
+  grupo.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return
+    grupo.open = false
+    grupo.querySelector("summary").focus()
+  })
 }
 
 // Carrossel Missão / Visão / Valores (página Sobre) -------------------
@@ -202,6 +214,200 @@ function iniciarBotoesCopiar() {
   })
 }
 
+// Números da Home: ao aparecerem na tela, contam de data-contar-de até o valor
+// que já está no HTML (que é o que fica sem JavaScript ou com movimento reduzido).
+function iniciarNumeros() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+  const DURACAO = 1400
+  const animar = (el) => {
+    const final = el.textContent
+    const ate = parseInt(final, 10)
+    const de = Number(el.dataset.contarDe)
+    const sufixo = final.replace(/^\d+/, "")
+    let inicio = null
+
+    const passo = (agora) => {
+      inicio ??= agora
+      const t = Math.min((agora - inicio) / DURACAO, 1)
+      const suave = 1 - (1 - t) ** 3
+      el.textContent = Math.round(de + (ate - de) * suave) + sufixo
+      if (t < 1) requestAnimationFrame(passo)
+    }
+    requestAnimationFrame(passo)
+  }
+
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      entradas.filter((e) => e.isIntersecting).forEach(({ target }) => {
+        observador.unobserve(target)
+        animar(target)
+      })
+    },
+    { threshold: 0.6 }
+  )
+  document.querySelectorAll("[data-contar-de]").forEach((el) => observador.observe(el))
+}
+
+// Campos de horário em 24 h (date_time_field.ex): só números, com o ":" sozinho.
+// Na captura, para o LiveView já ler o valor arrumado.
+// Datas em dd/mm/aaaa (campo data, em date_time_field.ex) ----------------
+const isoParaBr = (iso) => iso.replace(/^(\d{4})-(\d\d)-(\d\d)$/, "$3/$2/$1")
+const brParaIso = (br) => br.replace(/^(\d\d)\/(\d\d)\/(\d{4})$/, "$3-$2-$1")
+
+function iniciarDatas() {
+  const campo = (e) => e.target instanceof HTMLInputElement && "data" in e.target.dataset && e.target
+  // O calendário emprestado, dentro do mesmo campo-data
+  const calendario = (e) =>
+    e.target instanceof HTMLInputElement && e.target.matches('.campo-data input[type="date"]')
+
+  const preencher = (el, valor) => {
+    el.value = valor
+    // avisa o LiveView, que senão devolveria o valor antigo ao campo
+    el.dispatchEvent(new Event("input", { bubbles: true }))
+  }
+
+  document.addEventListener(
+    "input",
+    (e) => {
+      if (calendario(e)) return e.stopPropagation() // quem conta é o campo de texto
+      const el = campo(e)
+      if (!el) return
+      const colada = isoParaBr(el.value.trim())
+      const n = colada.replace(/\D/g, "").slice(0, 8)
+      const partes = [n.slice(0, 2), n.slice(2, 4), n.slice(4)].filter(Boolean)
+      const valor = partes.join("/")
+      if (valor !== el.value) el.value = valor
+    },
+    true
+  )
+
+  document.addEventListener(
+    "change",
+    (e) => {
+      if (calendario(e)) {
+        e.stopPropagation()
+        const texto = e.target.closest(".campo-data").querySelector("[data-data]")
+        return preencher(texto, isoParaBr(e.target.value))
+      }
+      const el = campo(e)
+      // "24/12/26" vira "24/12/2026" ao sair do campo
+      if (el && /^\d\d\/\d\d\/\d\d$/.test(el.value)) {
+        preencher(el, el.value.replace(/(\d\d)$/, "20$1"))
+      }
+    },
+    true
+  )
+
+  document.addEventListener("click", (e) => {
+    const caixa = e.target.closest?.("[data-calendario]")?.closest(".campo-data")
+    if (!caixa) return
+    const nativo = caixa.querySelector('input[type="date"]')
+    nativo.value = brParaIso(caixa.querySelector("[data-data]").value)
+    try {
+      nativo.showPicker()
+    } catch {
+      nativo.focus() // navegador antigo
+    }
+  })
+}
+
+function iniciarHorarios() {
+  const campo = (e) => e.target instanceof HTMLInputElement && "hora" in e.target.dataset && e.target
+
+  document.addEventListener(
+    "input",
+    (e) => {
+      const el = campo(e)
+      if (!el) return
+      let n = el.value.replace(/\D/g, "")
+      if (n[0] > "2" || /^\d:/.test(el.value)) n = "0" + n // "9" e "9:" viram "09"
+      el.value = n.length > 2 ? `${n.slice(0, 2)}:${n.slice(2, 4)}` : n
+    },
+    true
+  )
+
+  // Só a hora ("19") vira hora cheia ao sair do campo.
+  document.addEventListener(
+    "change",
+    (e) => {
+      const el = campo(e)
+      if (!el || !/^\d\d$/.test(el.value)) return
+      el.value += ":00"
+      // avisa o LiveView, que senão devolveria o valor antigo ao campo
+      el.dispatchEvent(new Event("input", { bubbles: true }))
+    },
+    true
+  )
+}
+
+// Os dois olhos da Home piscam juntos. O navegador pode começar uma animação
+// alguns quadros depois da outra, e numa piscada isso aparece.
+function iniciarPiscada() {
+  const piscadas = (document.getAnimations?.() ?? []).filter((a) => /-pisca$/.test(a.animationName))
+  Promise.all(piscadas.map((a) => a.ready))
+    .then(() => piscadas.forEach((a) => (a.startTime = piscadas[0].startTime)))
+    .catch(() => {}) // animação cancelada: não há o que acertar
+}
+
+// Campos só de números (matrícula): o que não for de 0 a 9 nem aparece. O servidor
+// confere de novo.
+function iniciarSoNumeros() {
+  document.querySelectorAll("[data-so-numeros]").forEach((campo) => {
+    campo.addEventListener("input", () => {
+      const numeros = campo.value.replace(/[^0-9]/g, "")
+      if (numeros !== campo.value) campo.value = numeros
+    })
+  })
+}
+
+// Foto da conta: recorta no centro e reduz antes de enviar. A foto do celular tem vários
+// MB e pode trazer o lugar onde foi tirada; a versão redesenhada não leva nada disso.
+function iniciarFoto() {
+  const campo = document.querySelector("[data-foto]")
+  if (!campo) return
+  const LADO = 320
+
+  campo.addEventListener("change", async () => {
+    const arquivo = campo.files[0]
+    const erro = document.getElementById("erro-foto")
+    erro.hidden = true
+    if (!arquivo) return
+
+    try {
+      const imagem = await createImageBitmap(arquivo)
+      const corte = Math.min(imagem.width, imagem.height)
+      const tela = Object.assign(document.createElement("canvas"), { width: LADO, height: LADO })
+      const desenho = tela.getContext("2d")
+      desenho.fillStyle = "#fff" // fundo dos PNGs transparentes
+      desenho.fillRect(0, 0, LADO, LADO)
+      const x = (imagem.width - corte) / 2
+      const y = (imagem.height - corte) / 2
+      desenho.drawImage(imagem, x, y, corte, corte, 0, 0, LADO, LADO)
+
+      const menor = await new Promise((pronto) => tela.toBlob(pronto, "image/jpeg", 0.85))
+      const lista = new DataTransfer()
+      lista.items.add(new File([menor], "foto.jpg", { type: "image/jpeg" }))
+      campo.files = lista.files
+
+      const previa = Object.assign(new Image(), { src: URL.createObjectURL(menor), alt: "Nova foto" })
+      document.getElementById("previa-foto").replaceChildren(previa)
+    } catch {
+      campo.value = ""
+      erro.hidden = false
+    }
+  })
+}
+
+// Aviso de edital na página inicial: fechado, só volta quando houver outro edital.
+function iniciarFaixa() {
+  const faixa = document.getElementById("faixa-edital")
+  faixa?.querySelector("button").addEventListener("click", () => {
+    try { localStorage.setItem("ufv_faixa_fechada", faixa.dataset.edital) } catch { /* modo privado */ }
+    faixa.remove()
+  })
+}
+
 function iniciar() {
   iniciarTema()
   iniciarMenu()
@@ -209,6 +415,13 @@ function iniciar() {
   iniciarCarrosselFotos()
   iniciarCopiarPix()
   iniciarBotoesCopiar()
+  iniciarNumeros()
+  iniciarHorarios()
+  iniciarDatas()
+  iniciarPiscada()
+  iniciarSoNumeros()
+  iniciarFoto()
+  iniciarFaixa()
 }
 
 if (document.readyState === "loading") {

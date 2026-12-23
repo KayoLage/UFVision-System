@@ -8,6 +8,7 @@ defmodule UfvisionWeb.Router do
     plug :fetch_live_flash
     plug :put_root_layout, html: {UfvisionWeb.Layouts, :root}
     plug :protect_from_forgery
+    plug UfvisionWeb.Plugs.SafeParams
     plug :put_secure_browser_headers
     plug UfvisionWeb.Auth
   end
@@ -22,6 +23,8 @@ defmodule UfvisionWeb.Router do
     get "/", PageController, :home
     get "/sobre", PageController, :about
     get "/apoie", PageController, :support
+    get "/processo-seletivo", PageController, :selection
+    post "/contato", ContactController, :create
     resources "/sessions", SessionController, only: [:new, :create, :delete]
   end
 
@@ -30,19 +33,20 @@ defmodule UfvisionWeb.Router do
   scope "/", UfvisionWeb do
     pipe_through [:browser, :authenticate_user]
 
-    get "/conta/senha", ContaController, :edit
-    put "/conta/senha", ContaController, :update
+    get "/conta/senha", ContaController, :edit_password
+    put "/conta/senha", ContaController, :update_password
   end
 
   # Área da equipe: só entra quem estiver logado e já com senha definitiva
   scope "/", UfvisionWeb do
     pipe_through [:browser, :authenticate_user, :require_password_change]
 
-    get "/ponto", PontoController, :index
-    post "/ponto/entrada", PontoController, :clock_in
-    post "/ponto/saida", PontoController, :clock_out
+    get "/conta", ContaController, :edit
+    put "/conta/perfil", ContaController, :update_profile
+    delete "/conta/foto", ContaController, :delete_photo
+    get "/membros/:id/foto", ContaController, :photo
     get "/horas", HorasController, :index
-    # Correção de registros (capitão / chefe de setor; permissão no contexto)
+    # Correção de registros (capitão geral ou de setor; permissão no contexto)
     get "/horas/membros/:user_id", RegistrosController, :show
     get "/horas/membros/:user_id/registros/novo", RegistrosController, :new
     post "/horas/membros/:user_id/registros", RegistrosController, :create
@@ -51,11 +55,39 @@ defmodule UfvisionWeb.Router do
     get "/faltas", FaltasController, :index
     post "/faltas", FaltasController, :create
 
-    # Contas da equipe: só capitão/chefe de setor (checado no controller e no contexto)
+    # Contas da equipe: só capitão geral ou de setor (checado no controller e no contexto)
     get "/usuarios", UsuariosController, :index
     get "/usuarios/novo", UsuariosController, :new
     post "/usuarios", UsuariosController, :create
     post "/usuarios/:id/senha", UsuariosController, :reset_password
+    get "/usuarios/:id/cargo", UsuariosController, :edit_position
+    put "/usuarios/:id/cargo", UsuariosController, :update_position
+    get "/usuarios/:id/desativar", UsuariosController, :confirm_deactivation
+    post "/usuarios/:id/desativar", UsuariosController, :deactivate
+    post "/usuarios/:id/reativar", UsuariosController, :reactivate
+
+    # Telas LiveView. Os plugs acima só valem para o carregamento da página; o
+    # on_mount repete a checagem quando o WebSocket conecta.
+    live_session :team, on_mount: {UfvisionWeb.Auth, :require_team_member} do
+      live "/ponto", PontoLive
+
+      live "/tarefas", TarefasLive, :index
+      live "/tarefas/nova", TarefasLive, :new
+      live "/tarefas/:id", TarefasLive, :show
+
+      live "/reunioes", ReunioesLive, :index
+      live "/reunioes/nova", ReunioesLive, :new
+      live "/reunioes/:id", ReunioesLive, :show
+
+      live "/calendario", CalendarioLive
+
+      live "/desempenho", DesempenhoLive
+      live "/mensagens", MensagensLive
+
+      live "/processo-seletivo/editais", EditaisLive, :index
+      live "/processo-seletivo/editais/novo", EditaisLive, :new
+      live "/processo-seletivo/editais/:id", EditaisLive, :edit
+    end
   end
 
   # Other scopes may use custom stacks.
@@ -75,7 +107,10 @@ defmodule UfvisionWeb.Router do
     scope "/dev" do
       pipe_through :browser
 
-      live_dashboard "/dashboard", metrics: UfvisionWeb.Telemetry
+      live_dashboard "/dashboard",
+        metrics: UfvisionWeb.Telemetry,
+        csp_nonce_assign_key: :csp_nonce
+
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end

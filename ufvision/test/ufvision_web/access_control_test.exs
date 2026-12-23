@@ -7,6 +7,9 @@ defmodule UfvisionWeb.AccessControlTest do
 
   import Ufvision.AccountsFixtures
 
+  alias Ufvision.{Clock, Recruitment}
+  alias Ufvision.Recruitment.Notice
+
   describe "rotas da área da equipe exigem login" do
     for path <- ["/ponto", "/horas", "/faltas"] do
       test "GET #{path} sem login redireciona para o login", %{conn: conn} do
@@ -15,7 +18,7 @@ defmodule UfvisionWeb.AccessControlTest do
       end
     end
 
-    for path <- ["/ponto/entrada", "/ponto/saida", "/faltas"] do
+    for path <- ["/faltas"] do
       test "POST #{path} sem login é barrado", %{conn: conn} do
         conn = post(conn, unquote(path), %{})
         assert redirected_to(conn) == "/sessions/new"
@@ -52,6 +55,36 @@ defmodule UfvisionWeb.AccessControlTest do
 
       assert get_resp_header(conn, "x-frame-options") == ["SAMEORIGIN"]
       assert get_resp_header(conn, "x-content-type-options") == ["nosniff"]
+    end
+
+    test "o navegador só executa os scripts da própria página", %{conn: conn} do
+      # com inscrições abertas, a home tem um segundo script embutido
+      {:ok, _} =
+        Recruitment.save_notice(user_fixture(%{role: :captain}), %Notice{}, %{
+          title: "Processo Seletivo",
+          opens_on: Clock.today(),
+          closes_on: Clock.today(),
+          notice_url: "https://exemplo.com/edital.pdf"
+        })
+
+      [first, second] =
+        for _ <- 1..2 do
+          conn = get(conn, ~p"/")
+          [policy] = get_resp_header(conn, "content-security-policy")
+          [_, nonce] = Regex.run(~r/script-src 'self' 'nonce-([^']+)'(?:;|$)/, policy)
+
+          inline =
+            conn
+            |> html_response(200)
+            |> LazyHTML.from_document()
+            |> LazyHTML.query("script:not([src])")
+            |> LazyHTML.attribute("nonce")
+
+          assert inline == [nonce, nonce]
+          nonce
+        end
+
+      assert first != second
     end
   end
 

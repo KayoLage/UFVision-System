@@ -49,6 +49,16 @@ defmodule Ufvision.ReleaseTest do
       assert Repo.get!(User, user.id).password_hash == user.password_hash
     end
 
+    test "um e-mail novo recupera o acesso: o capitão geral anterior vira membro" do
+      {:ok, :created, old} = Release.ensure_admin(@env)
+
+      {:ok, :created, new} =
+        Release.ensure_admin(%{@env | "ADMIN_EMAIL" => "novo@ufvision.com.br"})
+
+      assert Repo.get!(User, old.id).role == :member
+      assert Repo.get!(User, new.id).role == :captain
+    end
+
     test "rejeita senha curta sem criar a conta" do
       assert {:error, changeset} = Release.ensure_admin(%{@env | "ADMIN_PASSWORD" => "1234567"})
       assert "use de 8 a 100 caracteres" in errors_on(changeset).password

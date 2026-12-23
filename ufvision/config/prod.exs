@@ -25,6 +25,10 @@ config :swoosh, api_client: Swoosh.ApiClient.Req
 # Disable Swoosh Local Memory Storage
 config :swoosh, local: false
 
+# As consultas levam dados das pessoas (e o hash da senha). O build.sh cria o primeiro
+# capitão sem iniciar o app, quando o nível abaixo ainda não vale, e as imprimiria.
+config :ufvision, Ufvision.Repo, log: false
+
 # Do not print debug messages in production
 config :logger, level: :info
 

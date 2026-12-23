@@ -44,6 +44,27 @@ defmodule UfvisionWeb.HorasControllerTest do
       assert html =~ "na sede"
       refute html =~ "apenas as suas próprias horas"
     end
+
+    test "vê a foto de cada pessoa na linha dela, ou as iniciais", %{conn: conn} do
+      captain = user_fixture(%{name: "Cap Logado", role: :captain})
+      other = user_fixture(%{name: "Membro Visivel", role: :member})
+      other |> Ecto.Changeset.change(photo_version: "abc") |> Ufvision.Repo.update!()
+
+      rows =
+        conn
+        |> login(captain)
+        |> get(~p"/horas")
+        |> html_response(200)
+        |> LazyHTML.from_document()
+        |> LazyHTML.query(".tabela tbody tr")
+
+      # sem horas, a ordem é a do nome
+      assert [cap, member] = Enum.to_list(rows)
+      assert cap |> LazyHTML.query(".avatar") |> LazyHTML.text() =~ "CL"
+
+      assert member |> LazyHTML.query("img") |> LazyHTML.attribute("src") ==
+               ["/membros/#{other.id}/foto?v=abc"]
+    end
   end
 
   describe "filtro de período" do

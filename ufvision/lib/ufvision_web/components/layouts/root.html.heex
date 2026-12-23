@@ -8,10 +8,15 @@
       {assigns[:page_title]}
     </.live_title>
     <link rel="icon" href={~p"/images/favicon.png"} type="image/png" />
+    <%!-- Permite instalar o site como aplicativo no celular. Sem ~p: em produção ele
+         poria o hash no nome, e o Plug.Static recusa nomes com hash na raiz. --%>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href={~p"/images/icons/app-apple-180.png"} />
+    <meta name="theme-color" content="#19410b" />
     <%!-- Tema claro/escuro: decidido ANTES do CSS pintar a página, para não
          "piscar" claro. Ordem: escolha salva (localStorage) > tema do sistema.
          O botão do cabeçalho está em assets/js/ufvision.js (iniciarTema). --%>
-    <script>
+    <script nonce={@csp_nonce}>
       (function () {
         var tema = null;
         try { tema = localStorage.getItem("ufv_tema"); } catch (e) {}
@@ -24,6 +29,7 @@
     <%!-- Usamos o CSS original da UFVision (servido de priv/static/css). --%>
     <link rel="stylesheet" href={~p"/css/base.css"} />
     <link rel="stylesheet" href={~p"/css/pages.css"} />
+    <link rel="stylesheet" href={~p"/css/quadro.css"} />
     <script defer type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
   </head>

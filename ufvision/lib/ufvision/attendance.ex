@@ -11,21 +11,23 @@ defmodule Ufvision.Attendance do
     * Cada membro tem no máximo UM registro aberto (sem saída). Quem garante
       isso é um índice único parcial no banco, então vale até com cliques
       simultâneos.
+    * Pelo site, a entrada só vale na sede (`clock_in_on_site/3`). A saída é sempre
+      aceita, mas fica marcada quando não dá para confirmar o local.
     * "Hoje", "semana" (começa no domingo) e "mês" usam o horário de Brasília.
     * Uma visita entra no total do período em que a ENTRADA aconteceu. Visitas
       em andamento contam o tempo até agora.
-    * Correções: o capitão (qualquer membro) e o chefe de setor (membros do
+    * Correções: o capitão (qualquer membro) e o capitão de setor (membros do
       próprio setor) podem corrigir ou criar registros de ponto, SEMPRE com
       justificativa. Cada ajuste vira uma linha de auditoria (`EntryEdit`).
       Regra de quem pode: `Accounts.can_manage_hours?/2`.
     * Todas as funções recebem o usuário como argumento: nunca há como mexer
       no ponto de outra pessoa.
     * O relatório de horas (`hours_report/3`) aplica a regra de visibilidade:
-      só capitão e chefes de setor veem a equipe toda; os demais veem só a si.
+      só os capitães veem a equipe toda; os demais veem só a si.
   """
   import Ecto.Query, warn: false
 
-  alias Ufvision.{Accounts, Clock, Repo}
+  alias Ufvision.{Accounts, Clock, Headquarters, Repo}
   alias Ufvision.Accounts.User
   alias Ufvision.Attendance.{EntryEdit, EntryForm, TimeEntry}
 
@@ -130,18 +132,36 @@ defmodule Ufvision.Attendance do
   # ------------------------------------------------------------------- Comandos
 
   @doc """
-  Registra a entrada. `now` existe para permitir testes com horário fixo.
+  Registra a entrada de quem está na sede. `location` é o que o navegador
+  informou (`nil` se não informou).
 
-  Retorna `{:ok, entry}` ou `{:error, :already_clocked_in}` se já houver
-  uma entrada em aberto.
+  Retorna `{:ok, entry}`, `{:error, :already_clocked_in}` ou o `{:error, motivo}`
+  de `Headquarters.check/1`.
   """
-  def clock_in(%User{} = user, now \\ DateTime.utc_now()) do
+  def clock_in_on_site(%User{} = user, location, now \\ DateTime.utc_now()) do
+    with {:ok, distance} <- Headquarters.check(location) do
+      open_entry(user, now, %TimeEntry{clock_in_distance_m: distance})
+    end
+  end
+
+  @doc """
+  Registra a entrada SEM conferir o local. O site usa `clock_in_on_site/3`.
+  `now` existe para permitir testes com horário fixo.
+
+  Retorna `{:ok, entry}`, `{:error, :already_clocked_in}` se já houver uma
+  entrada em aberto ou `{:error, :forbidden}` para o orientador, que não bate ponto.
+  """
+  def clock_in(%User{} = user, now \\ DateTime.utc_now()), do: open_entry(user, now, %TimeEntry{})
+
+  defp open_entry(%User{role: :advisor}, _now, _entry), do: {:error, :forbidden}
+
+  defp open_entry(user, now, entry) do
     # Um registro esquecido não pode impedir uma nova entrada.
     close_stale_entries(now)
 
     attrs = %{user_id: user.id, clock_in_at: DateTime.truncate(now, :second)}
 
-    %TimeEntry{}
+    entry
     |> TimeEntry.clock_in_changeset(attrs)
     |> Repo.insert()
     |> case do
@@ -156,12 +176,30 @@ defmodule Ufvision.Attendance do
   end
 
   @doc """
-  Registra a saída do registro aberto.
+  Registra a saída com a localização informada pelo navegador. Longe da sede ou
+  sem localização, a saída vale do mesmo jeito, com `clock_out_verified: false`.
+  Mesmo retorno de `clock_out/2`.
+  """
+  def clock_out_with_location(%User{} = user, location, now \\ DateTime.utc_now()) do
+    {verified, distance} =
+      case Headquarters.check(location) do
+        {:ok, distance} -> {true, distance}
+        {:error, {:too_far, distance}} -> {false, distance}
+        {:error, _reason} -> {false, nil}
+      end
+
+    close_entry(user, now, clock_out_verified: verified, clock_out_distance_m: distance)
+  end
+
+  @doc """
+  Registra a saída do registro aberto, sem conferir o local.
 
   Retorna `{:ok, entry}`, `{:error, :not_clocked_in}` (não há entrada aberta)
   ou `{:error, changeset}`.
   """
-  def clock_out(%User{} = user, now \\ DateTime.utc_now()) do
+  def clock_out(%User{} = user, now \\ DateTime.utc_now()), do: close_entry(user, now, [])
+
+  defp close_entry(user, now, location_fields) do
     case get_open_entry(user, now) do
       nil ->
         {:error, :not_clocked_in}
@@ -169,6 +207,7 @@ defmodule Ufvision.Attendance do
       %TimeEntry{} = entry ->
         entry
         |> TimeEntry.clock_out_changeset(%{clock_out_at: DateTime.truncate(now, :second)})
+        |> Ecto.Changeset.change(location_fields)
         |> Repo.update()
     end
   end
@@ -223,7 +262,8 @@ defmodule Ufvision.Attendance do
             Ecto.Changeset.change(entry,
               clock_in_at: clock_in,
               clock_out_at: clock_out,
-              auto_closed: false
+              auto_closed: false,
+              clock_out_verified: nil
             )
           )
           |> Ecto.Multi.insert(:audit, fn %{entry: saved} ->
@@ -380,6 +420,8 @@ defmodule Ufvision.Attendance do
   todos (`Accounts.can_view_all?/1`), a lista traz apenas ele mesmo, não importa
   o que venha na URL.
 
+  Quem saiu da equipe ou virou orientador só aparece nos períodos em que tem visitas.
+
   `on_site` indica se o membro está na sede AGORA (registro aberto), mesmo que
   a entrada tenha sido antes do período filtrado.
   """
@@ -408,11 +450,16 @@ defmodule Ufvision.Attendance do
         on_site: MapSet.member?(on_site, user.id)
       }
     end)
+    |> Enum.filter(&(participates?(&1.user) or &1.visits > 0))
     |> Enum.sort_by(&{-&1.hours, &1.user.name})
   end
 
+  defp participates?(user), do: Accounts.active?(user) and user.role != :advisor
+
   defp visible_users(%User{} = viewer) do
-    if Accounts.can_view_all?(viewer), do: Accounts.list_users(), else: [viewer]
+    if Accounts.can_view_all?(viewer),
+      do: Accounts.list_users() ++ Accounts.list_former_users(),
+      else: [viewer]
   end
 
   defp period_start(:week, now), do: Clock.beginning_of_week(now)

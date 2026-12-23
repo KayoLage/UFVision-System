@@ -1,12 +1,25 @@
 <Layouts.app flash={@flash} current_user={@current_user} active={:support}>
+  <section class="topo-foto topo-foto--estreita">
+    <img
+      class="topo-foto__imagem"
+      src={~p"/images/fotos/preparando-o-drone.webp"}
+      alt="Integrante da UFVision ajoelhado ao lado do drone, preparando-o para voar na área de provas"
+      width="1284"
+      height="1140"
+      fetchpriority="high"
+    />
+    <div class="container">
+      <div class="topo-foto__texto">
+        <h1>Apoie a UFVision</h1>
+        <p>Sua contribuição vira peças, baterias, ferramentas e viagens para competições.</p>
+        <a href="#como-contribuir" class="btn btn--destaque">Quero contribuir</a>
+      </div>
+    </div>
+  </section>
+
   <section class="secao">
     <div class="container">
-      <h1>Apoie a UFVision</h1>
-      <p class="texto-secundario">
-        Sua contribuição vira peças, baterias, ferramentas e viagens para competições.
-      </p>
-
-      <div class="grade" style="margin-top: 32px;">
+      <div class="grade">
         <div class="card">
           <h3>Por que apoiar?</h3>
           <p>
@@ -24,12 +37,22 @@
         </div>
       </div>
 
-      <div class="card" style="margin-top: 24px;">
+      <div class="card" id="como-contribuir" style="margin-top: 24px;">
         <h2>Como contribuir</h2>
 
         <h3>Pix</h3>
-        <p>As doações são feitas por Pix. Transfira qualquer valor usando nossa chave:</p>
+        <p>
+          As doações são feitas por Pix. Transfira qualquer valor lendo o QR Code no aplicativo do seu banco ou usando nossa chave:
+        </p>
         <div class="pix">
+          <%!-- Pix estático (sem valor nem validade) para a chave abaixo. Se ela mudar, gere outro. --%>
+          <img
+            src={~p"/images/pix-qrcode.svg"}
+            alt="QR Code do Pix da UFVision"
+            class="pix__qrcode"
+            width="212"
+            height="212"
+          />
           <code id="chave-pix">fly.vision@ufv.br</code>
           <button type="button" class="btn btn--contorno" id="btn-copiar-pix">
             Copiar chave
@@ -48,7 +71,8 @@
             aria-label="Copiar o e-mail fly.vision@ufv.br"
           >
             Copiar
-          </button>.
+          </button>
+          ou pelo <.link href={~p"/" <> "#contato"}>formulário de contato</.link>.
           Temos cotas com exposição da marca nos drones, uniformes e redes sociais.
         </p>
 
@@ -71,6 +95,15 @@
                 alt="NERO, Núcleo de Especialização em Robótica"
                 width="578"
                 height="157"
+                loading="lazy"
+              />
+            </li>
+            <li>
+              <img
+                src={~p"/images/patrocinadores/funarbe.png"}
+                alt="Funarbe, Fundação Arthur Bernardes"
+                width="738"
+                height="198"
                 loading="lazy"
               />
             </li>

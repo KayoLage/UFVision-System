@@ -1,4 +1,4 @@
-/* Fonte da marca "UFVISION" (cabeçalho e topo da Home). Orbitron (SIL Open
+/* Fonte da marca "UFVISION" (topo da Home e rodapé). Orbitron (SIL Open
    Font License, ver fonts/OFL-Orbitron.txt), só o peso 800 e o subconjunto
    latino (6,7 KB), servida pelo próprio site: sem depender do Google Fonts. */
 @font-face {
@@ -7,6 +7,18 @@
   font-weight: 800;
   font-style: normal;
   font-display: swap;
+}
+
+/* Troca de página com uma transição curta, nos navegadores que têm isso. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
 }
 
 :root {
@@ -44,7 +56,6 @@
   --header-fundo: var(--verde-jacare);
   --header-ativo: var(--jacare-escuro);
   --footer-fundo: var(--jacare-escuro);
-  --hero-topo: var(--verde-claro);
 
   --raio: 10px;
   /* Sombras em camadas: uma curta e nítida (contato com a página) + uma longa
@@ -91,7 +102,6 @@
   --header-fundo: #102209;
   --header-ativo: #1f3d13;
   --footer-fundo: #070d05;
-  --hero-topo: #15240f;
   --erro: #f1a597;
   --erro-fundo: #3b1913;
   --sombra:
@@ -173,6 +183,12 @@ p {
   padding: 0 20px;
 }
 
+/* Páginas de tabela: a largura acompanha a letra de quem aumenta o texto, senão as
+   colunas ficam espremidas (70rem = os 1120px de sempre com a letra normal). */
+.container--tabela {
+  max-width: max(var(--largura-max), 70rem);
+}
+
 .secao {
   padding: 64px 0;
 }
@@ -228,16 +244,10 @@ p {
 .header__marca {
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: #fff;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: 0.02em;
 }
 
 .header__marca img {
-  height: 40px;
+  height: 48px;
   width: auto;
 }
 
@@ -292,10 +302,13 @@ p {
   display: flex;
   align-items: center;
   gap: 8px; /* espaço igual entre todos os itens (links, tema, Entrar/Sair) */
+  flex: 1;
   flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
-.nav a {
+.nav a,
+.nav summary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -311,7 +324,9 @@ p {
 }
 
 .nav a:hover,
-.nav a.ativo {
+.nav a.ativo,
+.nav summary:hover,
+.nav summary.ativo {
   background: var(--header-ativo);
 }
 
@@ -359,9 +374,15 @@ p {
   display: block;
 }
 
-/* Nome e cargo de quem está logado: no fluxo do menu (antes era centralizado
-   com position: absolute e passou a encobrir os links quando o menu cresceu). */
+/* Nome e cargo de quem está logado, um sobre o outro. Reserva 7em e cresce até o
+   tamanho do texto só com o espaço que sobra dos links: nome comprido termina em
+   "…" em vez de empurrar o "Sair" para outra linha. */
 .nav__usuario {
+  display: grid;
+  flex: 1 1 7em;
+  min-width: 0;
+  max-width: max-content;
+  box-sizing: border-box;
   color: var(--verde-claro);
   font-size: 0.85rem;
   line-height: 1.25;
@@ -372,14 +393,85 @@ p {
 }
 
 /* Telas médias: o menu completo não cabe com o nome; ele volta no menu mobile. */
-@media (min-width: 761px) and (max-width: 1180px) {
+@media (min-width: 1200px) and (max-width: 1499px) {
   .nav__usuario {
     display: none;
   }
 }
 
+/* Com foto: ela à esquerda, nome e cargo à direita */
+.nav__usuario:has(.nav__foto) {
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+}
+
+.nav__foto {
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.nav__usuario > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .nav__usuario strong {
   color: #fff;
+}
+
+/* No limite antes do ☰, os links ficam mais juntos para caber numa linha. */
+@media (min-width: 1200px) and (max-width: 1279px) {
+  .nav a,
+  .nav summary {
+    padding-inline: 8px;
+  }
+}
+
+/* Submenu "Equipe" (<details>) */
+.nav__grupo {
+  position: relative;
+}
+
+.nav__grupo summary {
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.nav__grupo summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav__grupo summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.nav__grupo[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.nav__submenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 4px;
+  min-width: 190px;
+  padding: 8px;
+  background: var(--header-fundo);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  box-shadow: var(--sombra-forte);
 }
 
 
@@ -422,13 +514,14 @@ p {
 }
 
 
-@media (max-width: 760px) {
+@media (max-width: 1199px) {
   .header__toggle {
     display: block;
   }
 
   .nav {
     display: none;
+    flex: none;
     width: 100%;
     flex-direction: column;
     align-items: stretch;
@@ -444,14 +537,39 @@ p {
   }
 
   .nav__usuario {
+    flex: none;
+    max-width: none;
     border-left: none;
     margin: 4px 0;
     white-space: normal;
+    overflow-wrap: anywhere;
     text-align: center;
+  }
+
+  .nav__usuario:has(.nav__foto) {
+    display: grid;
+    flex-basis: auto;
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .nav__foto {
+    grid-row: auto;
   }
 
   .tema-toggle {
     margin: 4px auto;
+  }
+
+  .nav__grupo summary {
+    display: flex;
+  }
+
+  .nav__submenu {
+    position: static;
+    margin-top: 4px;
+    text-align: center;
+    box-shadow: none;
   }
 
   .nav form,
@@ -465,16 +583,80 @@ p {
 .footer {
   background: var(--footer-fundo);
   color: var(--verde-claro);
-  padding: 28px 0;
+  padding: 20px 0;
   font-size: 0.9rem;
 }
 
+/* Lados do mesmo tamanho: as redes ficam no centro da barra, e não do que sobra */
 .footer__inner {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   gap: 16px;
-  flex-wrap: wrap;
   padding: 0 24px;
+}
+
+.footer__links {
+  text-align: right;
+}
+
+.footer__redes {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* 24px do ícone + espaço para o dedo, sem passar da altura dos logos */
+.footer__redes a {
+  display: flex;
+  padding: 7px;
+  border-radius: 8px;
+}
+
+.footer__redes a:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.footer__logos {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  font-size: 1.6rem;
+}
+
+/* O traço junta os dois logos num conjunto só */
+.footer__ufv {
+  margin-left: 6px;
+  padding-left: 18px;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Telas menores: só o jacaré e a UFV, para os logos não chegarem às redes */
+@media (max-width: 1260px) {
+  .footer__logos .marca__letras,
+  .footer__logos .marca__olho {
+    display: none;
+  }
+
+  .footer__ufv {
+    margin-left: 0;
+    padding-left: 16px;
+  }
+}
+
+/* Celular: uma coisa embaixo da outra, tudo no centro */
+@media (max-width: 880px) {
+  .footer__inner {
+    grid-template-columns: auto;
+    justify-content: center;
+    justify-items: center;
+    gap: 8px;
+  }
+
+  .footer__links {
+    text-align: center;
+  }
 }
 
 .footer a {
@@ -588,6 +770,17 @@ p {
   padding: 2px 12px;
   font-size: 0.85rem;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag--alerta {
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.tag--neutra {
+  background: var(--borda);
+  color: var(--texto-suave);
 }
 
 /* Formulários ------------------------------------------------------- */
@@ -600,6 +793,15 @@ p {
   display: block;
   font-weight: 600;
   margin-bottom: 6px;
+}
+
+/* Asterisco vermelho nos campos obrigatórios. `campo--obrigatorio` é para o que o
+   navegador não confere: caixas de marcar e campos que só aparecem em alguns casos. */
+form:not(.sem-asterisco) .campo:has(:required) > label::after,
+div.campo--obrigatorio > label::after,
+.campo--obrigatorio > legend::after {
+  content: "\a0*"; /* com espaço que não quebra a linha */
+  color: var(--erro);
 }
 
 .campo input,
@@ -620,6 +822,63 @@ p {
   outline: 2px solid var(--link);
   outline-offset: 1px;
   border-color: var(--link);
+}
+
+/* Só para consulta: apagado, para não parecer que dá para mudar */
+.campo input:disabled {
+  background: var(--fundo);
+  border-color: var(--borda);
+  color: var(--texto-suave);
+  cursor: not-allowed;
+}
+
+/* Data: campo de texto com um botão que abre o calendário do navegador */
+.campo-data {
+  position: relative;
+}
+
+.campo-data input[data-data] {
+  padding-right: 48px;
+}
+
+.campo-data__botao {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--texto-suave);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.campo-data__botao:hover {
+  background: var(--superficie-suave);
+  color: var(--titulo);
+}
+
+.campo-data__botao svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Fica invisível atrás do botão: serve só de âncora para o calendário. */
+.campo-data input[type="date"] {
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  width: 38px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .campo textarea {
@@ -669,6 +928,19 @@ p {
   padding: 12px 16px;
   text-align: left;
   border-bottom: 1px solid var(--borda);
+}
+
+/* Horas, datas e cargos ficam inteiros numa linha; se faltar espaço, a tabela rola. */
+.tabela th,
+.sem-quebra {
+  white-space: nowrap;
+}
+
+/* O nome fica junto da etiqueta dele; só um nome muito comprido passa para a linha de baixo. */
+.tabela__nome {
+  width: max-content;
+  max-width: 22em;
+  overflow-wrap: anywhere;
 }
 
 .tabela th {

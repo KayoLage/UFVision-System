@@ -5,7 +5,7 @@ defmodule UfvisionWeb.Layouts do
     * `layouts/root.html.heex` (embutido por `embed_templates`) é o "envelope"
       HTML: `<html>`, `<head>` e `<body>`. Vale para todas as páginas.
 
-    * `app/1` é o layout interno: cabeçalho + conteúdo da página + rodapé.
+    * `app/1` é o layout interno: cabeçalho + conteúdo da página + rodapé (só para o visitante).
       Cada template o chama explicitamente:
 
           <Layouts.app flash={@flash} current_user={@current_user} active={:home}>
@@ -16,7 +16,7 @@ defmodule UfvisionWeb.Layouts do
   """
   use UfvisionWeb, :html
 
-  alias Ufvision.Accounts
+  alias Ufvision.{Accounts, Contact}
 
   embed_templates "layouts/*"
 
@@ -34,7 +34,8 @@ defmodule UfvisionWeb.Layouts do
       {render_slot(@inner_block)}
     </main>
 
-    <.site_footer current_user={@current_user} />
+    <%!-- Só para o visitante: quem é da equipe já sabe de quem é o site. --%>
+    <.site_footer :if={!@current_user} />
     """
   end
 
@@ -48,9 +49,11 @@ defmodule UfvisionWeb.Layouts do
     <header class="header">
       <div class="header__inner">
         <%!-- Logado, o logo leva ao início da área da equipe (não às páginas públicas). --%>
-        <.link href={if @current_user, do: ~p"/ponto", else: ~p"/"} class="header__marca">
-          <img src={~p"/images/LogoLight.png"} alt="" />
-          <.marca id="cabecalho" />
+        <.link
+          href={if @current_user, do: UfvisionWeb.Auth.home_path(@current_user), else: ~p"/"}
+          class="header__marca"
+        >
+          <img src={~p"/images/LogoLight.png"} alt="UFVision" />
         </.link>
 
         <button
@@ -67,19 +70,70 @@ defmodule UfvisionWeb.Layouts do
           <%!-- Botão de tema fica no início do menu, para os dois tipos de visitante. --%>
           <.tema_toggle />
           <%= if @current_user do %>
-            <.link href={~p"/ponto"} class={nav_class(@active == :ponto)}>Bater ponto</.link>
-            <.link href={~p"/horas"} class={nav_class(@active == :horas)}>Horas de sede</.link>
-            <.link href={~p"/faltas"} class={nav_class(@active == :faltas)}>Faltas</.link>
             <.link
-              :if={Accounts.can_create_users?(@current_user)}
-              href={~p"/usuarios"}
-              class={nav_class(@active == :usuarios)}
+              :if={@current_user.role != :advisor}
+              href={~p"/ponto"}
+              class={nav_class(@active == :ponto)}
             >
-              Membros
+              Bater ponto
             </.link>
-            <.link href={~p"/conta/senha"} class={nav_class(@active == :conta)}>Trocar senha</.link>
-            <span class="nav__usuario">
-              <strong>{@current_user.name}</strong> · {Accounts.role_label(@current_user.role)}
+            <.link href={~p"/tarefas"} class={nav_class(@active == :tarefas)}>Tarefas</.link>
+            <.link href={~p"/reunioes"} class={nav_class(@active == :reunioes)}>Reuniões</.link>
+            <.link href={~p"/calendario"} class={nav_class(@active == :calendario)}>
+              Calendário
+            </.link>
+            <.link href={~p"/horas"} class={nav_class(@active == :horas)}>Horas</.link>
+            <.link href={~p"/faltas"} class={nav_class(@active == :faltas)}>Faltas</.link>
+            <.link href={~p"/desempenho"} class={nav_class(@active == :desempenho)}>
+              Desempenho
+            </.link>
+            <%!-- Quem administra tem mais páginas do que cabe na barra: ficam num submenu. --%>
+            <details
+              :if={Accounts.can_create_users?(@current_user)}
+              class="nav__grupo"
+              id="nav-equipe"
+            >
+              <summary class={nav_class(@active in [:usuarios, :mensagens, :selecao])}>
+                Equipe
+              </summary>
+              <div class="nav__submenu">
+                <.link href={~p"/usuarios"} class={nav_class(@active == :usuarios)}>Membros</.link>
+                <.link
+                  :if={Contact.can_read?(@current_user)}
+                  href={~p"/mensagens"}
+                  class={nav_class(@active == :mensagens)}
+                >
+                  Mensagens
+                </.link>
+                <.link
+                  href={~p"/processo-seletivo/editais"}
+                  class={nav_class(@active == :selecao)}
+                >
+                  Processo Seletivo
+                </.link>
+              </div>
+            </details>
+            <.link
+              :if={!Accounts.can_create_users?(@current_user)}
+              href={~p"/processo-seletivo/editais"}
+              class={nav_class(@active == :selecao)}
+            >
+              Processo Seletivo
+            </.link>
+            <.link href={~p"/conta"} class={nav_class(@active == :conta)}>Minha conta</.link>
+            <%!-- Nome comprido termina em "…"; o title mostra inteiro. --%>
+            <span
+              class="nav__usuario"
+              title={"#{@current_user.name} · #{Accounts.role_label(@current_user)}"}
+            >
+              <img
+                :if={@current_user.photo_version}
+                src={UfvisionWeb.TeamComponents.photo_path(@current_user)}
+                alt=""
+                class="nav__foto"
+              />
+              <strong>{Accounts.display_name(@current_user)}</strong>
+              <span>{Accounts.role_label(@current_user)}</span>
             </span>
             <%!-- Logout é DELETE /sessions/:id. O <.form method="delete"> gera o POST
                  com _method=delete e o token CSRF automaticamente. --%>
@@ -89,6 +143,9 @@ defmodule UfvisionWeb.Layouts do
           <% else %>
             <.link href={~p"/"} class={nav_class(@active == :home)}>Início</.link>
             <.link href={~p"/sobre"} class={nav_class(@active == :about)}>Sobre</.link>
+            <.link href={~p"/processo-seletivo"} class={nav_class(@active == :selecao)}>
+              Processo Seletivo
+            </.link>
             <.link href={~p"/apoie"} class={nav_class(@active == :support)}>Apoie</.link>
             <.link href={~p"/sessions/new"} class={entrar_class(@active == :login)}>Entrar</.link>
           <% end %>
@@ -171,17 +228,60 @@ defmodule UfvisionWeb.Layouts do
 
   # ------------------------------------------------------------------ Footer
 
-  attr :current_user, :map, default: nil
+  @doc "Redes da equipe, mostradas no contato da página inicial e no rodapé."
+  def social_networks do
+    [
+      %{
+        name: "Instagram",
+        label: "@ufvision",
+        icon: "instagram",
+        url: "https://www.instagram.com/ufvision.team/"
+      },
+      %{
+        name: "LinkedIn",
+        label: "UFVision",
+        icon: "linkedin",
+        url: "https://www.linkedin.com/company/ufvision-eletroquad/?originalSubdomain=br"
+      },
+      %{
+        name: "YouTube",
+        label: "UFVision",
+        icon: "youtube",
+        url: "https://www.youtube.com/@UFVsion"
+      }
+    ]
+  end
 
   def site_footer(assigns) do
     ~H"""
     <footer class="footer">
       <div class="footer__inner">
-        <span>© {Date.utc_today().year} UFVision · Universidade Federal de Viçosa</span>
-        <%!-- Na área da equipe não há links para as páginas públicas (o membro
-             só sai dela clicando em "Sair"). --%>
-        <span :if={!@current_user}>
+        <div class="footer__logos">
+          <img src={~p"/images/LogoLight.png"} alt="" height="38" />
+          <.marca id="rodape" />
+          <%!-- Versão horizontal toda em branco: a que o manual da UFV indica para fundo
+               escuro. 38px (1 cm) é a menor altura que ele permite. --%>
+          <img
+            src={~p"/images/ufv-branco.webp"}
+            alt="Universidade Federal de Viçosa"
+            class="footer__ufv"
+            width="219"
+            height="38"
+          />
+        </div>
+        <div class="footer__redes">
+          <a :for={network <- social_networks()} href={network.url} target="_blank" rel="noopener">
+            <img
+              src={~p"/images/icons/#{network.icon <> "-branco.svg"}"}
+              alt={"UFVision no #{network.name}"}
+              width="24"
+              height="24"
+            />
+          </a>
+        </div>
+        <span class="footer__links">
           <.link href={~p"/sobre"}>Sobre</.link>
+          · <.link href={~p"/processo-seletivo"}>Processo Seletivo</.link>
           · <.link href={~p"/apoie"}>Apoie a equipe</.link>
           · <.link href={~p"/" <> "#contato"}>Contato</.link>
         </span>

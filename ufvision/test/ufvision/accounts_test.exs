@@ -78,9 +78,12 @@ defmodule Ufvision.AccountsTest do
 
   describe "cargos e permissões" do
     test "rótulos em português" do
-      assert Accounts.role_label(:captain) == "Capitão"
-      assert Accounts.role_label(:sector_head) == "Chefe de Setor"
-      assert Accounts.role_label(:member) == "Membro"
+      assert Accounts.role_label(%User{role: :captain}) == "Capitão Geral"
+
+      assert Accounts.role_label(%User{role: :sector_head, sector: "Software"}) ==
+               "Capitão Software"
+
+      assert Accounts.role_label(%User{role: :member}) == "Membro"
     end
 
     test "can_view_all?/1: só capitão e chefe de setor veem dados de todos" do

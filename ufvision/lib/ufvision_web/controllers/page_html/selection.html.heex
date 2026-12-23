@@ -1,0 +1,82 @@
+<Layouts.app flash={@flash} current_user={@current_user} active={:selecao}>
+  <section class="topo-foto">
+    <img
+      class="topo-foto__imagem"
+      src={~p"/images/fotos/equipe-bracos-cruzados.webp"}
+      alt="A equipe UFVision e os professores orientadores, de braços cruzados e com a camisa da equipe"
+      width="1600"
+      height="960"
+      fetchpriority="high"
+    />
+    <div class="container">
+      <div class="topo-foto__texto">
+        <h1>Processo Seletivo</h1>
+        <p>Todo ano a UFVision abre vagas para novos membros. Os editais são publicados aqui.</p>
+        <.link
+          :if={Ufvision.Recruitment.can_manage?(@current_user)}
+          href={~p"/processo-seletivo/editais"}
+          class="btn btn--destaque"
+        >
+          Gerenciar editais
+        </.link>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="container">
+      <div :if={@current == []} class="card edital edital--vazio">
+        <h2>Não temos processo seletivo aberto no momento</h2>
+        <p>
+          Quando o próximo abrir, o edital e o link de inscrição aparecem nesta página.
+          Ficou com alguma dúvida? <.link href={~p"/" <> "#contato"}>Fale com a gente</.link>.
+        </p>
+      </div>
+
+      <article
+        :for={notice <- @current}
+        id={"edital-#{notice.id}"}
+        class="card edital edital--atual"
+      >
+        <.situacao notice={notice} />
+        <h2 class="edital__titulo">{notice.title}</h2>
+        <p class="edital__periodo">{periodo(notice)}</p>
+        <p :if={notice.description} class="edital__texto" phx-no-format>{notice.description}</p>
+        <div class="edital__acoes">
+          <a
+            :if={notice.apply_url && Ufvision.Recruitment.status(notice) == :open}
+            href={notice.apply_url}
+            class="btn"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Fazer inscrição
+          </a>
+          <a
+            href={notice.notice_url}
+            class="btn btn--contorno"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ler o edital
+          </a>
+        </div>
+      </article>
+
+      <h2 style="margin-top: 48px;">Onde você pode atuar</h2>
+      <div class="setores">
+        <.setor_cartao :for={setor <- setores()} :if={setor.nome != "Capitania"} setor={setor} />
+      </div>
+
+      <div :if={@past != []} id="editais-anteriores" style="margin-top: 48px;">
+        <h2>Editais anteriores</h2>
+        <ul class="edital__anteriores">
+          <li :for={notice <- @past}>
+            <a href={notice.notice_url} target="_blank" rel="noopener noreferrer">{notice.title}</a>
+            <span class="texto-secundario">{periodo(notice)}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

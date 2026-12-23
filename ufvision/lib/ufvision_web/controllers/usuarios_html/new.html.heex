@@ -2,12 +2,7 @@
   <section class="secao">
     <div class="container">
       <div class="area-topo">
-        <div>
-          <h1>Novo membro</h1>
-          <p class="texto-secundario" style="margin: 0;">
-            O sistema gera uma senha provisória; a pessoa troca no primeiro acesso.
-          </p>
-        </div>
+        <h1>Novo membro</h1>
       </div>
 
       <div class="card">
@@ -16,9 +11,10 @@
           for={to_form(@changeset, as: :usuario)}
           action={~p"/usuarios"}
           id="form-usuario"
+          class="form-setor"
         >
           <div class="campo">
-            <label for={f[:name].id}>Nome</label>
+            <label for={f[:name].id}>Nome completo</label>
             <input
               type="text"
               id={f[:name].id}
@@ -37,34 +33,22 @@
               required
             />
           </div>
+          <div class="campo">
+            <label for={f[:registration_number].id}>Matrícula UFV</label>
+            <input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="10"
+              data-so-numeros
+              id={f[:registration_number].id}
+              name={f[:registration_number].name}
+              value={f[:registration_number].value}
+            />
+          </div>
 
           <%= if @current_user.role == :captain do %>
-            <div class="campo">
-              <label for={f[:role].id}>Cargo</label>
-              <select id={f[:role].id} name={f[:role].name}>
-                <option
-                  :for={role <- @roles}
-                  value={role}
-                  selected={to_string(f[:role].value || "member") == to_string(role)}
-                >
-                  {Accounts.role_label(role)}
-                </option>
-              </select>
-            </div>
-            <div class="campo">
-              <label for={f[:sector].id}>Setor</label>
-              <input
-                type="text"
-                id={f[:sector].id}
-                name={f[:sector].name}
-                value={f[:sector].value}
-                list="setores"
-                required
-              />
-              <datalist id="setores">
-                <option :for={sector <- @sectors} value={sector}></option>
-              </datalist>
-            </div>
+            <.campos_setor sectors={@sectors} captaincies={@captaincies} params={@params} />
           <% else %>
             <p class="texto-secundario">
               Será criado como <strong>Membro</strong>

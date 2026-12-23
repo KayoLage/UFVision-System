@@ -24,12 +24,20 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/ufvision"
 import topbar from "../vendor/topbar"
+import {Quadro} from "./quadro"
+import {EnviarLocalizacao} from "./ponto"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks},
+  hooks: {...colocatedHooks, Quadro, EnviarLocalizacao},
+  dom: {
+    // O submenu aberto pela pessoa continua aberto quando a página se atualiza.
+    onBeforeElUpdated(from, to) {
+      if (from.id === "nav-equipe") to.open = from.open
+    },
+  },
 })
 
 // Show progress bar on live navigation and form submits
